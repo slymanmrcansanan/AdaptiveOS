@@ -31,7 +31,7 @@ Argümansız çağrı tek örnek üretir. `watch 5` beş JSON satırından sonra
 
 ## Geliştirirken doğrulama
 
-Proje kökünde `just test` çalıştırın. Windows'ta aşağıdaki PowerShell betiğini çağırır. Mac'te Release derlemesini ve Core testlerini çalıştırır. `just` komutları listelemek için tek başına çağrılabilir. Bu kısayol için `just` 1.56 veya üstü gerekir.
+Proje kökünde `just test` çalıştırın. Mac'te Release derlemesi ve Core testleri koşar. Acer'da aynı komut Release derlemesini, Core ve Windows testlerini, canlı CLI örneğini, süreç maliyeti ölçümünü ve Windows sayaçlarıyla karşılaştırmayı çalıştırır. Betik sonunda `Acer validation passed.` görünür. Test kanıtı için `artifacts/acer-test.txt` dosyasını paylaşın. Bu kısayol için `just` 1.56 veya üstü gerekir.
 
 Windows'ta doğrudan betiği de çalıştırabilirsiniz.
 

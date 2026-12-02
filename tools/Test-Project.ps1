@@ -1,11 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Verify the solution with the SDK selected for this workspace.
 [CmdletBinding()]
-param()
+param([switch]$WithMeasurements)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
+    if ($WithMeasurements) {
+        $revision = git rev-parse HEAD
+        if ($LASTEXITCODE -ne 0) { throw 'Git revision unavailable.' }
+        Write-Output "Revision $revision"
+    }
+
     $sdk = if (Test-Path -LiteralPath '.\.tools\dotnet\dotnet.exe') {
         '.\.tools\dotnet\dotnet.exe'
     } else {
@@ -25,6 +31,14 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Windows tests failed.' }
     & $sdk run --project src/AdaptiveOS.Cli -c Release --no-build -- sample
     if ($LASTEXITCODE -ne 0) { throw 'Telemetry sample failed.' }
+
+    if ($WithMeasurements) {
+        Write-Output 'Monitor resource usage'
+        & "$PSScriptRoot\Measure-Monitor.ps1" -Intervals 18
+        Write-Output 'Telemetry comparison with Windows counters'
+        & "$PSScriptRoot\Compare-Telemetry.ps1" -Intervals 7
+        Write-Output 'Acer validation passed.'
+    }
 }
 finally {
     Pop-Location

@@ -21,13 +21,32 @@ public sealed record PlanSnapshot(int SchemaVersion, string Scope, DateTimeOffse
                 JsonSerializer.Serialize(stream, this, CoreJson.Options);
                 stream.Flush(flushToDisk: true);
             }
-            File.Move(temporary, target, overwrite: false);
+            PublishNew(temporary, target);
         }
         catch
         {
             File.Delete(temporary);
             throw;
         }
+    }
+
+    private static void PublishNew(string temporary, string target)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            File.Move(temporary, target, overwrite: false);
+            return;
+        }
+
+        // Unix File.Move can check for an absent target and then rename over another writer's file.
+        // A single per-user mutex also covers different path spellings that refer to the same file.
+        using var publication = new Mutex(false, "AdaptiveOS.PlanSnapshot.Publish",
+            new NamedWaitHandleOptions { CurrentSessionOnly = false });
+        try { publication.WaitOne(); }
+        catch (AbandonedMutexException) { /* Ownership was granted. File.Move checks the target again. */ }
+
+        try { File.Move(temporary, target, overwrite: false); }
+        finally { publication.ReleaseMutex(); }
     }
 
     public static PlanSnapshot Load(string path, string expectedScope)

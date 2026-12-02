@@ -19,6 +19,14 @@ CPU, bellek, AC/pil ve etkin plan okunuyor. CPU Windows PerfOS sayacıyla, belle
 | 8 · Termal ve fan | Fan RPM gösterilir. Doğrulanırsa sessiz fan eğrisi uygulanır. Doğrulanmazsa termal hedef güç limitleriyle sağlanır. | `AcerGamingFunction` `Get` metodları EC okumasıyla eşleştirilir. `Set` yalnız geri dönüş yolu kanıtlandıktan sonra denenir. 0 RPM ve termal koruma devre dışı bırakma hiçbir koşulda yok. |
 | 9 · Masaüstü deneyimi | Başlangıç yöneticisi, animasyon ve Explorer ayarları, pencere düzeni ve sanal masaüstü kısayolları, AutoHotkey ile çakışmayan kısayollar. | Her ayar journal üzerinden geri alınır. AHK betiğindeki kısayollar okunup çakışma raporlanır. Belgelenmemiş sanal masaüstü arayüzü build'e özgü bağdaştırıcıda tutulur. |
 
+Faz 2'de CORE-01'in Mac doğrulaması tamamlandı. Acer kanıtı kartı kapatınca CORE-02, sahte eyleyiciyle kesinti, eşzamanlı işlem ve geri alma testleriyle başlar. [CORE-01](KANBAN.html#CORE-01)
+
+## Ürün öncelikleri · 2026-12-03
+
+- İlk kullanıcı özelliği boşta arka plan yükü geçmişi. Fan hızının yükseldiği zaman aralığında süreç başına CPU ve disk kullanımı görülebilmeli. Cihazdan doğrulanmış sıcaklık ve fan RPM okumaları varsa aynı zaman çizelgesine eklenir.
+- Deep debloat, uygulamaları ve provizyonlu paketleri seçerek kaldırmayı, başlangıç girdilerini, zamanlanmış görevleri, uygun servisleri ve isteğe bağlı Windows bileşenlerini kapsar. Uygulamadan önce öğe başına etki ve geri yükleme yolu gösterilir. [Güvenlik sınırları](SAFETY.md)
+- Fan desteği önce referans Acer'da doğrulanır. Oyun başına profil ve isteğe bağlı maksimum fan, RPM okuması, kontrolü ve OEM otomatik moda dönüş cihazda sınandıktan sonra sunulur. Acer ve BIOS ayrıntıları Platform'da kalır.
+
 ## Bağımlılıklar ve paralel iş
 
 - Faz 2 her şeyin önkoşuludur.

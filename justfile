@@ -13,7 +13,10 @@ test:
     dotnet build AdaptiveOS.sln -c Release -m:1
     dotnet run --project tests/AdaptiveOS.Core.Tests -c Release --no-build
 
-# Release derlemesini, Core ve Windows testlerini ve canlı örneği çalıştır.
+# Acer doğrulamasını çalıştır ve çıktıyı artifacts/acer-test.txt dosyasına yaz.
 [windows]
 test:
-    powershell.exe -NoProfile -File tools\Test-Project.ps1
+    @if not exist artifacts mkdir artifacts
+    @echo Acer dogrulamasi calisiyor. Cikti artifacts\acer-test.txt dosyasina yaziliyor.
+    @powershell.exe -NoProfile -File tools\Test-Project.ps1 -WithMeasurements > artifacts\acer-test.txt 2>&1 || (type artifacts\acer-test.txt & exit /b 1)
+    @type artifacts\acer-test.txt

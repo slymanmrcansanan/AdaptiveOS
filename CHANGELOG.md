@@ -5,6 +5,7 @@
 - Tek CLI projesi `AdaptiveOS.Core` (`net10.0`, Win32 yok), `AdaptiveOS.Platform` (Win32 sensörleri, kitaplık), `AdaptiveOS.Service` ve `AdaptiveOS.Agent` (WPF) iskeletleri ve ince `AdaptiveOS.Cli` olarak bölündü. Dosyalar `git mv` ile taşındı, davranış ve CLI JSON çıktısı aynı. Düzen ve gerekçe [ARCHITECTURE.md](ARCHITECTURE.md#çözüm-düzeni--3-aralık-2026) içinde.
 - Test programı ikiye ayrıldı: `AdaptiveOS.Core.Tests` (26 mevcut test + JSONL alan sözleşmesi + iki Core sınır testi) ve yalnız Windows'ta koşan `AdaptiveOS.Windows.Tests` (9 salt okunur duman testi). Ortak yardımcı `tests/Shared/TestRunner.cs`. [Test-Project.ps1](tools/Test-Project.ps1) ikisini de çalıştırır.
 - Mac'te Release derlemesi 0 uyarı, 0 hata, Core testleri 29/29 geçti. Core'a bilerek eklenen `Registry` çağrısı CA1416 ile derlemeyi, `DllImport` ise Core testini kırdı. Windows doğrulaması Acer'da bekliyor (Kanban CORE-01).
+- `PlanSnapshot.SaveNew` Unix'te aynı kullanıcıya ait süreçlerin yayınlama adımını sıralıyor. Başlangıç revizyonunda `concurrent publication` 100 koşunun 36'sında birden fazla başarılı yazıcı gördü. Düzeltmeyle Mac'te `just test` ve 300/300 tekrarlı Core test koşusu geçti. Ayrı süreçlerle yapılan 25 denemenin her birinde tek yazıcı kazandı ve kazananın verisi dosyada kaldı. Kilidi tutan süreç sonlandırıldığında bekleyen yazıcı kaydı tamamladı.
 
 ## Lisans, test akışı ve anti-cheat · 2026-12-03
 

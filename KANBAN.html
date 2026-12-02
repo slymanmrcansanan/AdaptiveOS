@@ -63,7 +63,7 @@
       <section class="lane check" id="dogrulama" aria-labelledby="dogrulama-title">
         <h2 id="dogrulama-title">Doğrulamada</h2>
         <ul class="cards">
-          <li class="card" id="CORE-01"><span class="id">CORE-01</span><h3>Çözümü Core / Service / Agent / Cli olarak böl</h3><p>Mac’te yapıldı: Core <code>net10.0</code>, Win32 kodu yeni <code>AdaptiveOS.Platform</code> kitaplığında, Service ve Agent iskelet. Release 0 uyarı. Core’a Win32 sızması derlemeyi ve testi kırıyor. <strong>Mac’te açık:</strong> <code>concurrent publication</code> testi tekrarlı koşularda bazen aynı snapshot için birden fazla başarılı yazım bildiriyor. Kartı kapatmadan önce tek yazım garantisi doğrulanmalı. <strong>Acer’da bekleyen:</strong> <code>tools/Test-Project.ps1</code> (Windows testleri dahil) ve ölçüm betikleri, çıktılar <code>artifacts/core-01-*.txt</code>. <a href="ARCHITECTURE.md#çözüm-düzeni--3-aralık-2026">Çözüm düzeni</a></p></li>
+          <li class="card" id="CORE-01"><span class="id">CORE-01</span><h3>Çözümü Core / Service / Agent / Cli olarak böl</h3><p>Mac’te Release derlemesi geçti. <code>concurrent publication</code> testi başlangıçta 100 koşunun 36’sında başarısız oldu. Düzeltmeyle 300 koşunun tamamında tek yazıcı başarılı oldu. Acer’da <code>just test</code> çalıştır. Windows testleri, canlı örnek ve iki ölçümün çıktısı <code>artifacts/acer-test.txt</code> dosyasına yazılır. Kanıt gelince kart kapanır ve CORE-02 başlar. <a href="CHANGELOG.md#core-01--çözüm-ayrımı--2026-12-03">Mac doğrulaması</a> · <a href="ARCHITECTURE.md#çözüm-düzeni--3-aralık-2026">Çözüm düzeni</a></p></li>
         </ul>
         <p class="empty">Cihazda sınanmayı bekleyen kart yok.</p>
       </section>
