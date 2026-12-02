@@ -106,6 +106,8 @@ try {
     if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Token is elevated.' }
     $status = & '__DOTNET__' '__CLI__' service-status | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or $status.error -or -not $status.state.processId) { throw 'Status denied.' }
+    $restore = & '__DOTNET__' '__CLI__' restore-all | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 1 -or $restore.error -ne 'access-denied') { throw 'Restore was not denied.' }
     $apply = & '__DOTNET__' '__CLI__' service-validation apply | ConvertFrom-Json
     if ($LASTEXITCODE -ne 1 -or $apply.error -ne 'access-denied') { throw 'Mutation was not denied.' }
     try {
@@ -153,7 +155,7 @@ catch { $result = 'Limited client failed: ' + $_ }
 
 $installed = $false
 try {
-    & "$PSScriptRoot\Install-AdaptiveOS.ps1"
+    & "$PSScriptRoot\Install-AdaptiveOS.ps1" -ServiceOnly
     $installed = $true
     $registered = Get-AdaptiveOSService
     $registered | Select-Object Name, StartName, StartMode, State, ProcessId, PathName | Format-List
@@ -167,7 +169,7 @@ try {
     & "$PSScriptRoot\Uninstall-AdaptiveOS.ps1"
     $installed = $false
 
-    & "$PSScriptRoot\Install-AdaptiveOS.ps1" -Validation
+    & "$PSScriptRoot\Install-AdaptiveOS.ps1" -Validation -ServiceOnly
     $installed = $true
     Assert-ServiceState (Wait-ServiceSample) 0 $false $false 'Initial read'
     Test-PipeAccessRules

@@ -11,7 +11,8 @@ internal static class Program
     private const string Usage = """
         AdaptiveOS.Cli [sample | inventory | watch [count] | snapshot <new-file> |
                         rollback-check <snapshot> <expected-applied-scheme-guid> |
-                        service-status | service-reset-safe-mode | service-validation apply | service-validation restore]
+                        service-status | session-status | restore-all | service-reset-safe-mode |
+                        service-validation apply | service-validation restore]
         JSON/JSONL on stdout. Ctrl+C stops watch. rollback-check is a read-only preview.
         """;
 
@@ -21,7 +22,7 @@ internal static class Program
     {
         var response = ServicePipe.RequestAsync(command, stop).GetAwaiter().GetResult();
         Emit(response);
-        return response.Error is null ? 0 : 1;
+        return response.Error switch { null => 0, "restore-conflict" => 3, _ => 1 };
     }
 
     private static int Main(string[] args)
@@ -39,6 +40,8 @@ internal static class Program
                 case ["watch", var n] when int.TryParse(n, out int count) && count > 0:
                     return TelemetryMonitor.Run(count, true, stop.Token, Emit);
                 case ["service-status"]: return Request(ServiceCommand.Status, stop.Token);
+                case ["session-status"]: return Request(ServiceCommand.SessionStatus, stop.Token);
+                case ["restore-all"]: return Request(ServiceCommand.RestoreAll, stop.Token);
                 case ["service-reset-safe-mode"]: return Request(ServiceCommand.ResetSafeMode, stop.Token);
                 case ["service-validation", "apply"]: return Request(ServiceCommand.ValidationApply, stop.Token);
                 case ["service-validation", "restore"]: return Request(ServiceCommand.ValidationRestore, stop.Token);

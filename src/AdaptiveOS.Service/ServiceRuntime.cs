@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+using System.Diagnostics;
 using System.Security.Principal;
 using AdaptiveOS.Core;
 using AdaptiveOS.Platform;
@@ -15,6 +16,7 @@ internal sealed class ServiceRuntime(bool validation)
     private static readonly string Data = Path.Combine(AppContext.BaseDirectory, "data");
     private static readonly string CrashPath = Path.Combine(Data, "run-state");
     private static readonly string MarkerPath = Path.Combine(Data, "validation-marker");
+    private readonly Dictionary<uint, (Process Reporter, SessionState State)> sessions = [];
     private TelemetrySample? latest;
     private bool safeMode;
     private int crashes;
@@ -34,7 +36,11 @@ internal sealed class ServiceRuntime(bool validation)
         else journal.Reconcile();
 
         using var pipe = new ServicePipe();
-        RunWorkersAsync(pipe, journal, ready, stop).GetAwaiter().GetResult();
+        try { RunWorkersAsync(pipe, journal, ready, stop).GetAwaiter().GetResult(); }
+        finally
+        {
+            foreach (var (reporter, _) in sessions.Values) reporter.Dispose();
+        }
         if (!safeMode) WriteCrashMarker(0);
     }
 
@@ -55,8 +61,8 @@ internal sealed class ServiceRuntime(bool validation)
     private async Task RunWorkersAsync(ServicePipe pipe, ChangeJournal journal, Action ready, CancellationToken stop)
     {
         using var workers = CancellationTokenSource.CreateLinkedTokenSource(stop);
-        var pipeTask = pipe.ServeAsync((command, administrator) => Handle(journal, command, administrator),
-            workers.Token);
+        var pipeTask = pipe.ServeAsync((command, administrator, session, observation) =>
+            Handle(journal, command, administrator, session, observation), workers.Token);
         var telemetryTask = Task.Run(() => TelemetryMonitor.Run(null, true, workers.Token,
             sample => Volatile.Write(ref latest, sample)));
         try
@@ -75,8 +81,12 @@ internal sealed class ServiceRuntime(bool validation)
             throw new InvalidOperationException("A service worker stopped unexpectedly.");
     }
 
-    private ServiceResponse Handle(ChangeJournal journal, ServiceCommand command, bool administrator)
+    private ServiceResponse Handle(ChangeJournal journal, ServiceCommand command, bool administrator,
+        ServicePipe.PipeSession? session, SessionObservation? observation)
     {
+        if (command is ServiceCommand.SessionStatus or ServiceCommand.SessionUpdate)
+            return HandleSession(command, administrator, session, observation);
+
         if (command != ServiceCommand.Status)
         {
             if (!administrator) return new("access-denied");
@@ -97,6 +107,7 @@ internal sealed class ServiceRuntime(bool validation)
                         if (safeMode) return new("safe-mode");
                         journal.Apply(ValidationModule, ValidationTarget, "present", ValidationModule);
                         break;
+                    case ServiceCommand.RestoreAll:
                     case ServiceCommand.ValidationRestore when validation:
                         journal.RestoreAll();
                         break;
@@ -112,10 +123,55 @@ internal sealed class ServiceRuntime(bool validation)
         }
 
         var entries = journal.Entries;
-        return new(null, new(Environment.ProcessId, safeMode, crashes,
-            entries.Count(entry => entry.State is JournalState.Pending or JournalState.Applied),
-            entries.Count(entry => entry.State == JournalState.Conflict),
+        int conflicts = entries.Count(entry => entry.State == JournalState.Conflict);
+        return new(command == ServiceCommand.RestoreAll && conflicts != 0 ? "restore-conflict" : null,
+            new(Environment.ProcessId, safeMode, crashes,
+            entries.Count(entry => entry.State is JournalState.Pending or JournalState.Applied), conflicts,
             validation ? ValidationMarker.Exists() : null, Volatile.Read(ref latest)));
+    }
+
+    private ServiceResponse HandleSession(ServiceCommand command, bool administrator,
+        ServicePipe.PipeSession? session, SessionObservation? observation)
+    {
+        if (session is null || (command == ServiceCommand.SessionUpdate && !administrator))
+            return new("access-denied");
+
+        foreach (uint id in sessions.Keys.ToArray())
+        {
+            var reporter = sessions[id].Reporter;
+            if (!reporter.HasExited) continue;
+            sessions.Remove(id);
+            reporter.Dispose();
+        }
+
+        bool hasPrevious = sessions.TryGetValue(session.SessionId, out var previous);
+        if (command == ServiceCommand.SessionStatus)
+            return new(null, Session: hasPrevious ? previous.State : null);
+
+        if (observation is null) return new("invalid-request");
+        var state = new SessionState(session.SessionId, session.ProcessId, DateTimeOffset.UtcNow, observation);
+        if (hasPrevious && previous.State.AgentProcessId == session.ProcessId)
+        {
+            sessions[session.SessionId] = (previous.Reporter, state);
+            return new(null);
+        }
+
+        Process? process = null;
+        try
+        {
+            process = Process.GetProcessById(session.ProcessId);
+            // Keep the original process handle so session state cannot outlive it or be attached to a reused PID.
+            _ = process.SafeHandle;
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or
+            System.ComponentModel.Win32Exception)
+        {
+            process?.Dispose();
+            return new("reporter-unavailable");
+        }
+        sessions[session.SessionId] = (process, state);
+        if (hasPrevious) previous.Reporter.Dispose();
+        return new(null);
     }
 
     private static ChangeJournal OpenJournal() =>

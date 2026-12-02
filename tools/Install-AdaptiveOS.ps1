@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [CmdletBinding()]
-param([switch]$Validation)
+param([switch]$Validation, [switch]$ServiceOnly)
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\Service-Setup.ps1"
 Assert-AdaptiveOSAdministrator
 
-if ((Get-AdaptiveOSService) -or (Test-Path -LiteralPath $installPath)) {
-    throw 'An AdaptiveOS service or install directory already exists. Finish removing that installation first.'
+if ((Get-AdaptiveOSService) -or (Get-AdaptiveOSAgentTask) -or (Test-Path -LiteralPath $installPath)) {
+    throw 'An AdaptiveOS service, agent task, or install directory already exists. Finish removing that installation first.'
 }
 if (-not (Test-Path -LiteralPath $machineDotnet -PathType Leaf)) {
     throw 'Install the machine-wide 64-bit .NET 10 Runtime before installing the service.'
@@ -15,6 +15,10 @@ if (-not (Test-Path -LiteralPath $machineDotnet -PathType Leaf)) {
 $runtimes = & $machineDotnet --list-runtimes
 if ($LASTEXITCODE -ne 0 -or -not ($runtimes -match '^Microsoft\.NETCore\.App 10\.')) {
     throw 'Install the machine-wide 64-bit .NET 10 Runtime before installing the service.'
+}
+
+if (-not $ServiceOnly -and -not ($runtimes -match '^Microsoft\.WindowsDesktop\.App 10\.')) {
+    throw 'Install the machine-wide 64-bit .NET 10 Desktop Runtime before installing the agent.'
 }
 
 $registered = $false
@@ -28,8 +32,12 @@ try {
         (Get-Command dotnet -CommandType Application).Source
     }
 
-    & $sdk restore src/AdaptiveOS.Service --source . -m:1
-    if ($LASTEXITCODE -ne 0) { throw 'Service restore failed.' }
+    $projects = @('AdaptiveOS.Service')
+    if (-not $ServiceOnly) { $projects += 'AdaptiveOS.Agent' }
+    foreach ($project in $projects) {
+        & $sdk restore "src/$project" --source . -m:1
+        if ($LASTEXITCODE -ne 0) { throw "Restore failed for $project." }
+    }
 
     # Publish into a private directory and expose the complete installation in one rename.
     $acl = New-Object Security.AccessControl.DirectorySecurity
@@ -39,13 +47,22 @@ try {
     } else {
         [IO.FileSystemAclExtensions]::CreateDirectory($acl, $stagingPath) | Out-Null
     }
-    $publish = @(
-        'publish', 'src/AdaptiveOS.Service', '-c', 'Release', '--no-restore', '-m:1', '--self-contained', 'false',
-        '-p:UseAppHost=false', '-p:CreateHardLinksForPublishFilesIfPossible=false',
-        '-p:CreateSymbolicLinksForPublishFilesIfPossible=false', '-o', $stagingPath
-    )
-    & $sdk @publish
-    if ($LASTEXITCODE -ne 0) { throw 'Service publish failed.' }
+    foreach ($project in $projects) {
+        $destination = if ($project -eq 'AdaptiveOS.Agent') { Join-Path $stagingPath 'agent' } else { $stagingPath }
+        $useAppHost = ($project -eq 'AdaptiveOS.Agent').ToString().ToLowerInvariant()
+        $publish = @(
+            'publish', "src/$project", '-c', 'Release', '--no-restore', '-m:1', '--self-contained', 'false',
+            "-p:UseAppHost=$useAppHost", '-p:CreateHardLinksForPublishFilesIfPossible=false',
+            '-p:CreateSymbolicLinksForPublishFilesIfPossible=false', '-o', $destination
+        )
+        & $sdk @publish
+        if ($LASTEXITCODE -ne 0) { throw "Publish failed for $project." }
+    }
+    if (-not $ServiceOnly) {
+        $launcher = 'Start-AdaptiveOSAgent.js'
+        $installedLauncher = Join-Path (Join-Path $stagingPath 'agent') $launcher
+        [IO.File]::WriteAllBytes($installedLauncher, [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $launcher)))
+    }
     New-Item -ItemType Directory -Path (Join-Path $stagingPath 'data') | Out-Null
     [IO.Directory]::Move($stagingPath, $installPath)
     $created = $true
@@ -57,6 +74,7 @@ try {
     $controller.Dispose()
     Invoke-AdaptiveOSSc failure AdaptiveOS reset= 86400 actions= restart/1000/restart/1000/restart/1000
     Start-AdaptiveOSService
+    if (-not $ServiceOnly) { Register-AdaptiveOSAgentTask }
     Write-Output "AdaptiveOS started ($mode)."
 }
 catch {

@@ -2,7 +2,7 @@
 
 AdaptiveOS, Windows 11'de bilgisayarın o anki iş yükünü anlayıp süreçleri, güç limitlerini, GPU'yu ve Windows bileşenlerini otomatik yöneten, yaptığı her değişikliği geri alabilen bir sistem katmanıdır. Hedef yapı bir LocalSystem servisi, kullanıcı oturumunda bir tepsi agent'ı ve tanı CLI'sidir.
 
-CLI CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer. Plan kimliğinin kaydını ve geri alma önizlemesini sunar. CORE-03 aynı telemetriyi LocalSystem servisi üzerinden sunar ve Acer kabul testini bekler. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
+CLI CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer. Plan kimliğinin kaydını ve geri alma önizlemesini sunar. LocalSystem servisi en son telemetriyi sunar. Tepsi agent’ı masaüstü olaylarını servise iletir ve panik geri alma sağlar. İki bileşen Acer kabul testini bekliyor. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
 
 Geliştirmeye devam etmek için [Kanban panosunu](KANBAN.html) açın. Hazır sütunundaki ilk kart sıradaki işi ve tamamlanma ölçütünü gösterir.
 
@@ -29,17 +29,18 @@ $cli = '.\src\AdaptiveOS.Cli\bin\Release\net10.0-windows\AdaptiveOS.Cli.exe'
 
 Argümansız çağrı tek örnek üretir. `watch 5` beş JSON satırından sonra biter. Sayı verilmeden başlatılan `watch`, Ctrl+C ile kapanır. Zaman damgaları UTC, bellek alanları bayt, `windowMs` milisaniye, `cpuBusyPercent` sistemin ölçüm aralığındaki meşgul zaman yüzdesidir. Bilinmeyen değerler için JSON'daki durum alanlarını kullanın.
 
-## Servisi kurma ve kaldırma
+## Servisi ve agent’ı kurma ve kaldırma
 
-Güvendiğiniz bir proje kopyasının kökünde 64 bit PowerShell’i yönetici olarak açın. Kurucu, uyumlu SDK ile Release çıktısı alır ve makine genelinde kurulu 64 bit .NET 10 Runtime’ı kullanır.
+Güvendiğiniz bir proje kopyasının kökünde 64 bit PowerShell’i yönetici olarak açın. Kurucu uyumlu SDK ile Release çıktısı alır. Servis için makine genelinde 64 bit .NET 10 Runtime, WPF agent’ı için 64 bit .NET 10 Desktop Runtime gerekir. Kurulum hesabı masaüstünde oturum açmış olmalıdır. Yalnız servis kurulumu için `-ServiceOnly` kullanın.
 
 ```powershell
 & .\tools\Install-AdaptiveOS.ps1
 & $cli service-status
+& $cli session-status
 & .\tools\Uninstall-AdaptiveOS.ps1
 ```
 
-`service-status` yerel etkileşimli oturumdan çalışır. Geri alma doğrulanınca kaldırıcı servis kaydını ve kurulum klasörünü siler. Güvenli moddan çıkmak gerektiğinde yönetici olarak `& $cli service-reset-safe-mode` çalıştırın.
+`service-status` ve `session-status` yerel etkileşimli oturumdan çalışır. Geri alma doğrulanınca kaldırıcı görevi, servis kaydını ve kurulum klasörünü siler. Acil geri alma için **Ctrl+Alt+Shift+R**, tepsi menüsündeki **Tümünü geri al** veya yükseltilmiş PowerShell’de `& $cli restore-all` kullanılır. Güvenli moddan çıkış komutu `& $cli service-reset-safe-mode` şeklindedir.
 
 ## Geliştirirken doğrulama
 
@@ -69,9 +70,9 @@ dotnet run --project tests/AdaptiveOS.Core.Tests -c Release --no-build
 
 Derlenmiş CLI'yi taşımak için Release klasöründeki exe, DLL, deps.json ve runtimeconfig.json dosyalarını birlikte kopyalayın.
 
-### CORE-03 · Toplu Acer doğrulaması
+### CORE-03 ve CORE-04 · Toplu Acer doğrulaması
 
-CORE-03 değişikliklerini içeren proje kopyasında, masaüstünde oturum açan hesabın yükseltilmiş 64 bit Windows PowerShell penceresini açın. Test temiz kurulumla başlar ve geçici servisi kaldırır. Aynı komut Windows ve Core testlerini, servis yaşam döngüsünü ve telemetri ölçümlerini tek günlükte toplar.
+İki kartın değişikliklerini içeren proje kopyasında, masaüstünde oturum açan hesabın yükseltilmiş 64 bit Windows PowerShell penceresini açın. Test temiz kurulumla başlar ve geçici servisi kaldırır. Aynı komut Windows ve Core testlerini, servis yaşam döngüsünü, agent denemelerini ve telemetri ölçümlerini tek günlükte toplar.
 
 ```powershell
 just test-acer
@@ -81,7 +82,40 @@ just test-acer
 - Dosya geri okunarak uygulama doğrulanır. SCM ilk çökmeden sonra yeni PID ile çalışır ve kayıt `applied` kalır. Açık geri alma dosyayı kaldırır ve kayıt `reverted` olur. Üçüncü çökmeden sonra güvenli mod aynı geri almayı otomatik yapar.
 - Güvenli mod düzgün durdurma ve başlatmadan sonra kalır. Yönetici sıfırlamasının ardından bir etkin kayıtla kaldırma denenir. Sonunda SCM kaydı ve kurulum klasörü bulunmamalıdır.
 
-Günlük `CORE-03 service validation passed.` ve `Acer validation passed.` satırlarıyla tamamlanır. Sonuç için ölçülen revizyonu ve `artifacts/acer-test.txt` dosyasını paylaşın. Hata durumunda aynı dosya başarısız adımı gösterir.
+- Agent denemesi oturum açılışı görevinin ayarlarını ve izinlerini, ilk masaüstü örneğini, fiziksel kısayolun kaydedilmesini ve kaldırmayı kontrol eder. CLI ve Agent’ın `WM_HOTKEY` işleyicisi aynı sahte eyleyiciyi geri alır. Her iki geri almada journal ve test dosyası okunur.
+
+Otomatik koşunun beklenen satırları `CORE-03 service validation passed.`, `CORE-04 automated agent validation passed.` ve `Acer validation passed.` şeklindedir. Hata durumunda `artifacts/acer-test.txt` başarısız adımı gösterir.
+
+#### CORE-04 · Masaüstü gözlemi
+
+Aynı Acer oturumunda aşağıdaki koşuyu başlatın. İş yürürken iki uygulama arasında geçiş yapın. Tarayıcıda F11 ile tam ekrana girip çıkın. Ekranı kilitleyip açma denemesi için kilit sırasında birkaç saniye bekleyin.
+
+```powershell
+$cli = (Resolve-Path '.\src\AdaptiveOS.Cli\bin\Release\net10.0-windows\AdaptiveOS.Cli.exe').Path
+Start-Transcript -Path '.\artifacts\acer-agent-desktop.txt'
+$installed = $false
+try {
+    & .\tools\Install-AdaptiveOS.ps1 -Validation
+    $installed = $true
+    $probe = Start-Job -ArgumentList $cli -ScriptBlock {
+        param($exe)
+        1..30 | ForEach-Object {
+            & $exe session-status
+            Start-Sleep -Seconds 1
+        }
+    }
+    Receive-Job $probe -Wait -AutoRemoveJob
+    & $cli service-validation apply
+    Read-Host 'Ctrl+Alt+Shift+R tuşlarına basın ve ardından Enter tuşuna basın'
+    & $cli service-status
+}
+finally {
+    if ($installed) { & .\tools\Uninstall-AdaptiveOS.ps1 }
+    Stop-Transcript
+}
+```
+
+Geçişlerde `foregroundProcessId` ve `observedUtc` değişir. F11 sırasında `fullScreen` açılır ve kapanır. Kilit gözleminde PID 0 ve `presence` 1 beklenir. Panik kısayolundan sonra `activeEntries` 0 ve `validationApplied` false olmalıdır. Revizyonu, `artifacts/acer-test.txt` ve `artifacts/acer-agent-desktop.txt` dosyalarını paylaşın.
 
 ## Snapshot ve tanılama
 

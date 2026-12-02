@@ -1,10 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Per-user WPF tray process. Tray icon, hooks and IPC arrive in CORE-04. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AppHostDotNetSearch>Global</AppHostDotNetSearch>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../AdaptiveOS.Platform/ServicePipeClient.cs" Link="ServicePipeClient.cs" />
     <ProjectReference Include="../AdaptiveOS.Core/AdaptiveOS.Core.csproj" />
   </ItemGroup>
 </Project>

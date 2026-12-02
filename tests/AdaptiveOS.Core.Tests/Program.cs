@@ -85,6 +85,29 @@ t.Check("sample JSON contract", () => {
         "availablePhysicalBytes,acLine,batteryPercent,activeScheme,nextIntervalMs", string.Join(",", names));
 });
 
+t.Check("session update wire layout and validation", () => {
+    var observation = new SessionObservation(123, 4_000, true, SessionPresence.Inactive, true);
+    var payload = new byte[SessionObservation.EncodedSize];
+    observation.Encode(payload);
+    Equal("7B000000A00F00000302", Convert.ToHexString(payload));
+    Equal(observation, SessionObservation.Decode(payload));
+    Equal<SessionObservation?>(null, SessionObservation.Decode(payload.AsSpan(0, 9)));
+    payload[8] = 0x80;
+    Equal<SessionObservation?>(null, SessionObservation.Decode(payload));
+    (observation with { ForegroundProcessId = 0 }).Encode(payload);
+    Equal<SessionObservation?>(null, SessionObservation.Decode(payload));
+    var unavailable = new SessionObservation(0, null, false, SessionPresence.NotPresent, true);
+    unavailable.Encode(payload);
+    Equal(unavailable, SessionObservation.Decode(payload));
+    payload[9] = 3;
+    Equal<SessionObservation?>(null, SessionObservation.Decode(payload));
+});
+t.Check("existing service status wire keys are preserved", () => {
+    var state = new ServiceState(1, false, 0, 0, 0, null, null);
+    using var document = JsonDocument.Parse(JsonSerializer.Serialize(new ServiceResponse(null, state), CoreJson.Options));
+    Equal("error,state", string.Join(",", document.RootElement.EnumerateObject().Select(p => p.Name)));
+});
+
 // CORE-01 boundary: Core stays free of Win32 so it builds and tests on any OS.
 var core = typeof(CpuTimes).Assembly;
 t.Check("core has no P/Invoke", () => {

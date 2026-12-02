@@ -7,10 +7,16 @@ $ErrorActionPreference = 'Stop'
 Assert-AdaptiveOSAdministrator
 
 $registered = Get-AdaptiveOSService
-if (-not $registered -and -not (Test-Path -LiteralPath $installPath)) { return }
+$agentTask = Get-AdaptiveOSAgentTask
+if (-not $registered -and -not $agentTask -and -not (Test-Path -LiteralPath $installPath)) { return }
 if ($registered -and ($registered.StartName -ne 'LocalSystem' -or
     $registered.PathName -notin @("$serviceImage --service", "$serviceImage --validation-service"))) {
     throw 'Refusing to remove a service with an unexpected registration.'
+}
+
+if ($agentTask -and (@($agentTask.Actions).Count -ne 1 -or $agentTask.Actions[0].Execute -ne $scriptHost -or
+    $agentTask.Actions[0].Arguments -ne $agentTaskArgument -or $agentTask.Actions[0].WorkingDirectory -ne $agentPath)) {
+    throw 'Refusing to remove an agent task with an unexpected action.'
 }
 
 # Validate the installation before executing its recovery code with administrator rights.
@@ -33,6 +39,8 @@ if ($root.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint) -or -not $acl.Ar
     throw 'Unexpected AdaptiveOS installation permissions. Review the installation before removing it.'
 }
 
+if ($agentTask) { Stop-AdaptiveOSAgentTask $agentTask }
+
 if ($registered) {
     # Do not let SCM race the offline restore with an automatic restart.
     Set-Service -Name AdaptiveOS -StartupType Disabled
@@ -51,5 +59,6 @@ if ($registered) {
         Start-Sleep -Milliseconds 200
     }
 }
+if ($agentTask) { Unregister-ScheduledTask -InputObject $agentTask -Confirm:$false }
 Remove-Item -LiteralPath $installPath -Recurse -Force
 Write-Output 'AdaptiveOS journal restored and installation removed.'

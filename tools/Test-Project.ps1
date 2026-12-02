@@ -41,6 +41,8 @@ try {
     if ($WithService) {
         Write-Output 'CORE-03 Windows service and IPC'
         & "$PSScriptRoot\Test-Service.ps1"
+        Write-Output 'CORE-04 desktop agent and panic restore'
+        & "$PSScriptRoot\Test-Agent.ps1"
     }
 
     if ($WithMeasurements) {

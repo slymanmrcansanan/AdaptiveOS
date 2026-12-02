@@ -34,7 +34,7 @@ Otomatik karar motoru yalnız A sınıfında çalışır. B ve C debloat profill
 ## Kurtarma yolları
 
 - **Servis açılışı.** `pending` ve `applied` kayıtlar uzlaştırılır. A sınıfı süreç kayıtlarının hedefi kapanmışsa kayıt kapanır.
-- **Panik geri alma:** Agent kısayolu ve `AdaptiveOS.Cli restore-all` bütün kayıtları ters sırada geri alır.
+- **Panik geri alma.** Agent kısayolu ve `AdaptiveOS.Cli restore-all` yükseltilmiş istemci belirteciyle servise gider. Servis etkin kayıtları ters sırada geri alır, değerleri geri okur ve çakışmaları bildirir.
 - **Güvenli mod:** Servis art arda üç kez çökerse otomatik geri alma çalışır ve karar motoru kullanıcı yeniden açana kadar devre dışı kalır.
 - **Termal acil durum:** SMU sıcaklığı okunabiliyorsa ve üreticinin limitine yaklaşırsa bütün performans kararları geri çekilir, sessiz/düşük güç hedefi uygulanır. Fan ve PROCHOT davranışına dokunulmaz.
 - **Debloat öncesi:** B ve C sınıfı bir profilden önce Sistem Geri Yükleme noktası oluşturulur. Oluşturulamazsa kullanıcıya bildirilir.

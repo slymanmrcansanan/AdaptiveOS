@@ -1,10 +1,17 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## CORE-04 · Agent ve panik geri alma · 2026-12-03
+
+- WPF tepsi agent’ı, etkileşimli oturum açılışı görevi ve olayla tetiklenen ön plan, boşta süre ve tam ekran örnekleri eklendi. CLI `session-status` aynı oturumun son örneğini gösterir. [Agent mimarisi](ARCHITECTURE.md#masaüstü-agentı)
+- Tepsi menüsü, Ctrl+Alt+Shift+R ve `restore-all` serviste aynı yönetici yetkili geri alma işlemini çağırır. [Geri alma kuralları](SAFETY.md#kurtarma-yolları)
+- Mac’te yerel paket kaynağıyla `RestoreSources=. just test` Release derlemesinde 0 uyarı ve 0 hata verdi. Core testleri 45/45 geçti.
+- Toplu Acer koşusu CORE-03 servis döngüsünü ve CORE-04 görev, IPC ve geri alma kontrollerini aynı günlükte topluyor. Masaüstü geçişleri ve fiziksel kısayol aynı oturumda kaydedilecek. [Acer kabul akışı](README.md#core-03-ve-core-04--toplu-acer-doğrulaması)
+
 ## CORE-03 · Servis, kurulum ve IPC · 2026-12-03
 
 - LocalSystem servisi SCM üzerinden çalışır, journal’ı açılışta uzlaştırır ve en son telemetriyi yerel named pipe üzerinden verir. Yönetici, kalıcı güvenli modu CLI’den sıfırlayabilir. [Servis mimarisi](ARCHITECTURE.md#windows-servisi-ve-ipc--3-aralık-2026)
 - Kurulum için makine genelinde .NET 10 ve korumalı Program Files dizini kullanılır. Kaldırıcı önce servisi durdurur ve journal’ı geri alır. Doğrulama kurulumunda sahte eyleyici, korumalı dizinde tek bir dosyayla çalışır.
-- Mac’te `just test` Release derlemesinde 0 uyarı ve 0 hata verdi. Core testleri 43/43 geçti. Windows yaşam döngüsü, yetki kontrolleri ve çökme sonrası geri alma için kart Doğrulamada. [Toplu Acer doğrulaması](README.md#core-03--toplu-acer-doğrulaması)
+- Mac’te `just test` Release derlemesinde 0 uyarı ve 0 hata verdi. Core testleri 43/43 geçti. Windows yaşam döngüsü, yetki kontrolleri ve çökme sonrası geri alma için kart Doğrulamada. [Toplu Acer doğrulaması](README.md#core-03-ve-core-04--toplu-acer-doğrulaması)
 
 ## CORE-02 · Journal ve hakem · 2026-12-03
 
