@@ -2,7 +2,7 @@
 
 AdaptiveOS, Windows 11'de bilgisayarın o anki iş yükünü anlayıp süreçleri, güç limitlerini, GPU'yu ve Windows bileşenlerini otomatik yöneten, yaptığı her değişikliği geri alabilen bir sistem katmanıdır. Hedef yapı bir LocalSystem servisi, kullanıcı oturumunda bir tepsi agent'ı ve tanı CLI'sidir.
 
-CLI CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer. Plan kimliğinin kaydını ve geri alma önizlemesini sunar. LocalSystem servisi en son telemetriyi sunar. Tepsi agent’ı masaüstü olaylarını servise iletir ve panik geri alma sağlar. İki bileşen Acer kabul testini bekliyor. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
+CLI CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer. Plan kimliğinin kaydını ve geri alma önizlemesini sunar. LocalSystem servisi en son telemetriyi sunar. Tepsi agent’ı masaüstü olaylarını servise iletir ve panik geri alma sağlar. Servis Acer’da doğrulandı. Agent kabul koşusu sürüyor. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
 
 Geliştirmeye devam etmek için [Kanban panosunu](KANBAN.html) açın. Hazır sütunundaki ilk kart sıradaki işi ve tamamlanma ölçütünü gösterir.
 
@@ -86,6 +86,15 @@ just test-acer
 
 Otomatik koşunun beklenen satırları `CORE-03 service validation passed.`, `CORE-04 automated agent validation passed.` ve `Acer validation passed.` şeklindedir. Hata durumunda `artifacts/acer-test.txt` başarısız adımı gösterir.
 
+CORE-03 tamamlandıysa ve Release CLI çıktısı hazırsa, Agent otomatik kontrolünü ayrı koşup sonucu saklayabilirsiniz.
+
+```powershell
+New-Item -ItemType Directory -Path '.\artifacts' -Force | Out-Null
+git rev-parse HEAD | Set-Content .\artifacts\acer-agent-test.txt
+& .\tools\Test-Agent.ps1 *>> .\artifacts\acer-agent-test.txt
+Get-Content .\artifacts\acer-agent-test.txt
+```
+
 #### CORE-04 · Masaüstü gözlemi
 
 Aynı Acer oturumunda aşağıdaki koşuyu başlatın. İş yürürken iki uygulama arasında geçiş yapın. Tarayıcıda F11 ile tam ekrana girip çıkın. Ekranı kilitleyip açma denemesi için kilit sırasında birkaç saniye bekleyin.
@@ -115,7 +124,7 @@ finally {
 }
 ```
 
-Geçişlerde `foregroundProcessId` ve `observedUtc` değişir. F11 sırasında `fullScreen` açılır ve kapanır. Kilit gözleminde PID 0 ve `presence` 1 beklenir. Panik kısayolundan sonra `activeEntries` 0 ve `validationApplied` false olmalıdır. Revizyonu, `artifacts/acer-test.txt` ve `artifacts/acer-agent-desktop.txt` dosyalarını paylaşın.
+Geçişlerde `foregroundProcessId` ve `observedUtc` değişir. F11 sırasında `fullScreen` açılır ve kapanır. Kilit gözleminde PID 0 ve `presence` 1 beklenir. Panik kısayolundan sonra `activeEntries` 0 ve `validationApplied` false olmalıdır. Revizyonu ve `artifacts/acer-agent-desktop.txt` dosyasını paylaşın. Otomatik koşu için kullandığınız komutun günlüğünü ekleyin (`artifacts/acer-test.txt` veya `artifacts/acer-agent-test.txt`).
 
 ## Snapshot ve tanılama
 

@@ -45,6 +45,20 @@ Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi
 
 ## Release kabul ölçümleri
 
+### CORE-03 · Acer doğrulaması · 2026-12-03
+
+`a1a37205a27ccaeeea4dc337b1f07d7066089982` ve SDK 10.0.404 ile `just test-acer` içindeki CORE-03 aşaması tamamlandı. Canlı örnek 3 Aralık 02:14:43’te (UTC+3), cihaz pilde ve şarj %69 iken alındı. Release 0 uyarı, 0 hata, Core 45/45 ve Windows 9/9. CLI CPU %22,92 ve `windowMs=1012.4` verdi.
+
+- LocalSystem kurulumu, pipe ACL okuması ve kaldırma geçti. Pilli koşuda yükseltilmemiş istemci durum okuyabildi. `restore-all`, doğrulama yazımı ve kurulu çalışma zamanı yapılandırmasına yazma reddedildi.
+- Sahte eyleyici uygulandı ve geri okundu. SCM ilk kesintiden sonra yeni PID ile başladı ve etkin kayıt uzlaştırıldı. Açık geri alma journal ve dosya üzerinden doğrulandı.
+- Üçüncü kesinti sonrası güvenli mod etkinleşti ve dosya otomatik geri alındı. Güvenli mod yazımı reddetti, temiz yeniden başlatmada korundu ve yönetici isteğiyle sıfırlandı. Kaldırma bir etkin kaydı çevrimdışı geri aldı. Günlük `CORE-03 service validation passed.` satırını içeriyor.
+
+### CORE-04 · Acer ara doğrulaması · 2026-12-03
+
+Aynı koşuda oturum açılışı görevi ve izinleri doğrulandı. Kurulu Agent, oturum 5’te ön plan PID’si, boşta süre ve kısayolun kaydedildiği bilgisini servise iletti. CLI `restore-all` marker ve journal üzerinden doğrulandı.
+
+Test, kısayol mesajını göndermeden önce Agent’ın gizli olay penceresini bulamadı. Geçici kurulum kaldırılırken kalan marker çevrimdışı geri alındı. Test artık yalnız Agent PID’sine ait pencereleri inceliyor ve gizli pencerenin adını doğrudan `WM_GETTEXT` ile okuyor. Agent kısayolunun geri alması ve masaüstü gözlemleri Acer sonucu bekliyor. [Win32 pencere metni](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtextw)
+
 ### CORE-03 · Acer ara doğrulaması · 2026-12-03
 
 `68052807875dc8f257808540a72dcd173bfb6622` ve SDK 10.0.404 ile yükseltilmiş PowerShell’de `just test-acer` çalıştırıldı. CLI canlı örneği 3 Aralık 02:08:44’te (UTC+3), cihaz pilde ve şarj %73 iken alındı.

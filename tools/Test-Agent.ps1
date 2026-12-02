@@ -25,21 +25,65 @@ function Assert-Restored {
     }
 }
 
-if (-not ('AdaptiveOS.Validation.AgentWindow' -as [type])) {
+if (-not ('AdaptiveOS.Validation.AgentHotKeyWindow' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace AdaptiveOS.Validation
 {
-    public static class AgentWindow
+    public static class AgentHotKeyWindow
     {
-        [DllImport("user32.dll", EntryPoint = "FindWindowW", CharSet = CharSet.Unicode, ExactSpelling = true)]
-        public static extern IntPtr FindWindow(string className, string title);
-        [DllImport("user32.dll")]
-        public static extern uint GetWindowThreadProcessId(IntPtr handle, out uint processId);
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private delegate bool WindowCallback(IntPtr window, IntPtr parameter);
+
+        [DllImport("user32.dll", ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool EnumWindows(WindowCallback callback, IntPtr parameter);
+
+        [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr length,
+            [Out] StringBuilder text, uint flags, uint timeout, out UIntPtr result);
+
+        [DllImport("user32.dll", ExactSpelling = true)]
+        private static extern uint GetWindowThreadProcessId(IntPtr handle, out uint processId);
+
         [DllImport("user32.dll", EntryPoint = "PostMessageW", ExactSpelling = true, SetLastError = true)]
-        public static extern bool PostMessage(IntPtr handle, uint message, IntPtr wParam, IntPtr lParam);
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool PostMessage(IntPtr handle, uint message, IntPtr wParam, IntPtr lParam);
+
+        public static IntPtr FindEventWindow(uint agentProcessId)
+        {
+            const string eventWindowName = "AdaptiveOS desktop events";
+            IntPtr match = IntPtr.Zero;
+            EnumWindows(delegate(IntPtr window, IntPtr unused)
+            {
+                uint owner;
+                if (GetWindowThreadProcessId(window, out owner) == 0 || owner != agentProcessId)
+                    return true;
+
+                // Read the name directly because the hidden window has no caption bar.
+                var text = new StringBuilder(eventWindowName.Length + 2);
+                UIntPtr copied;
+                IntPtr status = SendMessageTimeout(window, 0x000D, new UIntPtr((uint)text.Capacity),
+                    text, 0x0002, 250, out copied); // WM_GETTEXT, SMTO_ABORTIFHUNG.
+                if (status == IntPtr.Zero || text.ToString() != eventWindowName)
+                    return true;
+
+                match = window;
+                return false;
+            }, IntPtr.Zero);
+            return match;
+        }
+
+        public static void PostPanicHotKey(IntPtr window)
+        {
+            if (!PostMessage(window, 0x0312, new IntPtr(1), new IntPtr(0x00520007)))
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "Unable to post the Agent panic hotkey.");
+        }
     }
 }
 '@
@@ -92,18 +136,15 @@ try {
     Assert-Restored
     Write-Output 'CLI restore-all verified against the journal and marker.'
 
+    $window = [AdaptiveOS.Validation.AgentHotKeyWindow]::FindEventWindow($session.agentProcessId)
+    if ($window -eq [IntPtr]::Zero) {
+        throw "Agent event window unavailable for PID $($session.agentProcessId) in session $($session.sessionId)."
+    }
     if (-not (Invoke-AgentCli -Command 'service-validation', 'apply').state.validationApplied) {
         throw 'Could not reapply validation marker.'
     }
-    # Exercise the installed agent's actual WM_HOTKEY handler without sending input to the desktop.
-    $hwnd = [AdaptiveOS.Validation.AgentWindow]::FindWindow($null, 'AdaptiveOS desktop events')
-    [uint32]$windowPid = 0
-    if ($hwnd -eq [IntPtr]::Zero -or
-        -not [AdaptiveOS.Validation.AgentWindow]::GetWindowThreadProcessId($hwnd, [ref]$windowPid) -or
-        $windowPid -ne $session.agentProcessId) { throw 'Agent event window unavailable.' }
-    if (-not [AdaptiveOS.Validation.AgentWindow]::PostMessage($hwnd, 0x0312, [IntPtr]1, [IntPtr]0x00520007)) {
-        throw 'Unable to exercise panic hotkey dispatch.'
-    }
+    # Exercise the installed agent's WM_HOTKEY handler without sending keyboard input.
+    [AdaptiveOS.Validation.AgentHotKeyWindow]::PostPanicHotKey($window)
 
     $deadline = [DateTime]::UtcNow.AddSeconds(15)
     while ((Invoke-AgentCli 'service-status').state.activeEntries -ne 0) {
