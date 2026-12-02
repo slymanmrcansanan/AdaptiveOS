@@ -73,6 +73,8 @@ try
 }
 finally { dir.Delete(recursive: true); }
 
+JournalTests.Run(t);
+
 // The JSONL field order is read by tools/Compare-Telemetry.ps1 and tools/Measure-Monitor.ps1.
 t.Check("sample JSON contract", () => {
     var sample = new TelemetrySample(1, DateTimeOffset.UnixEpoch, 1000.5, "timer", null, 12.5, "ok",

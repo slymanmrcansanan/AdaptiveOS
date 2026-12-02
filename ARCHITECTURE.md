@@ -113,11 +113,13 @@ Pencere kapalıyken agent yalnız olay bekler. Canlı grafikler pencere açıkke
 
 ## Journal ve geri alma
 
-Her eyleyici yazımı bir journal kaydıdır: `id`, `module`, `target` (tür + kimlik; süreç için PID ve oluşturulma zamanı), `original`, `applied`, `owner` (senaryo veya kullanıcı), `utc`, `state` (`pending` / `applied` / `reverted` / `conflict`). Kayıt diske yazılıp boşaltılmadan yazım yapılmaz.
+Her eyleyici yazımının journal kaydı `id`, `module`, `target`, `original`, `applied`, `owner`, `utc` ve `state` alanlarını taşır. Hedef, tür ve kanonik kimlikten oluşur. Süreç hedefinde PID ve oluşturulma zamanı birlikte kullanılır. Durumlar `pending`, `applied`, `reverted`, `conflict` ve `failed`.
 
-- **Açılışta uzlaştırma:** Servis başlarken `applied` kayıtların mevcut değerini okur. Değer `applied` ile aynıysa sahiplik sürer. Başka bir değerse kullanıcı veya Windows değiştirmiştir, kayıt `conflict` olur ve dokunulmaz.
-- **Panik geri alma:** Agent kısayolu ve CLI komutu bütün `applied` kayıtları ters sırada özgün değere döndürür.
-- **Kaldırma:** Kaldırıcı önce panik geri almayı çalıştırır, AdaptiveOS'a ait güç şemalarını siler, sonra servisi kaldırır.
-- **Sürüklenme:** Windows Update veya kullanıcı bir debloat ayarını geri getirirse denetim bunu `drift` olarak raporlar. Yeniden uygulama profil ayarına bağlıdır.
+- **Kayıt düzeni.** Core'daki `ChangeJournal` sürümlü JSON'u aynı yerel dizinde bir geçici dosyaya yazar, diske boşaltır ve tek yeniden adlandırmayla yayınlar. Journal açıkken yanındaki `.lock` dosyası tek koordinatörü, koordinatörün kilidi de işlemlerin sırasını korur. Servis entegrasyonunda yerel journal dizinine SYSTEM ve yöneticiler yazabilir. Eyleyici her kaynak için karşılaştırılabilir bir değer döndürür ve `null` ile kaynak örneğinin sona erdiğini bildirir.
+- **Uygulama.** `pending` kaydı kalıcı olduktan sonra özgün değer yeniden okunur. Kaynak başına tek etkin kayıt tutulur. Aynı sahibin eşleşen isteği ikinci yazım üretmez. Yeni bir değer için etkin sahiplik önce kapatılır.
+- **Açılışta uzlaştırma.** Servis yeni işlem kabul etmeden `pending` ve `applied` kayıtları geri okur. Hedefte uygulanan değer varsa durum `applied`, özgün değer varsa veya hedef kapanmışsa `reverted`, başka değer varsa `conflict` olur.
+- **Panik geri alma.** Agent kısayolu ve CLI komutu etkin kayıtları ters sırada işler. Güncel değer journal'ın uyguladığı değerle eşleşirse özgün değer yazılır ve geri okunur. Bir geri alma hata verirse diğer kayıtlar işlenir ve başarısız işlem tekrar denenebilir.
+- **Kaldırma.** Kaldırıcı önce panik geri almayı çalıştırır, AdaptiveOS'a ait güç şemalarını siler, sonra servisi kaldırır.
+- **Sürüklenme.** Windows Update veya kullanıcı bir debloat ayarını geri getirirse denetim bunu `drift` olarak raporlar. Yeniden uygulama profil ayarına bağlıdır.
 
 Bugünkü `PlanSnapshot` bu journal'ın ilk kaydı gibi çalışır. Güç modülü yazıldığında aynı sözleşmeye taşınır.

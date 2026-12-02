@@ -45,6 +45,16 @@ Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi
 
 ## Release kabul ölçümleri
 
+### CORE-01 · Acer doğrulaması · 2026-12-03
+
+`f78a153ff5b4f0493b446ecbe28c943d17a85ad1` ve SDK 10.0.404 ile `just test` çıktısı (`artifacts/acer-test.txt`) doğrulandı. Canlı örnek 3 Aralık 01:19:50'de (UTC+3), cihaz prize bağlı ve pil %100 iken alındı. Etkin plan `30e93741-37a3-4abc-9ea9-150043a71d72`.
+
+- Release derlemesi 0 uyarı, 0 hata. Core 29/29 (eşzamanlı snapshot testi dahil), Windows 9/9. Canlı örnek `cpuStatus=ok`, CPU %15,39 ve `windowMs=1001` döndürdü.
+- Kaynak kullanımı 18 aralıkta 90,093 s. CLI 187,5 ms CPU zamanı (%0,208 tek mantıksal CPU), 31,46–32,15 MiB çalışma kümesi ve 8,51 MiB en yüksek private bytes kullandı. İlk güç bildiriminin hata kodu 0.
+- Yedi karşılaştırma aralığında CLI %7,08 (35.110,4 ms), PerfOS %7,09 (35.052,8 ms) ölçtü. Toplam bellek her iki kaynakta 33.649.389.568 bayt. Ayrı okunan kullanılabilir bellek CLI'de 17.031.856.128, Windows'ta 17.064.767.488 bayt.
+
+### Önceki ölçümler
+
 CPU ve bellek karşılaştırmasını [Compare-Telemetry.ps1](tools/Compare-Telemetry.ps1) betiğiyle tekrarlayabilirsiniz.
 
 Son derlemede betiğin ikinci koşusu yedi aralıkta CLI için %15,22 (31.153,5 ms), PerfOS için %15,16 (31.086,2 ms) verdi. Toplam bellek yine iki kaynakta 33.649.389.568 bayttı.

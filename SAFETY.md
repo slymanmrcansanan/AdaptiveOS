@@ -28,12 +28,12 @@ Otomatik karar motoru yalnız A sınıfında çalışır. B ve C debloat profill
 1. Değiştirilecek kaynağı tanımla: tür, kimlik, alt ayar ve AC/DC gibi tüm boyutlar. Süreç hedefinde PID ile oluşturulma zamanı birlikte kullanılır.
 2. Özgün değeri oku ve kaydı diske boşalt. Kayıt başarısızsa yazım yapılmaz.
 3. Yazmadan hemen önce beklenen güncel durumu yeniden doğrula. Aynı kaynağa eşzamanlı yazımlar hakem üzerinden sıralanır.
-4. Yaz, geri oku, kaydı `applied` yap. Geri okuma farklıysa geri al ve kaydı `failed` olarak bırak.
+4. Yaz ve geri oku. İstenen değer görülürse `applied`, özgün değer görülürse `failed` kaydet. Tanınmayan bir değer görülürse `conflict` kaydet ve onu koru. Yazımın sonucu kesinti nedeniyle belirsizse, `pending` açılışta geri okunarak uzlaştırılır.
 5. Geri alırken tam özgün değeri kullan ve geri oku. Kaynağı kullanıcı veya Windows başka bir değere çektiyse dokunma, kaydı `conflict` yap.
 
 ## Kurtarma yolları
 
-- **Servis açılışı:** `applied` kayıtlar uzlaştırılır. A sınıfı süreç kayıtlarının hedefi kapanmışsa kayıt kapanır.
+- **Servis açılışı.** `pending` ve `applied` kayıtlar uzlaştırılır. A sınıfı süreç kayıtlarının hedefi kapanmışsa kayıt kapanır.
 - **Panik geri alma:** Agent kısayolu ve `AdaptiveOS.Cli restore-all` bütün kayıtları ters sırada geri alır.
 - **Güvenli mod:** Servis art arda üç kez çökerse otomatik geri alma çalışır ve karar motoru kullanıcı yeniden açana kadar devre dışı kalır.
 - **Termal acil durum:** SMU sıcaklığı okunabiliyorsa ve üreticinin limitine yaklaşırsa bütün performans kararları geri çekilir, sessiz/düşük güç hedefi uygulanır. Fan ve PROCHOT davranışına dokunulmaz.

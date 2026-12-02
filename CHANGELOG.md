@@ -1,11 +1,17 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## CORE-02 · Journal ve hakem · 2026-12-03
+
+- Core, sahte eyleyiciyle atomik journal yazımı, kaynak başına tek sahiplik, açılışta uzlaştırma ve ters sırada geri alma sağlıyor. Harici değişiklikler `conflict` kaydediliyor. Windows eyleyicileri ve servis entegrasyonu sonraki kartlarda. [Journal mimarisi](ARCHITECTURE.md#journal-ve-geri-alma)
+- Mac'te `just test` 0 uyarı, 0 hata ve 43/43 Core testiyle geçti. Core testleri 30 tekrarlı koşuda geçti. Ayrı süreç deneyi uygulama öncesi, uygulama sonrası ve geri alma sırasında süreci sonlandırıp kaydı yeniden açtı ve üçünde de özgün değere ulaştı. Acer'da aynı `just test` koşusu bekliyor.
+
 ## CORE-01 · Çözüm ayrımı · 2026-12-03
 
 - Tek CLI projesi `AdaptiveOS.Core` (`net10.0`, Win32 yok), `AdaptiveOS.Platform` (Win32 sensörleri, kitaplık), `AdaptiveOS.Service` ve `AdaptiveOS.Agent` (WPF) iskeletleri ve ince `AdaptiveOS.Cli` olarak bölündü. Dosyalar `git mv` ile taşındı, davranış ve CLI JSON çıktısı aynı. Düzen ve gerekçe [ARCHITECTURE.md](ARCHITECTURE.md#çözüm-düzeni--3-aralık-2026) içinde.
 - Test programı ikiye ayrıldı: `AdaptiveOS.Core.Tests` (26 mevcut test + JSONL alan sözleşmesi + iki Core sınır testi) ve yalnız Windows'ta koşan `AdaptiveOS.Windows.Tests` (9 salt okunur duman testi). Ortak yardımcı `tests/Shared/TestRunner.cs`. [Test-Project.ps1](tools/Test-Project.ps1) ikisini de çalıştırır.
-- Mac'te Release derlemesi 0 uyarı, 0 hata, Core testleri 29/29 geçti. Core'a bilerek eklenen `Registry` çağrısı CA1416 ile derlemeyi, `DllImport` ise Core testini kırdı. Windows doğrulaması Acer'da bekliyor (Kanban CORE-01).
+- Mac'te Release derlemesi 0 uyarı, 0 hata, Core testleri 29/29 geçti. Core'a bilerek eklenen `Registry` çağrısı CA1416 ile derlemeyi, `DllImport` ise Core testini kırdı.
 - `PlanSnapshot.SaveNew` Unix'te aynı kullanıcıya ait süreçlerin yayınlama adımını sıralıyor. Başlangıç revizyonunda `concurrent publication` 100 koşunun 36'sında birden fazla başarılı yazıcı gördü. Düzeltmeyle Mac'te `just test` ve 300/300 tekrarlı Core test koşusu geçti. Ayrı süreçlerle yapılan 25 denemenin her birinde tek yazıcı kazandı ve kazananın verisi dosyada kaldı. Kilidi tutan süreç sonlandırıldığında bekleyen yazıcı kaydı tamamladı.
+- Acer'da `f78a153` ile Release derlemesi, Core 29/29 ve Windows 9/9 testleri geçti. Canlı ölçümde CLI ile Windows CPU sayaçlarının farkı 0,01 yüzde puanı, toplam bellek aynı. [Cihaz kaydı](HARDWARE.md#core-01--acer-doğrulaması--2026-12-03)
 
 ## Lisans, test akışı ve anti-cheat · 2026-12-03
 
