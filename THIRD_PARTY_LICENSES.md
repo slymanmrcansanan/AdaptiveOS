@@ -1,5 +1,24 @@
 # Bağımlılıklar ve lisans kanıtları
 
+## Proje lisansı · 2026-12-03
+
+AdaptiveOS **GPL-3.0-or-later** ile lisanslanır. Tam metin [LICENSE](LICENSE) dosyasındadır (gnu.org `gpl-3.0.txt` ile aynı, SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`). Her kaynak dosyasının ilk satırı `SPDX-License-Identifier: GPL-3.0-or-later` taşır.
+
+**Neden GPL-3.0:** Referans projelerin en güçlü donanım ve güç bileşenleri (G-Helper, UXTU, NBFC, Winderust, AtlasOS) GPL-3.0'dır. Proje de GPL-3.0 olunca bunlardan kod alınabilir. MIT (Win11Debloat, WinUtil, Sophia, System Informer, PowerToys), MPL-2.0 (LibreHardwareMonitor) ve LGPL-3.0 (RyzenAdj) kodu GPL-3.0 ile birleştirilebilir.
+
+### Kod alırken
+
+| Kaynağın lisansı | Yapılacak |
+|---|---|
+| MIT | Telif satırını ve lisans metnini dosya başında veya `third_party/` altında koru. |
+| MPL-2.0 | Alınan dosyalar MPL-2.0 başlığıyla, değiştirilse de ayrı dosya olarak kalır. |
+| LGPL-3.0 / GPL-3.0-only / GPL-3.0-or-later | Özgün telif ve lisans başlığını koru, değişikliği tarihle belirt. GPL-3.0-only dosya eklenirse dağıtılan bütün GPL-3.0 koşullarında kalır. |
+| Tescilli (Process Lasso, Fan Control, Autoruns) | Kod, ikili veya kaynak dışı varlık alınmaz. Yalnız davranış referansı. |
+
+Alınan her parçanın kaynak deposu, revizyonu ve dosya yolu aşağıdaki tabloya eklenir. İkili sürücüler (PawnIO) depoya konmaz, kullanıcı resmi yayından kurar.
+
+## Bağımlılıklar
+
 İlk prototipin iki projesinde de harici NuGet paket referansı yoktur. Test projesi yerel CLI projesine başvurur. Windows sistem DLL'leri mevcut işletim sisteminden yüklenir. .NET SDK geliştirme aracıdır. Uygulama makinedeki .NET 10 runtime ile çalışır. SDK, sürücü veya aşağıdaki projelerden alınmış kaynak/binary uygulamayla paketlenmez.
 
 ## İncelenen depolar · 2026-12-02
@@ -23,4 +42,4 @@ Her bağlantı incelenen revizyondaki kök lisans dosyasına gider. Tablo yalnı
 
 Bitsum Process Lasso ürün açıklaması mimari referanstır. Üretici kaynak kodu veya ikili bileşeni kullanılmadı. Linux acer-wmi yalnız model eşlemesinin incelenmesinde kullanıldı. [Bitsum](https://bitsum.com/how-probalance-works/) · [Linux sürücü kaynağı ve SPDX bildirimi](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/acer-wmi.c)
 
-Önceki tablodaki NBFC çatalları için tek lisans, sürüm belirtilmeden AGPL, otomatik “only/or-later” ve yalnız dinamik bağlamayla uyumluluk çıkarımları kaldırıldı. Projenin GPL/LGPL veya tescilli kod kopyalamama kuralı sürer. AdaptiveOS için lisans seçimi proje sahibine aittir. Kök dizinde proje lisansı bulunmadığı için yayımlama ve yeniden dağıtım koşulları henüz belirlenmemiştir.
+NBFC çatallarının alt bileşen lisansları kod alınmadan önce dosya düzeyinde kontrol edilir. AtlasOS kök lisansı revizyonuyla bu tabloya eklenecek. PawnIO sürücüsü ve modüllerinin lisansı HW-01 kartında kaydedilecek.

@@ -6,7 +6,17 @@ Bu dosya, **AdaptiveOS** projesi üzerinde çalışan tüm AI ajanları ve geli�
 
 ## 1. Proje Vizyonu ve Hedef
 
-**AdaptiveOS**, Windows 11 üzerinde çalışan, açık kaynaklı, donanıma ve anlık kullanım senaryosuna göre sistemi dinamik olarak optimize eden hafif, modüler bir sistem optimizasyon ve telemetri yazılımıdır.
+**AdaptiveOS**, Windows 11 üzerinde çalışan, bilgisayarın mevcut iş yükünü anlayan ve kaynaklarını otomatik olarak yöneten bütünleşik, adaptif bir sistem yönetim katmanıdır. Başka bir Görev Yöneticisi, telemetri aracı veya debloat betiği değildir. Telemetri karar motorunun girdisidir.
+
+Proje kişisel kullanım içindir. Yönetici, LocalSystem servisi ve imzalı çekirdek sürücüsü kullanılabilir. Sınırları [SAFETY.md](SAFETY.md) belirler.
+
+### Ana yetenekler
+- **Dinamik süreç yönetimi:** öncelik, G/Ç ve bellek önceliği, EcoQoS, CPU Sets, affinity, ön plana göre kaynak dağıtımı, senaryo bitince geri yükleme.
+- **Güç ve donanım:** AdaptiveOS'a ait güç şemaları, boost/EPP/en yüksek işlemci durumu, AMD SMU limitleri (PawnIO), GPU seçimi, AC/DC ayrımı.
+- **Termal yönetim:** sıcaklık, güç ve gürültü dengesi. Fan kontrolü yalnız cihazda doğrulanırsa.
+- **Deep debloat:** AppX, servis, görev, başlangıç ve isteğe bağlı bileşenlerin kullanım kanıtına dayalı denetimi, profilleri ve geri alınması.
+- **Adaptif karar motoru:** Ölç → Sınıflandır → Karar ver → Uygula → Sonucu ölç → Gerekirse geri al. Histerezis, bekleme süreleri, durum makinesi. Deterministik ve açıklanabilir.
+- **Masaüstü deneyimi:** başlangıç uygulamaları, Explorer ve animasyon ayarları, pencere ve sanal masaüstü yönetimi, AutoHotkey ile uyum.
 
 ### Temel Hedefler
 - Düşük enerji tüketimi ve boşta minimum arka plan yükü.
@@ -35,27 +45,29 @@ Referans cihaz Acer Aspire A715-42G'dir. Envanter, BIOS ve sürücü sürümleri
    - VBS/HVCI, Windows Defender, Sürücü İmza Denetimi (Driver Signature Enforcement) veya Secure Boot kapatma.
    - Windows Update veya oyun anti-cheat uyumluluğunu bozacak değişiklikler yapma.
 4. **Sürücü ve Üçüncü Taraf Kodu Güvenliği:**
-   - `WinRing0.sys` gibi Microsoft Vulnerable Driver Blocklist'e girmiş ve CVE'li eski sürücüleri projeye dahil etme.
+   - `WinRing0.sys` gibi Microsoft Vulnerable Driver Blocklist'e girmiş ve CVE'li eski sürücüleri projeye dahil etme. Donanım erişimi imzalı PawnIO ve modülleri üzerinden yapılır. Kendi çekirdek sürücümüzü yazmıyoruz.
    - Üçüncü taraf kodlarını/sürücülerini lisans ve güvenlik incelemesi yapmadan çalıştırma/ekleme.
 5. **dGPU Uyandırma Kuralı:**
-   - Sensör okuma döngüleri (özellikle `nvidia-smi` veya agresif NVAPI/WMI sorguları) uyuyan GTX 1650'yi sürekli uyandırmamalıdır. Prototip GPU arayüzü açmaz. İleride eklenecek gözlem yönteminin güç durumuna etkisi bağımsız ölçülmelidir.
+   - Sensör döngüleri (özellikle `nvidia-smi`, NVAPI, DXGI adaptör sayımı, GPU motor sayaçları) uyuyan GTX 1650'yi sürekli uyandırmamalıdır. GPU sorgusu ekleyen her değişiklik PnP güç durumu üzerinden etkisi ölçülerek kabul edilir.
 6. **Lisans Uyumu:**
-   - GPL-3.0 / LGPL-3.0 / tescilli (FanControl, Process Lasso) projelerden doğrudan kopyala-yapıştır yapma. Mimarilerden ve belgelenmiş arayüzlerden clean-room ilham al. Detaylar: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+   - Proje GPL-3.0-or-later'dır. GPL/LGPL/MIT/MPL kodu, özgün telif ve lisans başlığı korunarak ve kaynağı [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) tablosuna yazılarak alınabilir. Tescilli projelerden (Process Lasso, Fan Control, Autoruns) kod alınmaz. Yeni dosyalar `SPDX-License-Identifier: GPL-3.0-or-later` satırıyla başlar.
 7. **Kalıcı Bağlam Güncelleme:**
    - Önemli teknik kararlar `ARCHITECTURE.md`'ye, donanım testleri `HARDWARE.md`'ye, araştırmalar `RESEARCH.md`'ye, aşama ilerlemeleri `ROADMAP.md` ve `CHANGELOG.md`'ye işlenir.
 
 ---
 
-## 4. Çalışan prototip ve araçlar · 2026-12-02
+## 4. Kod tabanı ve doğrulama · 2026-12-03
 
-C# çözümü bir CLI ve bir paketsiz test programından oluşur. SDK seçimi [global.json](global.json), ortak derleme ayarları [Directory.Build.props](Directory.Build.props) içindedir. Kurulum ve dağıtım bilgileri için [README.md](README.md) dosyasını kullan.
+Bugün C# çözümü bir CLI ve paketsiz bir test programından oluşur. Hedef yapı `AdaptiveOS.Core` (platformdan bağımsız karar ve journal), `AdaptiveOS.Service` (LocalSystem), `AdaptiveOS.Agent` (WPF tepsi) ve `AdaptiveOS.Cli` (tanı) projeleridir: [ARCHITECTURE.md](ARCHITECTURE.md). SDK seçimi [global.json](global.json), ortak derleme ayarları [Directory.Build.props](Directory.Build.props) içindedir.
 
-Her oturumda [Test-Project.ps1](tools/Test-Project.ps1) ile Release derlemesini, test programını ve `sample` komutunu doğrula. Ölçüm yolu değiştiğinde [kaynak kullanım ölçümünü](tools/Measure-Monitor.ps1) ve [Windows sayaçlarıyla karşılaştırmayı](tools/Compare-Telemetry.ps1) tekrarla.
+Her oturumda [Test-Project.ps1](tools/Test-Project.ps1) ile Release derlemesini, test programını ve `sample` komutunu doğrula. Ölçüm yolu değiştiğinde [kaynak kullanım ölçümünü](tools/Measure-Monitor.ps1) ve [Windows sayaçlarıyla karşılaştırmayı](tools/Compare-Telemetry.ps1) tekrarla. Eyleyici ekleyen her değişiklik uygula → geri oku → geri al → geri oku döngüsüyle cihazda sınanır.
+
+**Geliştirme Mac'te, test Windows'ta yapılır.** Core ve platformdan bağımsız testler Mac'te koşar. Win32 kodu Mac'te derlenebilir ama çalıştırılamaz. Windows'ta sınanması gereken her değişiklikte ajan kullanıcıya açıkça "Windows'ta test et" der ve şunları verir: hangi commit'in çekileceği, Acer'da çalıştırılacak PowerShell komutları, beklenen sonuç ve geri getirilecek çıktı (çıktılar `artifacts/` altına yazılır). Kart sonuç gelene kadar Doğrulamada sütununda kalır. Sonuç [HARDWARE.md](HARDWARE.md) içine tarihle işlenir.
 
 ## 5. Sonraki aşama
 
-Oturumu devralırken [Kanban panosunda](KANBAN.html) önce açık kartları, ardından Hazır sütununu kontrol et. Kartın kimliğini koruyarak aynı dosyada ilgili sütuna taşı. Bir engel çıkarsa nedenini ve devam koşulunu karta yaz. Tamamlanan karta kanıt bağlantısı ekle ve panonun güncelleme tarihini yenile. Fazların kapsam ve kabul koşulları ROADMAP.md içinde tutulur.
+Oturumu devralırken [Kanban panosunda](KANBAN.html) önce açık kartları, ardından Hazır sütununu kontrol et. Kartın kimliğini koruyarak aynı dosyada ilgili sütuna taşı. Bir engel çıkarsa nedenini ve devam koşulunu karta yaz. Tamamlanan karta kanıt bağlantısı ekle ve panonun güncelleme tarihini yenile. Fazların kapsam ve kabul koşulları [ROADMAP.md](ROADMAP.md) içinde tutulur.
 
-İlk teslim salt okunur. Etkin güç planı kimliğinin snapshot'ı ve geri alma önizlemesi çalışır. Gerçek sistem geri alması henüz uygulanmamıştır. CLI standart kullanıcıyla çalışır. Yükseltilmiş teşhis yalnız elle, sabit sınıflar için ve gerektikçe çalıştırılır.
+Önce çekirdek altyapı (çözüm ayrımı, journal, servis ve IPC), sonra süreç ve güç motorları gelir. Debloat denetimi altyapıdan sonra paralel ilerleyebilir. Belge üretmek geliştirmenin yerine geçmez: her faz çalışan, ölçülen ve geri alınabilen bir özellikle kapanır.
 
-OEM metod çağrısı için cihaz ve BIOS'a uygun girdi, durum ve birim kanıtı gerekir. Aktif optimizasyon, UI veya hizmet eklemeden önce [ROADMAP.md](ROADMAP.md) ve [SAFETY.md](SAFETY.md) kabul koşullarına bak.
+OEM metodu, EC ve SMU erişimi için [SAFETY.md](SAFETY.md) donanım bölümüne bak.

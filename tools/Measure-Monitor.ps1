@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Run after a Release build. Reports only the CLI process; first sample warms the runtime.
 [CmdletBinding()]
 param([ValidateRange(2, 120)][int]$Intervals = 8)

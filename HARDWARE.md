@@ -14,6 +14,19 @@
 | Araçlar | Oturumda Git 2.56.0.windows.4, winget 1.29.380. Sistem .NET x64 host/runtime 10.0.13 ve başlangıçta SDK yoktu. Projeye özel SDK 10.0.404, bu SDK'nın taşıdığı runtime 10.0.15. | git --version, winget --version, iki dotnet hostu |
 | NVIDIA aracı | System32 içinde nvidia-smi.exe kayıtlı. Yalnız dosyanın varlığı kontrol edildi. | Dosya envanteri |
 
+## Donanıma bağlı sınırlar · 2026-12-03
+
+Bu bölüm kaynaklardan ve ürün belgelerinden çıkarılmıştır. Her satır cihazda ilgili kartla doğrulanacaktır.
+
+| Konu | Beklenen durum | Doğrulama kartı |
+|---|---|---|
+| CPU topolojisi | 5500U'da hibrit çekirdek yok. 6 çekirdek iki CCX'e bölünmüş, her CCX'in kendi L3'ü var. `GetLogicalProcessorInformationEx` ile önbellek grupları okunacak. | PROC-02 |
+| EPP / CPPC | Windows'un EPP ayarının bu CPU'da frekansa etkisi bilinmiyor. | PWR-01 |
+| CPU sıcaklığı | ACPI termal bölgesi CIM 7 döndürüyor. Sürücüsüz okuma yolu yok. PawnIO AMD SMN okuması adayı. | HW-01 |
+| SMU limitleri | Lucienne RyzenAdj'ın desteklediği aile. BIOS'un limitleri ne sıklıkla sıfırladığı bilinmiyor. | HW-02 |
+| dGPU | GTX 1650 mobilin güç limiti değiştirilemez. Harici görüntü çıkışının hangi GPU'ya bağlı olduğu ölçülmedi. | HW-03 |
+| Fan | `AcerGamingFunction` metodlarının bu BIOS'ta sonuç üretip üretmediği bilinmiyor. NBFC'de bu model için config bulunamadı. | FAN-01 |
+
 ## Yeteneklerin yetkiye göre sınanması
 
 Normal ve UAC ile yükseltilmiş belirteç ayrı ayrı doğrulandı. Standart kullanıcı testi [Probe-Capabilities.ps1](tools/Probe-Capabilities.ps1) ile tekrarlanabilir. Yönetici testinde yalnızca iki sınıfta süre sınırlandırılmış örnek okuması yapıldı.

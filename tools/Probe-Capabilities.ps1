@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Optional, one-shot CIM probe. Run in the token to be tested.
 $ErrorActionPreference = 'Stop'
 $who = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())

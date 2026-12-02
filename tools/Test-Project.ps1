@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Verify the solution with the SDK selected for this workspace.
 [CmdletBinding()]
 param()

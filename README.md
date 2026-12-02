@@ -1,10 +1,10 @@
 # AdaptiveOS
 
-AdaptiveOS'un hedefi, Windows 11'de sistem tepsisinden erişilen hafif bir masaüstü uygulamasıdır. Bugün çalışan sürüm bir komut satırı prototipidir. Terminalden CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer. Grafik arayüz ileriki aşamadadır.
+AdaptiveOS, Windows 11'de bilgisayarın o anki iş yükünü anlayıp süreçleri, güç limitlerini, GPU'yu ve Windows bileşenlerini otomatik yöneten, yaptığı her değişikliği geri alabilen bir sistem katmanıdır. Hedef yapı bir LocalSystem servisi, kullanıcı oturumunda bir tepsi agent'ı ve tanı CLI'sidir.
 
-İlk WPF masaüstü sürümünün kapsamını, cihazdaki sonuçları ve geliştirme fazlarını tarayıcıda okuyabilirsiniz. [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
+Bugün çalışan sürüm ölçüm prototipidir: CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer, plan kimliğinin kaydını ve geri alma önizlemesini sunar. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
 
-Geliştirmeye devam etmek için [Kanban panosunu](KANBAN.html) açın. Hazır sütunundaki ilk kart, sıradaki işi ve tamamlanma ölçütünü gösterir.
+Geliştirmeye devam etmek için [Kanban panosunu](KANBAN.html) açın. Hazır sütunundaki ilk kart sıradaki işi ve tamamlanma ölçütünü gösterir.
 
 ## Bu makinede hangi araçlar gerekiyor?
 
@@ -55,7 +55,7 @@ $shot = Join-Path $env:TEMP ('adaptiveos-' + [guid]::NewGuid() + '.json')
 & .\tools\Probe-Capabilities.ps1
 ```
 
-Örnekteki GUID yalnız karşılaştırma girdisidir. Snapshot özgün etkin planın kimliğini kaydeder. Önizleme mevcut seçimi tekrar okur ve `already-original`, `would-restore-original` ya da `conflict` üretir. Çıkış kodları başarı için 0, çalışma hatası için 1, kullanım hatası için 2, çakışma için 3, kullanıcı iptali için 130'dur. Prototip güç planı veya fan ayarı yazmaz.
+Örnekteki GUID yalnız karşılaştırma girdisidir. Snapshot özgün etkin planın kimliğini kaydeder. Önizleme mevcut seçimi tekrar okur ve `already-original`, `would-restore-original` ya da `conflict` üretir. Çıkış kodları başarı için 0, çalışma hatası için 1, kullanım hatası için 2, çakışma için 3, kullanıcı iptali için 130'dur. Bugünkü prototip güç planı veya fan ayarı yazmaz. Yazıcılar journal ile birlikte Faz 2'den itibaren gelir.
 
 ## Projeyi devralma
 
@@ -63,3 +63,7 @@ $shot = Join-Path $env:TEMP ('adaptiveos-' + [guid]::NewGuid() + '.json')
 - [HARDWARE.md](HARDWARE.md) cihaz testlerini ve kaynak kullanımını, [SAFETY.md](SAFETY.md) geri alma koşullarını kaydeder.
 - [RESEARCH.md](RESEARCH.md) kaynak incelemesini, [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) revizyona bağlı lisans kayıtlarını içerir.
 - [ROADMAP.md](ROADMAP.md) açık deneyleri ve kabul koşullarını, [CHANGELOG.md](CHANGELOG.md) teslim geçmişini içerir.
+
+## Lisans
+
+AdaptiveOS, GNU General Public License v3.0 veya sonraki bir sürümle lisanslanır (GPL-3.0-or-later). Tam metin: [LICENSE](LICENSE). Üçüncü taraf kaynakları ve kod alma kuralları: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

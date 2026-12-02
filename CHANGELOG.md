@@ -1,5 +1,20 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## Lisans, test akışı ve anti-cheat · 2026-12-03
+
+- Proje GPL-3.0-or-later ile lisanslandı. [LICENSE](LICENSE) eklendi, kaynak ve betiklerin ilk satırına SPDX başlığı kondu. Kod alma kuralları [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) içinde.
+- Geliştirme Mac'te, Windows'a özgü testler kullanıcının Acer'ında. Akış [AGENTS.md](AGENTS.md) bölüm 4'te.
+- Vanguard ve EA AntiCheat için uyum kuralları [SAFETY.md](SAFETY.md) içine, AC-01 kartı Kanban'a eklendi.
+
+## Kapsam genişletme · 2026-12-03
+
+- Proje telemetri aracından adaptif sistem yönetim katmanına genişletildi. Kişisel kullanım kararıyla yönetici, LocalSystem servisi ve imzalı PawnIO sürücüsü serbest bırakıldı. Termal, EC, SMU ve Windows bütünlüğü kuralları korundu.
+- Mimari Core / Service / Agent / Cli olarak yeniden tanımlandı. Karar döngüsü, hakem, modül listesi ve journal sözleşmesi [ARCHITECTURE.md](ARCHITECTURE.md) içinde.
+- [SAFETY.md](SAFETY.md) yetki modeli, A/B/C değişiklik sınıfları, journal protokolü ve kurtarma yollarıyla yeniden yazıldı.
+- [RESEARCH.md](RESEARCH.md) içine 15 referans projenin lisans, yetenek ve yeniden kullanım matrisi ile Win11 yapılabilirlik notları eklendi.
+- [ROADMAP.md](ROADMAP.md) dokuz faza, [KANBAN.html](KANBAN.html) modül kartlarına ve karar bekleyen konulara göre yeniden düzenlendi. F3-01, F4-01 ve F5-01 yeni kartlara birleştirildi.
+- [PROJE-KAPSAMI.html](PROJE-KAPSAMI.html) yeni kapsama göre yeniden yazıldı, sayfa arka plan rengi düzeltildi.
+
 ## Masaüstü ürün kapsamı · 2026-12-02
 
 - İlk tepsi ve durum penceresi için WPF seçildi. WinUI 3 ile bakım ve kaynak tüketimi karşılaştırması, ölçülmemiş noktalar ve ilk cihaz deneyi [ARCHITECTURE.md](ARCHITECTURE.md) içinde kayıtlıdır.

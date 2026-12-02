@@ -4,11 +4,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AdaptiveOS — Ürün kapsamı ve geliştirme fazları</title>
+  <title>AdaptiveOS Ürün Kapsamı</title>
   <style>
     :root {
       color-scheme: light;
-      --paper: #49451b;
+      --paper: #f7f6f0;
       --ink: #182d28;
       --muted: #475b54;
       --line: #ced5cb;
@@ -245,6 +245,15 @@
       margin: .3em 0;
     }
 
+    .level {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hi { color: #1f6b4f; }
+    .mid { color: #8a5a12; }
+    .lo { color: #8a3b3b; }
+
     .decision {
       padding-left: 16px;
       border-left: 3px solid var(--accent);
@@ -381,105 +390,116 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="top"><strong>AdaptiveOS</strong><time datetime="2026-12-02">2 Aralık 2026</time></div>
+      <div class="top"><strong>AdaptiveOS</strong><time datetime="2026-12-03">3 Aralık 2026</time></div>
       <div class="hero">
         <div>
           <h1>AdaptiveOS ne yapacak?</h1>
-          <p class="intro">Windows 11 dizüstünde hangi güç planının devrede olduğunu, pil veya priz durumunu ve o
-            sıradaki sistem yükünü tek tıkla gösterecek. İlk hedef, bilgisayarı gözlerken kendisi çok az kaynak tüketen
-            bir tepsi uygulaması.</p>
+          <p class="intro">Windows 11 dizüstünde o an ne yaptığını anlayacak (oyun, derleme, video, tarayıcı, WSL ya da
+            boşta) ve süreçleri, güç limitlerini, GPU’yu ve Windows bileşenlerini buna göre kendisi ayarlayacak. Senaryo
+            bitince yaptığı her değişikliği geri alacak.</p>
         </div>
         <aside class="verdict" aria-labelledby="verdict-title">
-          <h3 id="verdict-title">Geliştirmeye değer mi?</h3>
-          <p>İlk masaüstü sürümü için evet. Temel ölçümler Acer’da çalışıyor. Asıl ürün sınavı, bir ayarı güvenle geri
-            alabilmek ve Windows’un mevcut davranışına kıyasla günlük kullanımda tekrarlanabilir bir fayda göstermek.
-          </p>
+          <h3 id="verdict-title">Kapsam kararı</h3>
+          <p>Kişisel kullanım için tam yetkili bir sistem katmanı: LocalSystem servisi, tepsi agent’ı ve imzalı PawnIO
+            sürücüsü. Sınır yetki değil, donanımı ve Windows’un bütünlüğünü koruyan kurallar.</p>
         </aside>
       </div>
       <nav aria-label="Belge bölümleri">
-        <a href="#bugun">Bugünkü prototip</a><a href="#kullanim">İlk sürüm</a><a href="#arayuz">WPF kararı</a><a
-          href="#fazlar">Geliştirme fazları</a><a href="#sinirlar">Sınırlar</a>
+        <a href="#dongu">Nasıl çalışır</a><a href="#moduller">Modüller</a><a href="#sinirlar">Cihaz sınırları</a><a
+          href="#fazlar">Fazlar</a><a href="#kurallar">Kurallar</a>
       </nav>
     </header>
     <main>
-      <section id="bugun" class="chapter">
-        <h2>Bugün elimizde ne var?</h2>
+      <section id="dongu" class="chapter">
+        <h2>Nasıl çalışır?</h2>
         <div class="content">
-          <p>Acer Aspire A715-42G üzerinde standart kullanıcıyla çalışan bir C# komut satırı aracı var. CPU
-            meşguliyetini, kullanılabilir belleği, güç kaynağını ve etkin planı okuyor. Plan kimliğini dosyaya
-            kaydedebiliyor. Geri alma komutunun bugünkü çıktısı, hangi plana dönülebileceğini veya kullanıcı seçimiyle
-            çakışma olduğunu gösteren bir önizleme.</p>
-          <dl class="facts">
-            <div>
-              <dt>%0,173</dt>
-              <dd>İzleyicinin bir mantıksal işlemciden aldığı ortalama süre payı.</dd>
-            </div>
-            <div>
-              <dt>32,64–33,26</dt>
-              <dd>MiB cinsinden izleyicinin gözlenen çalışma kümesi.</dd>
-            </div>
-          </dl>
-          <p class="note">Ölçüm prizde, yaklaşık 90 saniye ve beş saniyelik örnekleme hedefiyle yapıldı. Başka bir
-            koşuda CPU yükü CLI’de %15,22, Windows PerfOS sayacında %15,16 çıktı. Release derlemesi ve 26 test geçti.
-            Rakamlar bugünkü konsol sürecine ait. <a href="HARDWARE.md">Deney koşulları ve sonuçlar</a></p>
+          <p><strong>Ölç → Sınıflandır → Karar ver → Uygula → Sonucu ölç → Gerekirse geri al.</strong> Servis sensörleri
+            olaylarla dinler. Sınıflandırıcı bir senaryo seçer, karar motoru her kaynak için hedef değeri çıkarır, hakem
+            çakışmaları çözer, eyleyiciler yalnız fark varsa yazar. Her yazım önce journal’a özgün değerle kaydedilir.</p>
+          <p><strong>Örneğin bir oyun açtığında</strong> ön plandaki süreç yükselir, arka plandaki güncelleyiciler ve
+            tarayıcı sekmeleri EcoQoS’a alınır, güç şeması Performans’a geçer. Oyunu kapatınca birkaç saniyelik bekleme
+            süresinden sonra her şey önceki haline döner. Tepside neyin neden yapıldığı görünür.</p>
+          <p>Kurallar sabit liste değil. Histerezis ve bekleme süreleri profilin sürekli değişmesini önler. Yapay zekâ
+            zorunlu değil, kararlar deterministik ve açıklanabilir.</p>
+          <p class="sources"><a href="ARCHITECTURE.md">Mimari ve süreç modeli</a></p>
         </div>
       </section>
-      <section id="kullanim" class="chapter">
-        <h2>İlk sürüm nasıl kullanılacak?</h2>
+      <section id="moduller" class="chapter">
+        <h2>Ne seviyede yapılabilir?</h2>
         <div class="content">
-          <p><strong>Örneğin fişi çektiğinde</strong> tepsideki simgeden pencereyi açıp Windows’un pil gücüne geçtiğini,
-            hangi planın etkin olduğunu ve CPU yükünü aynı yerde göreceksin. Pencere kapanınca canlı CPU ve bellek
-            örneklemesi duracak. Simge bir sonraki kullanıcı veya güç olayını bekleyecek. Menüden “Çıkış” seçildiğinde
-            süreç kapanacak.</p>
-          <p>Bu görünümü Windows araçlarıyla bugün de elde edebilirsin. AdaptiveOS’un katacağı değer, aynı gözlemi daha
-            sonra yapılan tek bir geri alınabilir değişiklikle ilişkilendirmek. İlk pencereyi bu yüzden küçük tutuyoruz.
-            Geliştirici tarafında .NET 10 SDK proje içinde hazır. Veritabanı ve EF aracı gerekmiyor.</p>
-        </div>
-      </section>
-      <section id="arayuz" class="chapter">
-        <h2>Neden WPF?</h2>
-        <div class="content">
-          <p><strong>İlk masaüstü sürümü için seçim WPF.</strong> Bir tepsi simgesi, kısa bir menü ve bir pencere için
-            cihazda kurulu .NET Desktop Runtime yeterli. Windows Forms’un <code>NotifyIcon</code> bileşeni aynı süreçte
-            kullanılabiliyor.</p>
           <div class="tablebox">
-            <table aria-label="WPF ve WinUI 3 karşılaştırması">
+            <table aria-label="Modüllerin yapılabilirlik seviyesi">
               <thead>
                 <tr>
-                  <th scope="col">Ölçüt</th>
-                  <th scope="col">WPF</th>
-                  <th scope="col">WinUI 3</th>
+                  <th scope="col">Modül</th>
+                  <th scope="col" style="width:20%">Seviye</th>
+                  <th scope="col">Nasıl</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">Tepsi</th>
-                  <td>Simge olay bekler. İlk pencere tıklamayla oluşturulabilir.</td>
-                  <td>Win32 bildirim alanı ve isteğe bağlı pencereyle aynı davranış kurulabilir.</td>
+                  <th scope="row">Süreç yönetimi</th>
+                  <td><span class="level hi">Yüksek</span></td>
+                  <td>Öncelik, G/Ç ve bellek önceliği, EcoQoS, CPU Sets, CPU tavanı. Korumalı ve anti-cheat süreçlerine dokunulmaz.</td>
                 </tr>
                 <tr>
-                  <th scope="row">Bakım</th>
-                  <td>.NET masaüstü bileşenleri ve mevcut C# araç zinciri yeterli.</td>
-                  <td>Windows App SDK sürümü ve dağıtımı da izlenir. Fluent denetimleri daha zengin ekranlar için
-                    avantajlıdır.</td>
+                  <th scope="row">Senaryo algılama</th>
+                  <td><span class="level hi">Yüksek</span></td>
+                  <td>Ön plan penceresi, tam ekran durumu, süreç ağacı, GPU yükü, kullanıcı varlığı.</td>
                 </tr>
                 <tr>
-                  <th scope="row">Bellek ve CPU</th>
-                  <td>İlk pencere açıldığında ve kapatıldıktan sonra kalan kaynaklar ölçülecek.</td>
-                  <td>Eşdeğer uygulama ölçülmeden sayısal üstünlük çıkarılamaz.</td>
+                  <th scope="row">Güç şeması kolları</th>
+                  <td><span class="level hi">Yüksek</span></td>
+                  <td>Boost, en yüksek işlemci durumu, EPP, AC/DC. Sürücü gerekmez, anında geri alınır. Sessizlik için en etkili kol.</td>
+                </tr>
+                <tr>
+                  <th scope="row">SMU limitleri ve sıcaklık</th>
+                  <td><span class="level mid">Orta, koşullu</span></td>
+                  <td>PawnIO RyzenSMU modülüyle. HVCI açıkken yüklenmesi cihazda sınanacak. Sürücüsüz CPU sıcaklığı okunamaz.</td>
+                </tr>
+                <tr>
+                  <th scope="row">GPU</th>
+                  <td><span class="level mid">Orta</span></td>
+                  <td>Uygulama başına GPU tercihi ve dGPU bekçisi. GTX 1650 mobilin güç limiti değişmez.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Fan</th>
+                  <td><span class="level lo">Düşük, belirsiz</span></td>
+                  <td>Acer WMI metodlarının bu BIOS’ta çalıştığı kanıtlanmadı. NBFC’de bu model için config yok.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Deep debloat</th>
+                  <td><span class="level hi">Yüksek</span></td>
+                  <td>AppX, servis, görev, başlangıç, isteğe bağlı özellikler. SRUM, BAM ve Prefetch ile kullanım kanıtı.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Karar motoru</th>
+                  <td><span class="level hi">Yüksek</span></td>
+                  <td>Deterministik durum makinesi, journal ve açıklanabilir kararlar.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Masaüstü deneyimi</th>
+                  <td><span class="level mid">Orta–yüksek</span></td>
+                  <td>Animasyon ve Explorer ayarları kolay. Sanal masaüstü oluşturma ve geçiş belgelenmemiş, build’e göre değişir.</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>İlk deney uygulama kapalıyken başlayacak. Ardından yalnız simge açıkken, pencere açıkken ve pencere yeniden
-            kapatıldığında aynı cihazda ölçüm alınacak. CPU süresi, özel bellek, çalışma kümesi, örnek sayısı ve
-            pencerenin açılma süresi kaydedilecek. Pencere kapalıyken beklenen düzenli örnek sayısı sıfır. WPF’nin
-            maliyeti günlük kullanımı engellerse aynı iş yüküyle WinUI 3 denenebilir.</p>
-          <p class="sources"><a href="ARCHITECTURE.md">Mimari karar ve deney yöntemi</a> · <a
-              href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.application.shutdownmode?view=windowsdesktop-10.0">WPF
-              uygulama ömrü</a> · <a
-              href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/deploy-overview">Windows App SDK
-              dağıtımı</a></p>
+          <p class="sources"><a href="RESEARCH.md">Referans projelerle özellik matrisi</a></p>
+        </div>
+      </section>
+      <section id="sinirlar" class="chapter">
+        <h2>Bu cihazda gerçekçi sınırlar</h2>
+        <div class="content">
+          <p><strong>Ryzen 5 5500U.</strong> Performans/verimlilik çekirdeği ayrımı yok. Altı çekirdek iki CCX’e bölünmüş,
+            her birinin kendi L3’ü var. Oyunu tek CCX’e toplamak ölçülecek bir fikir.</p>
+          <p><strong>Sıcaklık ve fan.</strong> ACPI termal bölgesi desteklenmiyor, CPU sıcaklığı için PawnIO gerekiyor.
+            Fan kontrolü kanıtlanana kadar sessizlik ısı kaynağından, yani güç limitlerinden sağlanır.</p>
+          <p><strong>GTX 1650.</strong> Güç limiti değiştirilemez. Harici monitör dGPU’ya bağlı bir porttaysa GPU uyanık
+            kalır. Her GPU sorgusu dGPU’yu uyandırıp uyandırmadığı ölçülerek eklenir.</p>
+          <p><strong>Windows Update.</strong> Özellik güncellemeleri kaldırılan bileşenleri geri getirebilir. Debloat
+            modülü bunu sürüklenme olarak raporlar.</p>
+          <p class="sources"><a href="HARDWARE.md">Cihaz ölçümleri</a></p>
         </div>
       </section>
       <section id="fazlar" class="chapter">
@@ -489,60 +509,71 @@
             <li><span class="phase">Faz 1</span>
               <div>
                 <h3>Ölçüm prototipi · tamamlandı</h3>
-                <p>Cihaz envanteri, zaman aralığına dayalı CPU ölçümü, güç planı kaydı ve geri alma önizlemesi
-                  çalışıyor. Sonuçlar yerel testlerle yeniden üretilebiliyor.</p>
+                <p>CPU, bellek, AC/pil ve etkin plan okunuyor ve Windows sayaçlarıyla doğrulandı. Plan kaydı ve geri alma önizlemesi çalışıyor.</p>
               </div>
             </li>
             <li><span class="phase">Faz 2</span>
               <div>
-                <h3>Pil, priz ve uykudan dönüş · sıradaki</h3>
-                <p>Gerçek fiş geçişini ve uykudan sonraki ilk örneği sınayacağız. Aynı iş yükünü uygulama kapalıyken de
-                  çalıştırıp gözlemcinin maliyetini ayıracağız.</p>
+                <h3>Çekirdek altyapı · sıradaki</h3>
+                <p>Core / Service / Agent / Cli ayrımı, journal ve hakem, LocalSystem servisi, named pipe, tepsi agent’ı ve panik geri alma.</p>
               </div>
             </li>
             <li><span class="phase">Faz 3</span>
               <div>
-                <h3>Salt okunur WPF tepsisi</h3>
-                <p>CLI ve pencere aynı ölçümü kullanacak. Simgeyle bekleme, pencereyi tekrar açma, Explorer yeniden
-                  başlatıldığında simgenin geri gelmesi ve tam çıkış doğrulandığında ilk masaüstü sürümü kullanılabilir
-                  olacak.</p>
+                <h3>Süreç motoru</h3>
+                <p>Ön plan önceliklendirme, arka plan kısma, EcoQoS, CPU Sets ve kullanıcı kuralları. Senaryo bitince her şey geri gelir.</p>
               </div>
             </li>
             <li><span class="phase">Faz 4</span>
               <div>
-                <h3>Tek değişiklik ve gerçek geri alma</h3>
-                <p>Kullanıcının seçtiği mevcut güç planına geçmeden önce özgün plan kaydedilecek. Uygulama yarıda
-                  kesilirse kayıttan toparlanmalı. Kullanıcı arada başka plan seçmişse bu tercihe dokunmamalı.</p>
+                <h3>Güç motoru</h3>
+                <p>AdaptiveOS’a ait güç şemaları, boost / EPP / en yüksek işlemci durumu, AC ve pilde ayrı değerler, pil mW ile A/B ölçümü.</p>
               </div>
             </li>
             <li><span class="phase">Faz 5</span>
               <div>
-                <h3>Faydası ölçülen ilk adaptif kural</h3>
-                <p>Örneğin pil/priz geçişinde seçili planı uygulamayı Windows’un mevcut davranışıyla karşılaştıracağız.
-                  Aynı iş yükünde enerji veya tepki süresi kazanımı tekrarların doğal değişkenliğini aşarsa ve diğer
-                  ölçüt bozulmazsa otomasyon ürüne girecek.</p>
+                <h3>Karar motoru ve arayüz</h3>
+                <p>Senaryoların otomatik algılanması, histerezis ve bekleme süreleri, tepside “neden bu profil” açıklaması ve sabitleme.</p>
+              </div>
+            </li>
+            <li><span class="phase">Faz 6</span>
+              <div>
+                <h3>Deep debloat</h3>
+                <p>Kullanım kanıtıyla denetim, önceki Win11Debloat ayarlarının karşılaştırılması, üç profil, öğe bazında geri yükleme ve güncelleme sonrası sürüklenme raporu.</p>
+              </div>
+            </li>
+            <li><span class="phase">Faz 7</span>
+              <div>
+                <h3>Donanım</h3>
+                <p>PawnIO ile CPU sıcaklığı ve paket gücü, SMU limitleri, uygulama başına GPU tercihi, dGPU bekçisi, pilde düşük yenileme hızı.</p>
+              </div>
+            </li>
+            <li><span class="phase">Faz 8</span>
+              <div>
+                <h3>Termal ve fan</h3>
+                <p>Acer WMI ve EC okumasıyla fan RPM. Kontrol ancak cihazda doğrulanırsa. Aksi halde sessizlik güç limitleriyle sağlanır.</p>
+              </div>
+            </li>
+            <li><span class="phase">Faz 9</span>
+              <div>
+                <h3>Masaüstü deneyimi</h3>
+                <p>Başlangıç yöneticisi, animasyon ve Explorer ayarları, pencere düzeni, sanal masaüstü kısayolları ve AutoHotkey ile uyum.</p>
               </div>
             </li>
           </ol>
-          <p class="note"><a href="ROADMAP.md">Teknik yol haritası ve geçiş koşulları</a></p>
+          <p class="note">Faz 2’den sonra süreç ve güç motorları paralel, debloat denetimi bağımsız ilerler. <a
+              href="ROADMAP.md">Kabul kanıtları</a> · <a href="KANBAN.html">Kanban</a></p>
         </div>
       </section>
-      <section id="sinirlar" class="chapter">
+      <section id="kurallar" class="chapter">
         <h2>Nerede duracağız?</h2>
         <div class="content">
-          <p><strong>Fan ve sıcaklık.</strong> Acer’ın WMI sınıfına yönetici erişimi sağlandı. Bu BIOS’ta doğrulanmış
-            bir fan RPM okuması yok ve ACPI termal sorgusu desteklenmiyor. Doğru birim ve bağımsız ölçüm bulununcaya
-            kadar fan kontrolü kapsam dışında kalır.</p>
-          <p><strong>GPU ve güvenlik.</strong> Kayıtlı GTX 1650 sürücüsü görülebiliyor. GPU’nun fiziksel D3cold durumunu
-            ve onu hangi sürecin uyandırdığını henüz ölçemiyoruz. İlk sürüm bu amaçla sürücü kurmaz, donanıma sürekli
-            sorgu göndermez veya güvenlik ayarlarını değiştirmez.</p>
-          <p class="decision"><strong>Ürün kararı.</strong> Güç tüketiminde, fan sesinde veya masaüstü akıcılığında
-            kanıtlanmış bir iyileşme bugün yok. Tek bir güvenli kural bile Windows’un sunduğu davranışa anlamlı bir
-            katkı sağlamazsa kapsamı hafif izleme ve elle plan seçimiyle sınırlandırmak doğru olur. Süreç kısma ve
-            sistem temizliği ancak ayrı bir kullanıcı ihtiyacı ve güvenli geri alma yolu gösterildiğinde gündeme gelir.
-          </p>
-          <p class="sources"><a href="SAFETY.md">Güvenlik ve geri alma ilkeleri</a> · <a href="RESEARCH.md">Kaynak
-              incelemesi</a></p>
+          <p class="decision"><strong>Hiçbir profilde yok:</strong> fanı durdurmak, termal korumaları kapatmak, haritası
+            çıkarılmamış EC adreslerine yazmak, SMU’ya varsayılanın üzerinde limit yazmak, WinRing0, Defender / VBS /
+            Secure Boot / Windows Update’i kapatmak.</p>
+          <p>Otomatik karar motoru yalnız anında geri alınabilen değişiklikleri yapar. Servis, görev ve paket
+            değişiklikleri debloat profiliyle, listesi gösterilerek ve geri yükleme noktasıyla uygulanır.</p>
+          <p class="sources"><a href="SAFETY.md">Güvenlik ve geri alma ilkeleri</a></p>
         </div>
       </section>
     </main>

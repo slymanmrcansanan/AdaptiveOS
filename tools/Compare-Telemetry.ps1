@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Compare overlapping windows from the CLI and Windows PerfOS on the same host.
 [CmdletBinding()]
 param([ValidateRange(2, 120)][int]$Intervals = 7)
