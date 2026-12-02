@@ -52,3 +52,5 @@ Faz 2’nin CORE-01–CORE-04 kartları Mac ve Acer doğrulamasıyla tamamlandı
 ## Bilinen ölçüm boşlukları
 
 Fiziksel fiş geçişi, uykudan dönüş sonrası ilk örnek ve uzun pil/priz koşuları Faz 1'den açık kaldı. Karar motoru bu olaylara dayandığı için Faz 3 öncesinde cihazda kapatılır (Kanban F2-01…F2-03).
+
+F2-01 için fiziksel priz → pil → priz geçişlerini kaydeden test hazır. Acer günlüğü bekleniyor. [Test adımları](README.md#f2-01--priz-ve-pil-geçişleri)

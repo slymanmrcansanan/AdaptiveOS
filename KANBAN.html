@@ -47,7 +47,6 @@
       <section class="lane" id="hazir" aria-labelledby="hazir-title">
         <h2 id="hazir-title">Hazır</h2>
         <ol class="cards">
-          <li class="card" id="F2-01"><span class="id">F2-01</span><h3>Priz → pil → priz geçişini doğrula</h3><p>CLI izlerken adaptörü çıkarıp yeniden tak. İki geçişin saatini, güç kaynağını ve uyanma nedenini kaydet. Kayıt anındaki ilk bildirimi fiziksel geçişten ayrı tut. Sonucu <a href="HARDWARE.md">cihaz günlüğüne</a> işle.</p></li>
           <li class="card" id="F2-02"><span class="id">F2-02</span><h3>Uykudan sonraki ilk örneği sına</h3><p>İzleyici açıkken bir uyku ve uyanma çevrimi yap. Önceki ve sonraki UTC zamanını, ölçüm penceresini ve CPU durumunu kaydet. İzlemenin normal aralığına döndüğünü kontrol et.</p></li>
           <li class="card" id="F2-03"><span class="id">F2-03</span><h3>Uzun pil ve priz koşularını karşılaştır</h3><p>Aynı iş yükünde CLI açık ve kapalı koşulları kaydet. Açık koşuda süreç CPU süresini ve belleği ölç. Süreleri, güç planını ve gözlem koşullarını sonuçla birlikte yaz.</p></li>
         </ol>
@@ -59,8 +58,9 @@
       </section>
       <section class="lane check" id="dogrulama" aria-labelledby="dogrulama-title">
         <h2 id="dogrulama-title">Doğrulamada</h2>
-        <ul class="cards"></ul>
-        <p class="empty">Cihazda sınanmayı bekleyen kart yok.</p>
+        <ul class="cards">
+          <li class="card" id="F2-01"><span class="id">F2-01</span><h3>Priz → pil → priz geçişini doğrula</h3><p>Başlangıç örneklerini ve iki fiziksel geçişin UTC zamanını, güç kaynağını ve uyanma nedenini kaydeden betik hazır. Acer’da adaptörü çıkarıp takarak koş ve sonucu <a href="HARDWARE.md">cihaz günlüğüne</a> işle. <a href="README.md#f2-01--priz-ve-pil-geçişleri">Test ve çıktı</a></p></li>
+        </ul>
       </section>
       <section class="lane done" id="tamam" aria-labelledby="tamam-title">
         <h2 id="tamam-title">Tamamlandı</h2>

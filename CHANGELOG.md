@@ -1,5 +1,10 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## F2-01 · Güç kaynağı geçiş testi · 2026-12-03
+
+- Acer’da CLI izlerken yapılacak priz → pil → priz deneyi için bir PowerShell betiği eklendi. Betik başlangıç örneklerini ayrı kaydediyor, iki geçişte kaynak ve uyanma nedenini kontrol ediyor ve test revizyonuyla birlikte ham JSONL örneklerini günlüğe yazıyor. [Test adımları](README.md#f2-01--priz-ve-pil-geçişleri)
+- Mac’te yerel paket kaynağıyla Release derlemesi 0 uyarı, 0 hata ve Core testleri 45/45. PowerShell betiğinin Acer koşusu bekleniyor.
+
 ## CORE-04 · Agent ve panik geri alma · 2026-12-03
 
 - WPF tepsi agent’ı, etkileşimli oturum açılışı görevi ve olayla tetiklenen ön plan, boşta süre ve tam ekran örnekleri eklendi. CLI `session-status` aynı oturumun son örneğini gösterir. [Agent mimarisi](ARCHITECTURE.md#masaüstü-agentı)

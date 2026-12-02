@@ -70,6 +70,19 @@ dotnet run --project tests/AdaptiveOS.Core.Tests -c Release --no-build
 
 Derlenmiş CLI'yi taşımak için Release klasöründeki exe, DLL, deps.json ve runtimeconfig.json dosyalarını birlikte kopyalayın.
 
+### F2-01 · Priz ve pil geçişleri
+
+F2-01 betiğini içeren revizyonda, adaptör bağlıyken Acer’da Windows PowerShell’i açın. Proje kökünde önce Release çıktısını hazırlayın, ardından geçiş testini başlatın.
+
+```powershell
+& .\tools\Test-Project.ps1
+& .\tools\Test-PowerTransitions.ps1
+```
+
+İlk istemde adaptörü çıkarın, ikinci istemde yeniden takın. Başlangıç örnekleri ayrı kaydedilir. Her istemden sonra 45 saniye içinde `wake=power-notification` ile sırasıyla `offline` ve `online` görülürse betik `F2-01 power transitions passed.` yazar.
+
+Betiğin sonunda yazdığı `artifacts/acer-power-transitions-*.txt` dosyasını paylaşın. Günlük revizyonu, çalışma ağacı durumunu, istemlerin UTC zamanını ve CLI örneklerini içerir.
+
 ### CORE-03 ve CORE-04 · Toplu Acer doğrulaması
 
 İki kartın değişikliklerini içeren proje kopyasında, masaüstünde oturum açan hesabın yükseltilmiş 64 bit Windows PowerShell penceresini açın. Test temiz kurulumla başlar ve geçici servisi kaldırır. Aynı komut Windows ve Core testlerini, servis yaşam döngüsünü, agent denemelerini ve telemetri ölçümlerini tek günlükte toplar.
