@@ -47,7 +47,6 @@
       <section class="lane" id="hazir" aria-labelledby="hazir-title">
         <h2 id="hazir-title">Hazır</h2>
         <ol class="cards">
-          <li class="card" id="CORE-01"><span class="id">CORE-01</span><h3>Çözümü Core / Service / Agent / Cli olarak böl</h3><p><code>AdaptiveOS.Core</code> <code>net10.0</code> hedefler ve Win32 içermez, diğerleri <code>net10.0-windows</code>. Mevcut ölçüm kodu Cli’den Service’e taşınabilir sınırlarla ayrılır. Test projesi Core ve Windows testlerine bölünür. Release derlemesi 0 uyarıyla geçer. <a href="ARCHITECTURE.md">Süreç modeli</a></p></li>
           <li class="card" id="CORE-02"><span class="id">CORE-02</span><h3>Journal ve hakem</h3><p>Kayıt biçimi, atomik yazım, <code>pending/applied/reverted/conflict/failed</code> durumları, ters sırada geri alma, açılışta uzlaştırma ve kaynak başına tek sahip. Sahte eyleyiciyle kesinti, çifte uygulama ve çakışma testleri Core’da geçer. <a href="SAFETY.md">Journal protokolü</a></p></li>
           <li class="card" id="CORE-03"><span class="id">CORE-03</span><h3>Servis iskeleti, kurulum ve IPC</h3><p>LocalSystem servisi, <code>tools/Install-AdaptiveOS.ps1</code> ve kaldırıcı (önce tam geri alma). Named pipe ACL’si SYSTEM ve etkileşimli kullanıcıyla sınırlı. Üç ardışık çökmede güvenli mod. Cihazda kur → uygula → öldür → yeniden başlat → geri al döngüsü geçer.</p></li>
           <li class="card" id="CORE-04"><span class="id">CORE-04</span><h3>Agent iskeleti ve panik geri alma</h3><p>Oturum açılışında başlayan WPF tepsi süreci. <code>EVENT_SYSTEM_FOREGROUND</code> kancası, boşta süresi ve tam ekran durumu servise olay olarak gider. Panik kısayolu ve <code>restore-all</code> komutu bütün kayıtları geri alır. Pencere kapalıyken periyodik iş yok.</p></li>
@@ -63,12 +62,15 @@
       </section>
       <section class="lane check" id="dogrulama" aria-labelledby="dogrulama-title">
         <h2 id="dogrulama-title">Doğrulamada</h2>
-        <ul class="cards"></ul>
+        <ul class="cards">
+          <li class="card" id="CORE-01"><span class="id">CORE-01</span><h3>Çözümü Core / Service / Agent / Cli olarak böl</h3><p>Mac’te yapıldı: Core <code>net10.0</code>, Win32 kodu yeni <code>AdaptiveOS.Platform</code> kitaplığında, Service ve Agent iskelet. Release 0 uyarı. Core’a Win32 sızması derlemeyi ve testi kırıyor. <strong>Mac’te açık:</strong> <code>concurrent publication</code> testi tekrarlı koşularda bazen aynı snapshot için birden fazla başarılı yazım bildiriyor. Kartı kapatmadan önce tek yazım garantisi doğrulanmalı. <strong>Acer’da bekleyen:</strong> <code>tools/Test-Project.ps1</code> (Windows testleri dahil) ve ölçüm betikleri, çıktılar <code>artifacts/core-01-*.txt</code>. <a href="ARCHITECTURE.md#çözüm-düzeni--3-aralık-2026">Çözüm düzeni</a></p></li>
+        </ul>
         <p class="empty">Cihazda sınanmayı bekleyen kart yok.</p>
       </section>
       <section class="lane done" id="tamam" aria-labelledby="tamam-title">
         <h2 id="tamam-title">Tamamlandı</h2>
         <ul class="cards">
+          <li class="card" id="K-03"><span class="id">K-03</span><h3>Anti-cheat kapsamı</h3><p>Proje açık kaynak olduğu için kurallar Vanguard ile sınırlı değil, bütün büyük çekirdek anti-cheat’leri kapsıyor. Ad desenleri veri dosyasında, katkıyla genişler. <a href="SAFETY.md#anti-cheat-uyumu">Liste ve kurallar</a></p></li>
           <li class="card" id="K-01"><span class="id">K-01</span><h3>Proje lisansı</h3><p>GPL-3.0-or-later seçildi. LICENSE ve kaynak dosyalarına SPDX başlıkları eklendi. <a href="THIRD_PARTY_LICENSES.md">Kod alma kuralları</a></p></li>
           <li class="card" id="K-02"><span class="id">K-02</span><h3>Geliştirme ve test ortamı</h3><p>Kod Mac’te yazılır, Windows’a özgü testleri kullanıcı Acer’da çalıştırır. <a href="AGENTS.md">Test akışı</a></p></li>
           <li class="card" id="KAP-01"><span class="id">KAP-01</span><h3>Kapsam genişletme</h3><p>Yetki modeli, servis + agent mimarisi, modüller, değişiklik sınıfları, referans proje matrisi ve 9 fazlık yol haritası yazıldı. <a href="ARCHITECTURE.md">Mimari</a> · <a href="RESEARCH.md">Özellik matrisi</a> · <a href="ROADMAP.md">Fazlar</a></p></li>
@@ -81,8 +83,7 @@
     <section class="decide" id="karar">
       <h2>Karar bekleyenler</h2>
       <ul class="cards">
-        <li class="card" id="K-03"><span class="id">K-03</span><h3>Makinedeki diğer anti-cheat’ler</h3><p>Bilinenler: Vanguard (Valorant) ve EA AntiCheat. Tam liste AC-01 algılamasıyla veya Acer’da şu komutla çıkar: <code>Get-Service | Where-Object Name -match 'vgc|vgk|AntiCheat|BEService|FACEIT'</code>. Strateji kararlaştırıldı: <a href="SAFETY.md#anti-cheat-uyumu">Anti-cheat uyumu</a></p></li>
-        <li class="card" id="K-04"><span class="id">K-04</span><h3>Windows sürüm kanalı</h3><p>Build 26300 bir Insider (önizleme) kanalı olabilir. Acer’da <code>winver</code> ve Ayarlar → Windows Update → Windows Insider Programı ile kontrol et. Geliştirmeyi engellemez, belgelenmemiş arayüzler build’e özgü bağdaştırıcıda tutulur.</p></li>
+        <li class="card" id="K-04"><span class="id">K-04</span><h3>Windows sürüm kanalı</h3><p>Insider, Microsoft’un henüz çıkmamış Windows sürümlerini önceden dağıttığı test programıdır. Acer’da Ayarlar → Windows Update → Windows Insider Programı sayfasına bak: bir kanala (Canary, Dev, Beta) katılım görünüyorsa Insider’sın, “Başlayın” düğmesi görünüyorsa normal sürümdesin. Geliştirmeyi engellemez, sonucu HARDWARE.md’ye yaz.</p></li>
       </ul>
     </section>
     <section class="later" id="bekleyen">
@@ -91,7 +92,7 @@
       <ul class="cards">
         <li class="card" id="PROC-01"><span class="id">PROC-01</span><h3>Süreç sensörü</h3><p>ETW Microsoft-Windows-Kernel-Process ile başlama/bitiş, <code>NtQuerySystemInformation</code> ile süreç başına CPU. Hedef kimliği PID + oluşturulma zamanı. Olay kaybında tam tarama ile uzlaşma.</p></li>
         <li class="card" id="PROC-02"><span class="id">PROC-02</span><h3>Süreç eyleyicisi</h3><p>Öncelik sınıfı, G/Ç ve bellek önceliği, EcoQoS, CPU Sets, affinity ve Job Object CPU tavanı. Her yazım journal’dan geçer, geri okunur. Korumalı ve anti-cheat süreçleri atlanır.</p></li>
-        <li class="card" id="AC-01"><span class="id">AC-01</span><h3>Anti-cheat algılama ve koruma</h3><p>Bilinen anti-cheat servis ve sürücülerinin durumu sensöre eklenir. Korunan süreçler eyleyicilerden, anti-cheat servisleri debloat’tan dışlanır. Oyun önceliği IFEO <code>PerfOptions</code> ile. Valorant ve bir EA oyununda bir maç boyunca motor açıkken hata yok. <a href="SAFETY.md#anti-cheat-uyumu">Kurallar</a></p></li>
+        <li class="card" id="AC-01"><span class="id">AC-01</span><h3>Anti-cheat algılama ve koruma</h3><p><code>anticheat.json</code> listesindeki (Vanguard, EAC, BattlEye, EA Javelin, FACEIT, ESEA ve diğerleri) servis ve sürücülerin durumu sensöre eklenir. Korunan süreçler eyleyicilerden, anti-cheat servisleri debloat’tan dışlanır. Oyun önceliği IFEO <code>PerfOptions</code> ile. Valorant ve bir EA oyununda bir maç boyunca motor açıkken hata yok. <a href="SAFETY.md#anti-cheat-uyumu">Kurallar</a></p></li>
         <li class="card" id="PROC-03"><span class="id">PROC-03</span><h3>Arka plan kısma ve kurallar</h3><p>ProBalance benzeri geçici kısma: ön plan dışı süreç belirli süre yüksek CPU kullanırsa EcoQoS + düşük öncelik, normale dönünce geri. Kullanıcı kural dosyası (süreç adı, yol, senaryo, eylem). Karışık yükte motor kapalı/açık ölçülür.</p></li>
       </ul>
       <h3 class="group">Faz 4 · Güç motoru</h3>

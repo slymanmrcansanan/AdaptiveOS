@@ -19,8 +19,10 @@ try {
     & $sdk build AdaptiveOS.sln -c Release --no-restore
     if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
 
-    & $sdk run --project tests/AdaptiveOS.Tests -c Release --no-build
-    if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
+    & $sdk run --project tests/AdaptiveOS.Core.Tests -c Release --no-build
+    if ($LASTEXITCODE -ne 0) { throw 'Core tests failed.' }
+    & $sdk run --project tests/AdaptiveOS.Windows.Tests -c Release --no-build
+    if ($LASTEXITCODE -ne 0) { throw 'Windows tests failed.' }
     & $sdk run --project src/AdaptiveOS.Cli -c Release --no-build -- sample
     if ($LASTEXITCODE -ne 0) { throw 'Telemetry sample failed.' }
 }

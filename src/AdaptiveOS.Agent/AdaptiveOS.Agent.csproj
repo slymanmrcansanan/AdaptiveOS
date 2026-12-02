@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Per-user WPF tray process. Tray icon, hooks and IPC arrive in CORE-04. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AdaptiveOS.Core/AdaptiveOS.Core.csproj" />
+  </ItemGroup>
+</Project>

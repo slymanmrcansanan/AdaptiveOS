@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- LocalSystem service. SCM hosting, install and IPC arrive in CORE-03. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AdaptiveOS.Core/AdaptiveOS.Core.csproj" />
+    <ProjectReference Include="../AdaptiveOS.Platform/AdaptiveOS.Platform.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System.Runtime.InteropServices;
 
-namespace AdaptiveOS;
+namespace AdaptiveOS.Platform;
 
-internal sealed class PowerNotifications : IDisposable
+public sealed class PowerNotifications : IDisposable
 {
-    // One monitor per CLI process. The native callback can run on a Windows thread.
+    // One monitor per process. The native callback can run on a Windows thread.
     private static readonly AutoResetEvent Changed = new(false);
     private static readonly PowerCallback Callback = OnChange;
     private nint registration;
-    internal uint ErrorCode { get; }
-    internal WaitHandle Signal => Changed;
+    public uint ErrorCode { get; }
+    public WaitHandle Signal => Changed;
 
     [UnmanagedFunctionPointer(CallingConvention.Winapi)]
     private delegate uint PowerCallback(nint context, uint type, nint setting);
@@ -25,7 +25,7 @@ internal sealed class PowerNotifications : IDisposable
     [DllImport("powrprof.dll", ExactSpelling = true)]
     private static extern uint PowerSettingUnregisterNotification(nint handle);
 
-    internal PowerNotifications()
+    public PowerNotifications()
     {
         var acDcSource = new Guid("5d3e9a59-e9d5-4b00-a6bd-ff34ff516548");
         var recipient = new Subscription { Callback = Marshal.GetFunctionPointerForDelegate(Callback) };

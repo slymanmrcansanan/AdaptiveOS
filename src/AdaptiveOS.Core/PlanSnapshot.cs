@@ -1,24 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-using System.Security.Cryptography;
-using System.Security.Principal;
-using System.Text;
 using System.Text.Json;
-using Microsoft.Win32;
 
-namespace AdaptiveOS;
+namespace AdaptiveOS.Core;
 
-internal sealed record PlanSnapshot(int SchemaVersion, string Scope, DateTimeOffset CapturedUtc, Guid OriginalScheme)
+/// <summary>
+/// Original active power scheme, bound to a machine/user scope. The scope string is computed by the
+/// platform layer; this type only persists and compares it.
+/// </summary>
+public sealed record PlanSnapshot(int SchemaVersion, string Scope, DateTimeOffset CapturedUtc, Guid OriginalScheme)
 {
-    internal static string CurrentScope()
-    {
-        using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Cryptography");
-        using var identity = WindowsIdentity.GetCurrent();
-        if (key?.GetValue("MachineGuid") is not string machine || identity.User is not { } user)
-            throw new InvalidDataException("Cannot identify the local snapshot scope.");
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(machine + "/" + user.Value)));
-    }
-
-    internal void SaveNew(string path)
+    public void SaveNew(string path)
     {
         string target = Path.GetFullPath(path);
         string temporary = Path.Combine(Path.GetDirectoryName(target)!, Path.GetRandomFileName());
@@ -27,7 +18,7 @@ internal sealed record PlanSnapshot(int SchemaVersion, string Scope, DateTimeOff
         {
             using (stream)
             {
-                JsonSerializer.Serialize(stream, this, Program.Json);
+                JsonSerializer.Serialize(stream, this, CoreJson.Options);
                 stream.Flush(flushToDisk: true);
             }
             File.Move(temporary, target, overwrite: false);
@@ -39,18 +30,18 @@ internal sealed record PlanSnapshot(int SchemaVersion, string Scope, DateTimeOff
         }
     }
 
-    internal static PlanSnapshot Load(string path, string expectedScope)
+    public static PlanSnapshot Load(string path, string expectedScope)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (stream.Length is 0 or > 4096) throw new InvalidDataException("Invalid snapshot length.");
-        var item = JsonSerializer.Deserialize<PlanSnapshot>(stream, Program.Json);
+        var item = JsonSerializer.Deserialize<PlanSnapshot>(stream, CoreJson.Options);
         if (item is null || item.SchemaVersion != 1 || item.OriginalScheme == Guid.Empty ||
             item.CapturedUtc == default || item.Scope != expectedScope)
             throw new InvalidDataException("Invalid snapshot or different machine/user.");
         return item;
     }
 
-    internal string CheckRollback(Guid current, Guid expectedApplied)
+    public string CheckRollback(Guid current, Guid expectedApplied)
     {
         if (current == OriginalScheme) return "already-original";
         return current == expectedApplied ? "would-restore-original" : "conflict";

@@ -1,10 +1,17 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## CORE-01 · Çözüm ayrımı · 2026-12-03
+
+- Tek CLI projesi `AdaptiveOS.Core` (`net10.0`, Win32 yok), `AdaptiveOS.Platform` (Win32 sensörleri, kitaplık), `AdaptiveOS.Service` ve `AdaptiveOS.Agent` (WPF) iskeletleri ve ince `AdaptiveOS.Cli` olarak bölündü. Dosyalar `git mv` ile taşındı, davranış ve CLI JSON çıktısı aynı. Düzen ve gerekçe [ARCHITECTURE.md](ARCHITECTURE.md#çözüm-düzeni--3-aralık-2026) içinde.
+- Test programı ikiye ayrıldı: `AdaptiveOS.Core.Tests` (26 mevcut test + JSONL alan sözleşmesi + iki Core sınır testi) ve yalnız Windows'ta koşan `AdaptiveOS.Windows.Tests` (9 salt okunur duman testi). Ortak yardımcı `tests/Shared/TestRunner.cs`. [Test-Project.ps1](tools/Test-Project.ps1) ikisini de çalıştırır.
+- Mac'te Release derlemesi 0 uyarı, 0 hata, Core testleri 29/29 geçti. Core'a bilerek eklenen `Registry` çağrısı CA1416 ile derlemeyi, `DllImport` ise Core testini kırdı. Windows doğrulaması Acer'da bekliyor (Kanban CORE-01).
+
 ## Lisans, test akışı ve anti-cheat · 2026-12-03
 
 - Proje GPL-3.0-or-later ile lisanslandı. [LICENSE](LICENSE) eklendi, kaynak ve betiklerin ilk satırına SPDX başlığı kondu. Kod alma kuralları [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) içinde.
-- Geliştirme Mac'te, Windows'a özgü testler kullanıcının Acer'ında. Akış [AGENTS.md](AGENTS.md) bölüm 4'te.
-- Vanguard ve EA AntiCheat için uyum kuralları [SAFETY.md](SAFETY.md) içine, AC-01 kartı Kanban'a eklendi.
+- Geliştirme Mac'te, Windows'a özgü testler kullanıcının Acer'ında. Akış [AGENTS.md](AGENTS.md) bölüm 4'te. `global.json` en düşük SDK'yı 10.0.400 yaptı (Mac 10.0.403, Acer 10.0.404), `EnableWindowsTargeting` ile çözüm Mac'te derleniyor. Mac'te Release derlemesi 0 uyarı, 26 test geçti.
+- Ajanların commit/push yapmaması ve önermemesi [AGENTS.md](AGENTS.md) kurallarına eklendi.
+- Bütün büyük çekirdek anti-cheat'leri kapsayan uyum kuralları ve ad deseni listesi [SAFETY.md](SAFETY.md) içine, AC-01 kartı Kanban'a eklendi.
 
 ## Kapsam genişletme · 2026-12-03
 

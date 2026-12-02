@@ -41,14 +41,26 @@ Otomatik karar motoru yalnız A sınıfında çalışır. B ve C debloat profill
 
 ## Anti-cheat uyumu
 
-Referans makinede Riot Vanguard (Valorant) ve EA Javelin AntiCheat bulunuyor. İkisi de çekirdek düzeyinde çalışır, oyun sürecine açılan tutamaçları kısıtlar ve tanımadıkları veya riskli buldukları sürücüleri engelleyebilir. Hedef ban riski taşımamak ve oyunun açılmasını engellememektir.
+AdaptiveOS açık kaynaktır ve farklı oyunlar oynayan kullanıcılarda çalışacaktır. Kurallar tek bir anti-cheat'e değil, çekirdek düzeyinde çalışan bütün anti-cheat'lere göre yazılır. Bu sistemler oyun sürecine açılan tutamaçları kısıtlar, tanımadıkları veya riskli buldukları sürücüleri engelleyebilir ve kendi servisleri kapalıysa oyunu açmaz. Hedef ban riski taşımamak ve oyunun açılmasını engellememektir.
 
-1. **Algılama:** SENS modülü bilinen anti-cheat servislerini ve sürücülerini (Vanguard `vgc`/`vgk`, EasyAntiCheat, BattlEye `BEService`, EA AntiCheat, FACEIT) durumlarıyla raporlar. Liste kullanıcının makinesinde bulunanlarla genişletilir.
+| Anti-cheat | Örnek oyunlar | Servis / sürücü adı deseni |
+|---|---|---|
+| Riot Vanguard | Valorant, League of Legends | `vgc`, `vgk` |
+| Easy Anti-Cheat | Fortnite, Apex Legends, Elden Ring | `EasyAntiCheat*` |
+| BattlEye | PUBG, Rainbow Six Siege, DayZ | `BEService`, `BEDaisy` |
+| EA Javelin AntiCheat | Battlefield, EA SPORTS FC | `EAAntiCheat*` |
+| FACEIT / ESEA | CS2 üçüncü taraf ligleri | `FACEIT*`, `ESEADriver*` |
+| Ricochet | Call of Duty | cihazda doğrulanacak |
+| nProtect GameGuard, XIGNCODE3, mhyprot, Tencent ACE | Çeşitli çevrim içi oyunlar | `GameGuard`/`npggsvc`, `xhunter*`, `mhyprot*`, cihazda doğrulanacak |
+
+Tablodaki ad desenleri kaynak dosyada (`anticheat.json`) veri olarak tutulur, kod değişmeden katkıyla genişletilir. "Doğrulanacak" satırlar gerçek bir kurulumda gözlenince kesinleşir.
+
+1. **Algılama:** SENS modülü bu listedeki servis ve sürücüleri durumlarıyla raporlar. Herhangi biri çalışıyorsa veya ön plandaki süreç korunan bir oyunsa Game senaryosu anti-cheat kipine girer.
 2. **Oyun sürecine dokunulmaz:** Anti-cheat'in koruduğu sürece tutamaç açılmaz, enjeksiyon yapılmaz, affinity/CPU Sets yazılmaz. Oyuna öncelik gerekiyorsa Windows'un kendi başlatma ayarı kullanılır: `Image File Execution Options\<exe>\PerfOptions` altındaki `CpuPriorityClass` ve `IoPriority` değerlerini çekirdek süreç oluşurken uygular, AdaptiveOS'un tutamaç açması gerekmez. Bu değer journal'a B sınıfı olarak yazılır.
 3. **Oyunu değil çevresini yönet:** Game senaryosunda kazanç arka plan süreçlerinin kısılmasından, güç şemasından ve GPU tercihinden gelir.
-4. **Sürücü:** Çekirdek anti-cheat'i çalışırken PawnIO tutamaçları kapatılır. SMU limitleri oyundan önce yazılır ve donanımda kalır (HW-02'de doğrulanacak). Vanguard PawnIO yüklüyken oyunu engellerse PawnIO servisi isteğe bağlı başlatmaya alınır ve `vgk` etkinken durdurulur.
-5. **Debloat koruma listesi:** Anti-cheat servisleri ve sürücüleri, oyun başlatıcılarının servisleri, Gaming Services ve bunların zamanlanmış görevleri hiçbir profilde devre dışı bırakılmaz. Vanguard Windows 11'de TPM 2.0 ve Secure Boot ister, ikisi zaten korunur.
-6. **Doğrulama:** Süreç ve güç motoru her sürümde Valorant ve bir EA oyunu açıkken bir maç boyunca çalıştırılır. Anti-cheat hata kodu, oyun içi uyarı veya oturum düşmesi görülürse ilgili eylem Game senaryosundan çıkarılır.
+4. **Sürücü:** Çekirdek anti-cheat'i çalışırken PawnIO tutamaçları kapatılır. SMU limitleri oyundan önce yazılır ve donanımda kalır (HW-02'de doğrulanacak). Bir anti-cheat PawnIO yüklüyken oyunu engellerse PawnIO servisi isteğe bağlı başlatmaya alınır ve o anti-cheat etkinken durdurulur.
+5. **Debloat koruma listesi:** Anti-cheat servisleri ve sürücüleri, oyun başlatıcılarının servisleri, Gaming Services ve bunların zamanlanmış görevleri hiçbir profilde devre dışı bırakılmaz. Vanguard ve bazı diğerleri TPM 2.0 ve Secure Boot ister, ikisi zaten korunur.
+6. **Doğrulama:** Süreç ve güç motoru her sürümde en az Vanguard ve bir başka çekirdek anti-cheat'li oyun (referans makinede bir EA oyunu) açıkken bir maç boyunca çalıştırılır. Diğer anti-cheat'ler için kullanıcı raporları sorun şablonuyla toplanır. Anti-cheat hata kodu, oyun içi uyarı veya oturum düşmesi görülürse ilgili eylem Game senaryosundan çıkarılır.
 
 ## Donanım erişimi
 

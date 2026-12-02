@@ -1,25 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System.ComponentModel;
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using AdaptiveOS.Core;
+using AdaptiveOS.Platform;
 
-namespace AdaptiveOS;
+namespace AdaptiveOS.Cli;
 
 internal static class Program
 {
-    internal static readonly JsonSerializerOptions Json = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        AllowDuplicateProperties = false
-    };
     private const string Usage = """
         AdaptiveOS.Cli [sample | inventory | watch [count] | snapshot <new-file> |
                         rollback-check <snapshot> <expected-applied-scheme-guid>]
         JSON/JSONL on stdout. Ctrl+C stops watch. rollback-check is a read-only preview.
         """;
 
-    internal static void Emit<T>(T value) => Console.WriteLine(JsonSerializer.Serialize(value, Json));
+    private static void Emit<T>(T value) => Console.WriteLine(JsonSerializer.Serialize(value, CoreJson.Options));
 
     private static int Main(string[] args)
     {
@@ -31,19 +26,19 @@ internal static class Program
             switch (args)
             {
                 case ["-h"] or ["--help"]: Console.WriteLine(Usage); return 0;
-                case [] or ["sample"]: return Monitor.Run(1, false, stop.Token);
-                case ["watch"]: return Monitor.Run(null, true, stop.Token);
+                case [] or ["sample"]: return TelemetryMonitor.Run(1, false, stop.Token, Emit);
+                case ["watch"]: return TelemetryMonitor.Run(null, true, stop.Token, Emit);
                 case ["watch", var n] when int.TryParse(n, out int count) && count > 0:
-                    return Monitor.Run(count, true, stop.Token);
+                    return TelemetryMonitor.Run(count, true, stop.Token, Emit);
                 case ["inventory"]: Emit(HardwareInventory.Read()); return 0;
                 case ["snapshot", var path]:
-                    var shot = new PlanSnapshot(1, PlanSnapshot.CurrentScope(), DateTimeOffset.UtcNow,
+                    var shot = new PlanSnapshot(1, SnapshotScope.Current(), DateTimeOffset.UtcNow,
                         WindowsTelemetry.ReadPlan());
                     shot.SaveNew(path);
                     Emit(new { saved = Path.GetFullPath(path), originalScheme = shot.OriginalScheme });
                     return 0;
                 case ["rollback-check", var path, var guid] when Guid.TryParse(guid, out var expected) && expected != Guid.Empty:
-                    var original = PlanSnapshot.Load(path, PlanSnapshot.CurrentScope());
+                    var original = PlanSnapshot.Load(path, SnapshotScope.Current());
                     var current = WindowsTelemetry.ReadPlan();
                     string decision = original.CheckRollback(current, expected);
                     Emit(new { decision, originalScheme = original.OriginalScheme, current, expectedApplied = expected });

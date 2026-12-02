@@ -31,11 +31,22 @@ Argümansız çağrı tek örnek üretir. `watch 5` beş JSON satırından sonra
 
 ## Geliştirirken doğrulama
 
+Proje kökünde `just test` çalıştırın. Windows'ta aşağıdaki PowerShell betiğini çağırır. Mac'te Release derlemesini ve Core testlerini çalıştırır. `just` komutları listelemek için tek başına çağrılabilir. Bu kısayol için `just` 1.56 veya üstü gerekir.
+
+Windows'ta doğrudan betiği de çalıştırabilirsiniz.
+
 ```powershell
 & .\tools\Test-Project.ps1
 ```
 
-Betik bağımlılıkları yerel kaynaktan çözümler, Release derlemesini yapar, test programını çalıştırır ve CLI'den bir canlı örnek alır. Bir adım hata verirse orada durur. Mevcut testler özel bir konsol yürütücüsü kullanır. Başarı sayısını bu betiğin çıktısından okuyun.
+Betik bağımlılıkları yerel kaynaktan çözümler, Release derlemesini yapar, önce platformdan bağımsız `AdaptiveOS.Core.Tests`, sonra gerçek Win32 çağrılarını sınayan `AdaptiveOS.Windows.Tests` programını çalıştırır ve CLI'den bir canlı örnek alır. Bir adım hata verirse orada durur. Mevcut testler özel bir konsol yürütücüsü kullanır. Başarı sayısını bu betiğin çıktısından okuyun.
+
+Mac'te yalnız Core testleri koşar, Windows projeleri derlenir ama çalıştırılmaz:
+
+```bash
+dotnet build AdaptiveOS.sln -c Release
+dotnet run --project tests/AdaptiveOS.Core.Tests -c Release --no-build
+```
 
 Ölçüm yolunu değiştirdiğinizde süreç maliyetini ve değerlerin Windows sayaçlarıyla uyumunu ayrıca kontrol edin.
 

@@ -33,14 +33,13 @@ CPU, bellek, AC/pil ve etkin plan okunuyor. CPU Windows PerfOS sayacıyla, belle
 |---|---|
 | Proje lisansı | GPL-3.0-or-later. GPL, LGPL, MIT ve MPL kodu başlıkları korunarak alınabilir. [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) |
 | Geliştirme ve test ortamı | Kod Mac'te yazılır, Windows'a özgü her şey kullanıcının Acer'ında sınanır. Akış [AGENTS.md](AGENTS.md) bölüm 4'te. |
-| Anti-cheat | Vanguard ve EA AntiCheat var. Oyun sürecine dokunulmaz, çevresi yönetilir, PawnIO oyun sırasında kapatılır. [SAFETY.md](SAFETY.md#anti-cheat-uyumu) |
+| Anti-cheat | Bütün büyük çekirdek anti-cheat'ler (Vanguard, EAC, BattlEye, EA Javelin, FACEIT ve diğerleri) kapsanır. Oyun sürecine dokunulmaz, çevresi yönetilir, PawnIO oyun sırasında kapatılır. [SAFETY.md](SAFETY.md#anti-cheat-uyumu) |
 
 ## Açık konular
 
 | Konu | Neden önemli |
 |---|---|
-| Windows sürüm kanalı | Build 26300 bir Insider (önizleme) kanalına ait olabilir. Belgelenmemiş arayüzler build'e göre değişir ve anti-cheat'ler önizleme build'lerinde zaman zaman sorun çıkarır. Kanal cihazda kontrol edilecek. |
-| Makinedeki diğer anti-cheat'ler | Algılama kartı (AC-01) çalışınca tam liste çıkar. |
+| Windows sürüm kanalı | Build 26300 bir Insider (önizleme) kanalına ait olabilir. Belgelenmemiş arayüzler build'e göre değişir ve anti-cheat'ler önizleme build'lerinde zaman zaman sorun çıkarır. Kanal Ayarlar → Windows Update → Windows Insider Programı sayfasından kontrol edilecek (Kanban K-04). |
 
 ## Bilinen ölçüm boşlukları
 

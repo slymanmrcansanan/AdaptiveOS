@@ -29,12 +29,31 @@ Kapsam kararı · 3 Aralık 2026: Proje kişisel kullanım içindir. Yönetici, 
 | Bileşen | Sorumluluk | Neden ayrı |
 |---|---|---|
 | `AdaptiveOS.Core` | Modeller, kural ve durum makinesi, journal biçimi, hakem. Win32 çağrısı içermez. | Platformdan bağımsız test edilir. Mac'te de derlenip sınanabilir. |
+| `AdaptiveOS.Platform` | Bütün Win32, kayıt defteri ve kimlik erişimi: sensörler, bildirimler, ileride eyleyiciler. Kitaplıktır, kendi başına çalışmaz. | Service ve Cli aynı sensör ve eyleyici kodunu kullanır. Kod iki süreç arasında değişmeden taşınır. |
 | `AdaptiveOS.Service` | Sensörler, eyleyiciler, karar döngüsü, journal'ın diskteki kopyası, açılışta kurtarma. | Başka kullanıcıların ve servislerin süreçleri, güç şemaları, AppX provizyonu, SMU ve servis ayarları yönetici/SYSTEM ister. |
 | `AdaptiveOS.Agent` | Ön plan penceresi, kullanıcı varlığı, tam ekran durumu, tepsi arayüzü, kısayollar. | Pencere kancaları ve masaüstü yalnız kullanıcı oturumunda çalışır. Oturum 0 masaüstü göremez. |
 | `AdaptiveOS.Cli` | Tanı, tek seferlik ölçüm, servis yokken geliştirici modunda eyleyicileri doğrudan çağırma, journal inceleme. | Bugünkü CLI bu rolü sürdürür. |
 | `tools/` | Kurulum/kaldırma, cihaz deneyleri, ölçüm karşılaştırmaları. | Elle çalıştırılır. |
 
 Agent, oturum açılışında en yüksek yetkiyle çalışan bir zamanlanmış görevle başlar. Servis, agent bağlı değilken son bilinen senaryoyu korur, ön plan bilgisine bağlı kuralları askıya alır.
+
+### Çözüm düzeni · 3 Aralık 2026
+
+| Proje | Hedef | Bağımlılık |
+|---|---|---|
+| `src/AdaptiveOS.Core` | `net10.0` | — |
+| `src/AdaptiveOS.Platform` | `net10.0-windows` | Core |
+| `src/AdaptiveOS.Service` | `net10.0-windows`, exe | Core, Platform |
+| `src/AdaptiveOS.Agent` | `net10.0-windows`, WPF | Core |
+| `src/AdaptiveOS.Cli` | `net10.0-windows`, exe | Core, Platform |
+| `tests/AdaptiveOS.Core.Tests` | `net10.0` | Core. Mac'te ve Windows'ta koşar. |
+| `tests/AdaptiveOS.Windows.Tests` | `net10.0-windows` | Core, Platform. Gerçek Win32 çağrılarıyla salt okunur duman testleri, yalnız Windows'ta koşar. |
+
+`Platform` ayrı bir kitaplıktır, çünkü Cli'nin rolü servis yokken eyleyicileri doğrudan çağırmaktır. Sensör ve eyleyici kodu Service'in exe'sinde kalsaydı Cli bir exe'ye bağımlı olurdu. Agent `Platform`'a bağlanmaz. Kullanıcı oturumundaki pencere kancaları CORE-04'te Agent'ın kendi içinde yazılır.
+
+Core sınırı iki yerde korunur. Core `net10.0` hedeflediği için Windows'a özgü bir API (`Registry`, `WindowsIdentity`) CA1416 uyarısı verir ve uyarılar hata sayıldığından derleme kırılır. P/Invoke bu analizörden geçebildiği için Core testlerinden biri derlemedeki bütün `extern` metodları arar ve bulursa başarısız olur. İkisi 3 Aralık'ta bilerek eklenen bir ihlalle sınandı.
+
+`TelemetrySample` örnek kaydı Core'dadır. Alan adları ve sırası `tools/` betiklerinin okuduğu JSONL sözleşmesidir ve Core testiyle sabitlenir. Örnekleme döngüsü (`TelemetryMonitor`) örneği bir geri çağırmaya verir: Cli standart çıktıya yazar, Service ileride karar döngüsüne aktarır.
 
 ## Karar döngüsü
 
@@ -64,6 +83,10 @@ Her karar insan okunur bir açıklama üretir: "Game senaryosu, çünkü ön pla
 | UX | Masaüstü deneyimi | Animasyonlar, Explorer ayarları, pencere yerleşimi, sanal masaüstleri | `SystemParametersInfo`, `IVirtualDesktopManager`, AHK kısayol çakışma denetimi |
 
 Modüller ortak bir eyleyici arayüzü uygular: `Read()`, `Plan(target)`, `Apply(plan)`, `Verify()`, `Revert(journalEntry)`. Yeni modül eklemek karar motorunu değiştirmez.
+
+Modül tasarımında SOLID ilkelerini mevcut proje sınırları içinde uygularız. Sensörler ölçer, Core karar verir, eyleyiciler kendi kaynaklarında değişikliği uygular ve doğrular. Ortak arayüzü karar motorunun kullandığı işlemlerle sınırlı tutarız. Yeni bir soyutlama ancak somut bir bağımlılığı ayırmak veya mevcut kullanımların paylaştığı davranışı birleştirmek gerektiğinde eklenir.
+
+Fan desteği ilk etapta referans Acer modeline odaklanır. Modele ve BIOS'a özgü erişim `AdaptiveOS.Platform` içinde kalır. Core, fan özelliğinin kullanılabilirliğini Platform'un bildirdiği yetenekle değerlendirir.
 
 ## Dil ve araç zinciri
 

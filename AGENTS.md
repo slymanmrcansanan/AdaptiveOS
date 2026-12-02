@@ -51,18 +51,19 @@ Referans cihaz Acer Aspire A715-42G'dir. Envanter, BIOS ve sürücü sürümleri
    - Sensör döngüleri (özellikle `nvidia-smi`, NVAPI, DXGI adaptör sayımı, GPU motor sayaçları) uyuyan GTX 1650'yi sürekli uyandırmamalıdır. GPU sorgusu ekleyen her değişiklik PnP güç durumu üzerinden etkisi ölçülerek kabul edilir.
 6. **Lisans Uyumu:**
    - Proje GPL-3.0-or-later'dır. GPL/LGPL/MIT/MPL kodu, özgün telif ve lisans başlığı korunarak ve kaynağı [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) tablosuna yazılarak alınabilir. Tescilli projelerden (Process Lasso, Fan Control, Autoruns) kod alınmaz. Yeni dosyalar `SPDX-License-Identifier: GPL-3.0-or-later` satırıyla başlar.
-7. **Kalıcı Bağlam Güncelleme:**
+7. **Git kullanıcıdadır:** Ajanlar commit atmaz, push yapmaz ve bunları önermez. Değişen dosyaları söyleyip bırakır. Kullanıcı o mesajda açıkça isterse yapılır.
+8. **Kalıcı Bağlam Güncelleme:**
    - Önemli teknik kararlar `ARCHITECTURE.md`'ye, donanım testleri `HARDWARE.md`'ye, araştırmalar `RESEARCH.md`'ye, aşama ilerlemeleri `ROADMAP.md` ve `CHANGELOG.md`'ye işlenir.
 
 ---
 
 ## 4. Kod tabanı ve doğrulama · 2026-12-03
 
-Bugün C# çözümü bir CLI ve paketsiz bir test programından oluşur. Hedef yapı `AdaptiveOS.Core` (platformdan bağımsız karar ve journal), `AdaptiveOS.Service` (LocalSystem), `AdaptiveOS.Agent` (WPF tepsi) ve `AdaptiveOS.Cli` (tanı) projeleridir: [ARCHITECTURE.md](ARCHITECTURE.md). SDK seçimi [global.json](global.json), ortak derleme ayarları [Directory.Build.props](Directory.Build.props) içindedir.
+C# çözümü `AdaptiveOS.Core` (`net10.0`, Win32 yok), `AdaptiveOS.Platform` (bütün Win32 erişimi), `AdaptiveOS.Service` (LocalSystem), `AdaptiveOS.Agent` (WPF tepsi) ve `AdaptiveOS.Cli` (tanı) projelerinden, ayrıca paketsiz iki test programından oluşur: `AdaptiveOS.Core.Tests` her yerde, `AdaptiveOS.Windows.Tests` yalnız Windows'ta koşar. Bağımlılık düzeni: [ARCHITECTURE.md](ARCHITECTURE.md#çözüm-düzeni--3-aralık-2026). Service ve Agent bugün iskelettir (CORE-03, CORE-04). SDK seçimi [global.json](global.json), ortak derleme ayarları [Directory.Build.props](Directory.Build.props) içindedir.
 
 Her oturumda [Test-Project.ps1](tools/Test-Project.ps1) ile Release derlemesini, test programını ve `sample` komutunu doğrula. Ölçüm yolu değiştiğinde [kaynak kullanım ölçümünü](tools/Measure-Monitor.ps1) ve [Windows sayaçlarıyla karşılaştırmayı](tools/Compare-Telemetry.ps1) tekrarla. Eyleyici ekleyen her değişiklik uygula → geri oku → geri al → geri oku döngüsüyle cihazda sınanır.
 
-**Geliştirme Mac'te, test Windows'ta yapılır.** Core ve platformdan bağımsız testler Mac'te koşar. Win32 kodu Mac'te derlenebilir ama çalıştırılamaz. Windows'ta sınanması gereken her değişiklikte ajan kullanıcıya açıkça "Windows'ta test et" der ve şunları verir: hangi commit'in çekileceği, Acer'da çalıştırılacak PowerShell komutları, beklenen sonuç ve geri getirilecek çıktı (çıktılar `artifacts/` altına yazılır). Kart sonuç gelene kadar Doğrulamada sütununda kalır. Sonuç [HARDWARE.md](HARDWARE.md) içine tarihle işlenir.
+**Geliştirme Mac'te, test Windows'ta yapılır.** Core ve platformdan bağımsız testler Mac'te koşar: `dotnet build AdaptiveOS.sln -c Release` ardından `dotnet run --project tests/AdaptiveOS.Core.Tests -c Release --no-build`. Win32 kodu Mac'te derlenebilir ama çalıştırılamaz. Windows'ta sınanması gereken her değişiklikte ajan kullanıcıya açıkça "Windows'ta test et" der ve şunları verir: hangi commit'in çekileceği, Acer'da çalıştırılacak PowerShell komutları, beklenen sonuç ve geri getirilecek çıktı (çıktılar `artifacts/` altına yazılır). Kart sonuç gelene kadar Doğrulamada sütununda kalır. Sonuç [HARDWARE.md](HARDWARE.md) içine tarihle işlenir.
 
 ## 5. Sonraki aşama
 

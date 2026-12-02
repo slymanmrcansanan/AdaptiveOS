@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using Microsoft.Win32;
 
-namespace AdaptiveOS;
+namespace AdaptiveOS.Platform;
 
-internal static class HardwareInventory
+public static class HardwareInventory
 {
-    internal static object Read()
+    public static object Read()
     {
         using var bios = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS");
         using var cpu = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");

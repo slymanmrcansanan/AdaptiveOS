@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Calls real Win32 APIs: builds on macOS, runs only on Windows (tools/Test-Project.ps1). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/TestRunner.cs" Link="TestRunner.cs" />
+    <ProjectReference Include="../../src/AdaptiveOS.Core/AdaptiveOS.Core.csproj" />
+    <ProjectReference Include="../../src/AdaptiveOS.Platform/AdaptiveOS.Platform.csproj" />
+  </ItemGroup>
+</Project>
