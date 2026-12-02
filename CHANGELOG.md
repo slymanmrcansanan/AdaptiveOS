@@ -7,6 +7,8 @@
 - Mac’te yerel paket kaynağıyla `RestoreSources=. just test` Release derlemesinde 0 uyarı ve 0 hata verdi. Core testleri 45/45 geçti.
 - Toplu Acer koşusu CORE-03 servis döngüsünü ve CORE-04 görev, IPC ve geri alma kontrollerini aynı günlükte topluyor. Masaüstü geçişleri ve fiziksel kısayol aynı oturumda kaydedilecek. [Acer kabul akışı](README.md#core-03-ve-core-04--toplu-acer-doğrulaması)
 - Acer’da görev, ilk oturum gözlemi ve CLI geri alma geçti. Kısayol testinde pencere araması doğrulanmış Agent PID’siyle süzülüp gizli pencere adını doğrudan `WM_GETTEXT` ile okuyacak şekilde düzeltildi. [Acer ara doğrulaması](HARDWARE.md#core-04--acer-ara-doğrulaması--2026-12-03)
+- Acer’da ayrı Agent koşusu geçti. CLI ve `WM_HOTKEY` yoluyla yapılan iki geri alma journal ve test dosyasıyla doğrulandı. [Acer otomatik doğrulaması](HARDWARE.md#core-04--acer-otomatik-doğrulaması--2026-12-03)
+- `5160830` ile Acer’da ön plan ve tam ekran geçişleri görüldü. Fiziksel Ctrl+Alt+Shift+R etkin kaydı sıfırladı ve geçici kurulum temiz kaldırıldı. CORE-04 tamamlandı. [Acer masaüstü doğrulaması](HARDWARE.md#core-04--acer-masaüstü-doğrulaması--2026-12-03)
 
 ## CORE-03 · Servis, kurulum ve IPC · 2026-12-03
 

@@ -2,7 +2,7 @@
 
 AdaptiveOS, Windows 11'de bilgisayarın o anki iş yükünü anlayıp süreçleri, güç limitlerini, GPU'yu ve Windows bileşenlerini otomatik yöneten, yaptığı her değişikliği geri alabilen bir sistem katmanıdır. Hedef yapı bir LocalSystem servisi, kullanıcı oturumunda bir tepsi agent'ı ve tanı CLI'sidir.
 
-CLI CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer. Plan kimliğinin kaydını ve geri alma önizlemesini sunar. LocalSystem servisi en son telemetriyi sunar. Tepsi agent’ı masaüstü olaylarını servise iletir ve panik geri alma sağlar. Servis Acer’da doğrulandı. Agent kabul koşusu sürüyor. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
+CLI CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer. Plan kimliğinin kaydını ve geri alma önizlemesini sunar. LocalSystem servisi en son telemetriyi sunar. Tepsi agent’ı masaüstü olaylarını servise iletir ve panik geri alma sağlar. Servis ve tepsi agent’ı Acer’da doğrulandı. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
 
 Geliştirmeye devam etmek için [Kanban panosunu](KANBAN.html) açın. Hazır sütunundaki ilk kart sıradaki işi ve tamamlanma ölçütünü gösterir.
 
@@ -97,11 +97,12 @@ Get-Content .\artifacts\acer-agent-test.txt
 
 #### CORE-04 · Masaüstü gözlemi
 
-Aynı Acer oturumunda aşağıdaki koşuyu başlatın. İş yürürken iki uygulama arasında geçiş yapın. Tarayıcıda F11 ile tam ekrana girip çıkın. Ekranı kilitleyip açma denemesi için kilit sırasında birkaç saniye bekleyin.
+Aynı Acer oturumunda aşağıdaki koşuyu başlatın. İş yürürken iki uygulama arasında geçiş yapın. Tarayıcıda F11 ile tam ekrana girip çıkın. Ekran kilidini ayrıca gözlemlemek isterseniz kayıt sırasında kilitleyin, birkaç saniye sonra kilidi açın.
 
 ```powershell
 $cli = (Resolve-Path '.\src\AdaptiveOS.Cli\bin\Release\net10.0-windows\AdaptiveOS.Cli.exe').Path
 Start-Transcript -Path '.\artifacts\acer-agent-desktop.txt'
+git rev-parse HEAD
 $installed = $false
 try {
     & .\tools\Install-AdaptiveOS.ps1 -Validation

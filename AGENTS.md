@@ -59,7 +59,7 @@ Referans cihaz Acer Aspire A715-42G'dir. Envanter, BIOS ve sürücü sürümleri
 
 ## 4. Kod tabanı ve doğrulama · 2026-12-03
 
-C# çözümü `AdaptiveOS.Core` (`net10.0`, Win32 yok), `AdaptiveOS.Platform` (bütün Win32 erişimi), `AdaptiveOS.Service` (LocalSystem), `AdaptiveOS.Agent` (WPF tepsi) ve `AdaptiveOS.Cli` (tanı) projelerinden, ayrıca paketsiz iki test programından oluşur: `AdaptiveOS.Core.Tests` her yerde, `AdaptiveOS.Windows.Tests` yalnız Windows'ta koşar. Bağımlılık düzeni: [ARCHITECTURE.md](ARCHITECTURE.md#çözüm-düzeni--3-aralık-2026). Service (CORE-03) Acer’da doğrulandı. Agent (CORE-04) kabul koşusunu bekler. SDK seçimi [global.json](global.json), ortak derleme ayarları [Directory.Build.props](Directory.Build.props) içindedir.
+C# çözümü `AdaptiveOS.Core` (`net10.0`, Win32 yok), `AdaptiveOS.Platform` (bütün Win32 erişimi), `AdaptiveOS.Service` (LocalSystem), `AdaptiveOS.Agent` (WPF tepsi) ve `AdaptiveOS.Cli` (tanı) projelerinden, ayrıca paketsiz iki test programından oluşur: `AdaptiveOS.Core.Tests` her yerde, `AdaptiveOS.Windows.Tests` yalnız Windows'ta koşar. Bağımlılık düzeni: [ARCHITECTURE.md](ARCHITECTURE.md#çözüm-düzeni--3-aralık-2026). Service (CORE-03) ve Agent (CORE-04) Acer’da doğrulandı. SDK seçimi [global.json](global.json), ortak derleme ayarları [Directory.Build.props](Directory.Build.props) içindedir.
 
 Kod değişikliklerinde Mac'te `just test` ile Release derlemesini ve Core testlerini doğrula. Win32 projeleri Mac'te derlenebilir ve Windows'ta çalıştırılır.
 

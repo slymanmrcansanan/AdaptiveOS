@@ -53,11 +53,27 @@ Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi
 - Sahte eyleyici uygulandı ve geri okundu. SCM ilk kesintiden sonra yeni PID ile başladı ve etkin kayıt uzlaştırıldı. Açık geri alma journal ve dosya üzerinden doğrulandı.
 - Üçüncü kesinti sonrası güvenli mod etkinleşti ve dosya otomatik geri alındı. Güvenli mod yazımı reddetti, temiz yeniden başlatmada korundu ve yönetici isteğiyle sıfırlandı. Kaldırma bir etkin kaydı çevrimdışı geri aldı. Günlük `CORE-03 service validation passed.` satırını içeriyor.
 
+### CORE-04 · Acer masaüstü doğrulaması · 2026-12-03
+
+`5160830b10ac19c94f0865c4f133e87bd7358bb2` ile 02:29–02:31 (UTC+3) arasında oturum 5’te 60 durum yanıtı alındı. Ön plan PID’si altı farklı değer aldı ve gözlem zamanı olaylarla değişti. PID 5380 için `fullScreen` 02:29:42’de `true`, 02:30:05’te `false` görüldü.
+
+Sahte eyleyici uygulanınca `activeEntries=1` ve `validationApplied=true` görüldü. Fiziksel Ctrl+Alt+Shift+R sonrası 02:32:09’da, cihaz pilde ve şarj %57 iken geri okuma `activeEntries=0`, `validationApplied=false`, `conflicts=0` verdi. Çevrimdışı kaldırma 0 etkin kayıt raporladı, SCM kaydı silindi ve transcript kapandı.
+
+Oturum örneklerinde `presence=0` görüldü. Ekran kilidi ve kilidi açma, ayrı cihaz gözlemi olarak açık.
+
+### CORE-04 · Acer otomatik doğrulaması · 2026-12-03
+
+`Test-Agent.ps1` koşusu `CORE-04 automated agent validation passed.` ile tamamlandı. Günlükte commit kimliği yok. İlk örnek 3 Aralık 02:22:11’de (UTC+3) oturum 5’ten geldi. Ön plan PID’si 28604, boşta kalma süresi 15.922 ms, `fullScreen=false` ve `hotKeyRegistered=true`.
+
+- Oturum açılışı görevi ve izinleri doğrulandı. CLI `restore-all` ve Agent’a gönderilen `WM_HOTKEY` mesajı, sahte eyleyiciyi ayrı ayrı geri aldı. Her ikisinde journal ve test dosyası geri okundu.
+- Kaldırma sırasında etkin kayıt sayısı 0’dı. Geçici kurulumun kaldırılması geçti.
+- Uygulama geçişleri, tam ekran ve fiziksel Ctrl+Alt+Shift+R sonucu ayrı koşuda kaydedildi. [Acer masaüstü doğrulaması](#core-04--acer-masaüstü-doğrulaması--2026-12-03)
+
 ### CORE-04 · Acer ara doğrulaması · 2026-12-03
 
-Aynı koşuda oturum açılışı görevi ve izinleri doğrulandı. Kurulu Agent, oturum 5’te ön plan PID’si, boşta süre ve kısayolun kaydedildiği bilgisini servise iletti. CLI `restore-all` marker ve journal üzerinden doğrulandı.
+`a1a3720` koşusunda oturum açılışı görevi ve izinleri doğrulandı. Kurulu Agent, oturum 5’te ön plan PID’si, boşta süre ve kısayolun kaydedildiği bilgisini servise iletti. CLI `restore-all` marker ve journal üzerinden doğrulandı.
 
-Test, kısayol mesajını göndermeden önce Agent’ın gizli olay penceresini bulamadı. Geçici kurulum kaldırılırken kalan marker çevrimdışı geri alındı. Test artık yalnız Agent PID’sine ait pencereleri inceliyor ve gizli pencerenin adını doğrudan `WM_GETTEXT` ile okuyor. Agent kısayolunun geri alması ve masaüstü gözlemleri Acer sonucu bekliyor. [Win32 pencere metni](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtextw)
+Test, kısayol mesajını göndermeden önce Agent’ın gizli olay penceresini bulamadı. Geçici kurulum kaldırılırken kalan marker çevrimdışı geri alındı. Test artık yalnız Agent PID’sine ait pencereleri inceliyor ve gizli pencerenin adını doğrudan `WM_GETTEXT` ile okuyor. Düzeltilen test, yukarıdaki otomatik koşuda Agent kısayolunun geri almasını doğruladı. [Win32 pencere metni](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtextw)
 
 ### CORE-03 · Acer ara doğrulaması · 2026-12-03
 
