@@ -131,11 +131,17 @@ catch { $result = 'Limited client failed: ' + $_ }
         $principal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType Interactive -RunLevel Limited
         $powershell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
         $action = New-ScheduledTaskAction -Execute $powershell -Argument "-NoProfile -NonInteractive -EncodedCommand $encoded"
-        Register-ScheduledTask -TaskName $task -Action $action -Principal $principal | Out-Null
+        $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+        Register-ScheduledTask -TaskName $task -Action $action -Principal $principal -Settings $settings | Out-Null
         Start-ScheduledTask -TaskName $task
         $deadline = [DateTime]::UtcNow.AddSeconds(30)
         while (-not (Test-Path -LiteralPath $log)) {
-            if ([DateTime]::UtcNow -ge $deadline) { throw 'Limited-client test needs the elevated account signed in interactively.' }
+            if ([DateTime]::UtcNow -ge $deadline) {
+                $state = (Get-ScheduledTask -TaskName $task).State
+                $run = Get-ScheduledTaskInfo -TaskName $task
+                $resultCode = '0x{0:X8}' -f $run.LastTaskResult
+                throw "Limited client did not report. Task state=$state, result=$resultCode, last run=$($run.LastRunTime). Run as Administrator from the signed-in desktop account."
+            }
             Start-Sleep -Milliseconds 200
         }
         $result = Get-Content -LiteralPath $log -Raw

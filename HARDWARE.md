@@ -45,6 +45,16 @@ Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi
 
 ## Release kabul ölçümleri
 
+### CORE-03 · Acer ara doğrulaması · 2026-12-03
+
+`68052807875dc8f257808540a72dcd173bfb6622` ve SDK 10.0.404 ile yükseltilmiş PowerShell’de `just test-acer` çalıştırıldı. CLI canlı örneği 3 Aralık 02:08:44’te (UTC+3), cihaz pilde ve şarj %73 iken alındı.
+
+- Release derlemesi 0 uyarı, 0 hata. Core 45/45, Windows 9/9. CLI örneği `cpuStatus=ok`, CPU %16,86 ve `windowMs=1007.5` verdi. Etkin plan `30e93741-37a3-4abc-9ea9-150043a71d72`.
+- Normal servis SCM’de `LocalSystem`, `Auto` ve `Running` olarak görüldü. Pipe üzerinden canlı örnek geldi ve güç bildirimi hata kodu 0 oldu. Doğrulama yazımı `validation-disabled` döndürdü. Normal ve geçici doğrulama kurulumları kaldırıldı.
+- Doğrulama kurulumunda başlangıç kaydı boştu. Pipe ACL okumasında SYSTEM sahibi ve tam yetkili, etkileşimli kullanıcı okuma/yazma yetkili, Network SID erişimi reddedilmişti.
+- Yükseltilmemiş istemci görevi 30 saniye içinde sonuç dosyası üretmedi. Günlük görev sonuç kodunu içermiyor. Cihaz pildeydi ve görev varsayılan pil kısıtını kullanıyordu. Test betiği, görevin pilde çalışmasına izin verecek ve zaman aşımında görev sonucunu gösterecek şekilde güncellendi. [Görev Zamanlayıcı pil varsayılanı](https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-disallowstartifonbatteries-settingstype-element)
+- Yükseltilmemiş istemci yetkisi, üç çökme sonrası güvenli mod, CORE-04 Agent ve iki telemetri karşılaştırması sonraki toplu koşuyu bekliyor.
+
 ### CORE-02 · Acer doğrulaması · 2026-12-03
 
 `1290c5f624211916444f063e4ae337c1729d210a` ve SDK 10.0.404 ile `just test` tamamlandı. Canlı örnek 3 Aralık 01:30:59'da (UTC+3), cihaz prize bağlı ve pil %100 iken alındı. Etkin plan `30e93741-37a3-4abc-9ea9-150043a71d72`.

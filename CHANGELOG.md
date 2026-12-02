@@ -12,6 +12,7 @@
 - LocalSystem servisi SCM üzerinden çalışır, journal’ı açılışta uzlaştırır ve en son telemetriyi yerel named pipe üzerinden verir. Yönetici, kalıcı güvenli modu CLI’den sıfırlayabilir. [Servis mimarisi](ARCHITECTURE.md#windows-servisi-ve-ipc--3-aralık-2026)
 - Kurulum için makine genelinde .NET 10 ve korumalı Program Files dizini kullanılır. Kaldırıcı önce servisi durdurur ve journal’ı geri alır. Doğrulama kurulumunda sahte eyleyici, korumalı dizinde tek bir dosyayla çalışır.
 - Mac’te `just test` Release derlemesinde 0 uyarı ve 0 hata verdi. Core testleri 43/43 geçti. Windows yaşam döngüsü, yetki kontrolleri ve çökme sonrası geri alma için kart Doğrulamada. [Toplu Acer doğrulaması](README.md#core-03-ve-core-04--toplu-acer-doğrulaması)
+- Acer’da normal servis kurulumu, canlı örnek, pipe ACL’si ve kaldırma gözlendi. Geçici yükseltilmemiş test görevi pilde çalışacak şekilde güncellendi. Zaman aşımında Görev Zamanlayıcı’nın son çalışma bilgisi yazılır. [Acer ara doğrulaması](HARDWARE.md#core-03--acer-ara-doğrulaması--2026-12-03)
 
 ## CORE-02 · Journal ve hakem · 2026-12-03
 
