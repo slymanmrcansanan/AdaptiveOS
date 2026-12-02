@@ -19,7 +19,7 @@ CPU, bellek, AC/pil ve etkin plan okunuyor. CPU Windows PerfOS sayacıyla, belle
 | 8 · Termal ve fan | Fan RPM gösterilir. Doğrulanırsa sessiz fan eğrisi uygulanır. Doğrulanmazsa termal hedef güç limitleriyle sağlanır. | `AcerGamingFunction` `Get` metodları EC okumasıyla eşleştirilir. `Set` yalnız geri dönüş yolu kanıtlandıktan sonra denenir. 0 RPM ve termal koruma devre dışı bırakma hiçbir koşulda yok. |
 | 9 · Masaüstü deneyimi | Başlangıç yöneticisi, animasyon ve Explorer ayarları, pencere düzeni ve sanal masaüstü kısayolları, AutoHotkey ile çakışmayan kısayollar. | Her ayar journal üzerinden geri alınır. AHK betiğindeki kısayollar okunup çakışma raporlanır. Belgelenmemiş sanal masaüstü arayüzü build'e özgü bağdaştırıcıda tutulur. |
 
-Faz 2'de CORE-01 Mac ve Acer doğrulamasıyla tamamlandı. CORE-02'nin journal ve geri alma testleri Mac'te geçti. Acer'da `just test` bekleniyor. [Acer ölçümü](HARDWARE.md#core-01--acer-doğrulaması--2026-12-03) · [CORE-02](KANBAN.html#CORE-02)
+Faz 2'de CORE-01 ve CORE-02 Mac ve Acer doğrulamasıyla tamamlandı. Sıradaki iş CORE-03, servis iskeleti, kurulum ve IPC. [Acer ölçümü](HARDWARE.md#core-02--acer-doğrulaması--2026-12-03) · [CORE-03](KANBAN.html#CORE-03)
 
 ## Ürün öncelikleri · 2026-12-03
 

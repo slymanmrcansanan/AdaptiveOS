@@ -3,7 +3,9 @@
 ## CORE-02 · Journal ve hakem · 2026-12-03
 
 - Core, sahte eyleyiciyle atomik journal yazımı, kaynak başına tek sahiplik, açılışta uzlaştırma ve ters sırada geri alma sağlıyor. Harici değişiklikler `conflict` kaydediliyor. Windows eyleyicileri ve servis entegrasyonu sonraki kartlarda. [Journal mimarisi](ARCHITECTURE.md#journal-ve-geri-alma)
-- Mac'te `just test` 0 uyarı, 0 hata ve 43/43 Core testiyle geçti. Core testleri 30 tekrarlı koşuda geçti. Ayrı süreç deneyi uygulama öncesi, uygulama sonrası ve geri alma sırasında süreci sonlandırıp kaydı yeniden açtı ve üçünde de özgün değere ulaştı. Acer'da aynı `just test` koşusu bekliyor.
+- Mac'te `just test` 0 uyarı, 0 hata ve 43/43 Core testiyle geçti. Core testleri 30 tekrarlı koşuda geçti. Ayrı süreç deneyi uygulama öncesi, uygulama sonrası ve geri alma sırasında süreci sonlandırıp kaydı yeniden açtı ve üçünde de özgün değere ulaştı.
+- Acer'da `1290c5f` ile Release derlemesi, Core 43/43 ve Windows 9/9 testleri geçti. CLI ile Windows CPU sayaçlarının farkı 0,02 yüzde puanı, toplam bellek aynı. [Cihaz kaydı](HARDWARE.md#core-02--acer-doğrulaması--2026-12-03)
+- Acer gerektiren kartlar tek cihaz oturumunda toplu doğrulanacak. [Test akışı](AGENTS.md#4-kod-tabanı-ve-doğrulama--2026-12-03)
 
 ## CORE-01 · Çözüm ayrımı · 2026-12-03
 
