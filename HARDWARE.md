@@ -1,0 +1,49 @@
+# Referans makine ve ölçüm kayıtları
+
+## Envanter · 2026-12-02
+
+| Alan | Bağımsız gözlem | Kaynak |
+|---|---|---|
+| Model ve firmware | Acer Aspire A715-42G, Insyde V1.11. BIOS sağlayıcısının bildirdiği tarih 22.06.2026. | Win32_ComputerSystem, Win32_BIOS, CLI registry envanteri |
+| CPU | AMD Ryzen 5 5500U with Radeon Graphics, 6 çekirdek / 12 mantıksal işlemci | Win32_Processor ve CLI envanteri |
+| Fiziksel bellek | 33.649.389.568 bayt, yaklaşık 31,34 GiB işletim sistemine görünür bellek | Win32_ComputerSystem, GlobalMemoryStatusEx ve Win32_OperatingSystem |
+| Kayıtlı ekran bağdaştırıcıları | Radeon Graphics 1002:164C, 27.20.14032.15001. GeForce GTX 1650 10DE:1F9D, 32.0.15.9579. Her ikisinde alt sistem 15241025. | Enum/PCI anahtarları ve Display sınıfının sürücü kayıtları. GPU oturumu açılmadı. |
+| Windows | Windows 11 Pro build 26300. Win32_DeviceGuard VBS durumu 2, SecurityServicesRunning alanı {0}. Bu ölçümden HVCI etkinliği çıkarılmadı. | Win32_OperatingSystem, Win32_DeviceGuard |
+| Güç | Etkin Aspire - Gunluk, `30e93741-37a3-4abc-9ea9-150043a71d72`. Dengeli planı da listede. AP18C4K pil. CLI örneğinde priz bağlı, %100. | PowerGetActiveScheme, powercfg /list, Win32_Battery, GetSystemPowerStatus |
+| Servisler | AMD External Events Utility ve NVDisplay.ContainerLocalSystem çalışıyordu. Acer/NitroSense/Quick Access ad kalıplarına uyan servis çıkmadı. Bu tarama bütün OEM yazılımlarının envanteri değildir. | Get-Service |
+| Araçlar | Oturumda Git 2.56.0.windows.4, winget 1.29.380. Sistem .NET x64 host/runtime 10.0.13 ve başlangıçta SDK yoktu. Projeye özel SDK 10.0.404, bu SDK'nın taşıdığı runtime 10.0.15. | git --version, winget --version, iki dotnet hostu |
+| NVIDIA aracı | System32 içinde nvidia-smi.exe kayıtlı. Yalnız dosyanın varlığı kontrol edildi. | Dosya envanteri |
+
+## Yeteneklerin yetkiye göre sınanması
+
+Normal ve UAC ile yükseltilmiş belirteç ayrı ayrı doğrulandı. Standart kullanıcı testi [Probe-Capabilities.ps1](tools/Probe-Capabilities.ps1) ile tekrarlanabilir. Yönetici testinde yalnızca iki sınıfta süre sınırlandırılmış örnek okuması yapıldı.
+
+| root/wmi sınıfı | Şema | Standart kullanıcı | Yönetici |
+|---|---|---|---|
+| AcerGamingFunction | Active, InstanceName ve 25 metod | Örnek erişimi reddedildi, CIM 2 | En az bir örnek okunabildi. Fan/profil metodu çağrılmadı. |
+| MSAcpi_ThermalZoneTemperature | Şema var | Not supported, CIM 7 | Aynı sonuç, CIM 7 |
+| AcerBiosConfigurationTool | 3 metod | Şema okundu | Denenmedi |
+| KernelThermalPolicyChange | Olay şeması mevcut | Şema okundu | Olay teslimi denenmedi |
+| KernelThermalConstraintChange | Olay şeması mevcut | Şema okundu | Olay teslimi denenmedi |
+
+`GetGamingFanSpeed`, `GetGamingProfile` ve `GetGamingSysInfo` şemalarında `gmInput UInt32` ve `gmOutput UInt64` görüldü. Bunların cihazda hangi girdiyle hangi birimde sonuç ürettiği bilinmiyor. Önceki oturumun bildirdiği örnek adı `ACPI\PNP0C14\APGe_0`; bu turdaki yükseltilmiş sınama yalnız örnek varlığını ölçtü. Fan RPM ve CPU sıcaklığı açık kalır.
+
+Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi. Microsoft-Windows-Kernel-Power sağlayıcı metadatası erişilebilirdi. GPU iz oturumu başlatılmadı. ETW olay içeriği, D3cold ve uyanan süreç doğrulanmadı.
+
+## Release kabul ölçümleri
+
+CPU ve bellek karşılaştırmasını [Compare-Telemetry.ps1](tools/Compare-Telemetry.ps1) betiğiyle tekrarlayabilirsiniz.
+
+Son derlemede betiğin ikinci koşusu yedi aralıkta CLI için %15,22 (31.153,5 ms), PerfOS için %15,16 (31.086,2 ms) verdi. Toplam bellek yine iki kaynakta 33.649.389.568 bayttı.
+
+- **CPU çapraz kontrolü.** Aynı izleme koşusunda ilk olay örneğinden sonra yedi ardışık CLI penceresi alındı. `Win32_PerfRawData_PerfOS_Processor` sınıfının `Name='_Total'` örneği başlangıç ve bitişte bağımsız okundu. Referans yüzde = 100 × (1 − ΔPercentProcessorTime / ΔTimestamp_Sys100NS). CLI yüzdeleri gerçek pencere süreleriyle ağırlıklandırıldı. CLI 19.108,3 ms için %22,48, PerfOS 19.047,6 ms için %22,45 verdi. Fark 0,03 yüzde puanı. Pencereler ayrı sorgularla açılıp kapandı.
+- **Bellek ve plan.** İki kaynakta toplam fiziksel bellek tam eşleşti. CLI kullanılabilir belleği 16.190.582.784 bayt, hemen sonraki WMI okuması 16.216.973.312 bayt verdi. Snapshot öncesi/sonrası powercfg aynı özel planı gösterdi. Dosya yeniden açıldı, özgün durum tanındı, aynı hedefe ikinci kayıt reddedildi.
+- **Bildirim ve kapanış.** Kayıt dönüşü 0. Windows'un ilk güç bildirimi ve sonraki zamanlayıcı örnekleri görüldü. Sınırlı izleme istenen satır sayısında bitti. Sürekli izleyiciye terminalde Ctrl+C gönderildi, ayrı bir işlem tutamacı CLI çıkış kodunu 130 olarak doğruladı. Fiziksel fiş geçişi ölçülmedi.
+- **Derleme ve test.** Son Release derlemesinde 0 uyarı, 0 hata. 26 otomatik test geçti. Her iki projede doğrudan ve geçişli harici NuGet paket sayısı 0.
+
+| Release koşusu, priz bağlı | Süre | Süreç CPU süresi | Bir mantıksal CPU yüzdesi | Çalışma kümesi | Örneklenen en yüksek private bytes |
+|---|---:|---:|---:|---:|---:|
+| İlk sürüm, değişken 1/5 s aralık, 12 aralık | 32,111 s | 125 ms | %0,389 | 32,71–33,09 MiB | 8,70 MiB |
+| Son sürüm, 5 s hedef aralık, 18 aralık | 90,154 s | 156,25 ms | %0,173 | 32,64–33,26 MiB | 8,61 MiB |
+
+Yeniden ölçmek için [Measure-Monitor.ps1](tools/Measure-Monitor.ps1) betiğini `-Intervals 18` ile çalıştırın. Betik ilk kaydı ısınmaya ayırır, yalnız CLI sürecinin CPU zamanı ve bellek sayaçlarını okur. Çalışma kümesi paylaşılan sayfaları da içerebilir. Sonuçlar bu makine ve bu masaüstü yükü içindir. Uzun dönem ortalaması, fan sesi, watt veya pil ömrü ölçülmedi.

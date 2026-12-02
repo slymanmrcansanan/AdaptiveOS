@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdaptiveOS · Kanban</title>
+  <style>
+    :root { color-scheme:light; --paper:#f7f6f0; --ink:#182d28; --muted:#4b5c55; --line:#cbd3ca; --green:#174b3c; }
+    * { box-sizing:border-box; }
+    body { max-width:1440px; margin:auto; padding:26px clamp(16px,4vw,64px) 48px; background:var(--paper); color:var(--ink); font:16px/1.55 "Source Sans 3","Segoe UI",sans-serif; }
+    header,footer { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 24px; }
+    header { border-bottom:1px solid var(--line); padding-bottom:15px; }
+    nav { display:flex; flex-wrap:wrap; gap:16px; }
+    a { color:var(--green); text-underline-offset:3px; }
+    a:focus-visible { outline:3px solid #a54e27; outline-offset:3px; }
+    h1 { font:normal clamp(40px,5vw,66px)/1.1 "Spectral",Georgia,serif; margin:38px 0 10px; letter-spacing:-.04em; }
+    h2 { margin:0 0 12px; font-size:1.1rem; }
+    h3 { margin:.18rem 0 .45rem; font-size:1.04rem; line-height:1.33; }
+    p { margin:.4rem 0; } .intro { color:var(--muted); max-width:74ch; margin-bottom:26px; }
+    .lanes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; align-items:start; }
+    .lane { border-top:4px solid var(--tone,#587063); background:#eef1eb; padding:14px; min-height:160px; }
+    .work { --tone:#a15a25; } .check { --tone:#517188; } .done { --tone:#28705a; }
+    ul,ol { list-style:none; margin:0; padding:0; }
+    .cards { display:grid; gap:10px; }
+    .cards:has(> li) + .empty { display:none; }
+    .card { padding:13px 14px; background:#fff; border:1px solid var(--line); border-radius:5px; overflow-wrap:break-word; }
+    .card p,.empty { font-size:.9rem; color:var(--muted); }
+    .id { font:600 .76rem/1.25 "IBM Plex Mono",Consolas,monospace; color:var(--green); }
+    .card:target { outline:2px solid #347957; outline-offset:2px; }
+    .later { margin-top:30px; padding-top:20px; border-top:1px solid var(--line); }
+    .later ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); gap:10px; }
+    footer { border-top:1px solid var(--line); margin-top:26px; padding-top:12px; color:var(--muted); font-size:.87rem; }
+    @media(max-width:970px) { .lanes { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:600px) { .lanes { grid-template-columns:1fr; } .lane { min-height:0; } }
+    @media print { body { padding:0; font-size:11pt; } .lanes,.later ul { grid-template-columns:1fr 1fr; } .card { break-inside:avoid; } nav { display:none; } }
+  </style>
+</head>
+<body>
+  <header><strong>AdaptiveOS</strong><nav aria-label="Proje belgeleri"><a href="PROJE-KAPSAMI.html#fazlar">Geliştirme fazları</a><a href="ROADMAP.md">Teknik yol haritası</a></nav></header>
+  <main>
+    <h1>Geliştirme panosu</h1>
+    <p class="intro">Devam etmek için Hazır sütununun ilk kartını seç. İş başlayınca kartı Devam ediyor’a, sonucu sınanırken Doğrulamada’ya taşı. Tamamlandığında ölçüm, test çıktısı veya karar kaydının bağlantısını karta ekle.</p>
+    <div class="lanes">
+      <section class="lane" id="hazir" aria-labelledby="hazir-title">
+        <h2 id="hazir-title">Hazır</h2>
+        <ol class="cards">
+          <li class="card" id="F2-01"><span class="id">F2-01</span><h3>Priz → pil → priz geçişini doğrula</h3><p>CLI izlerken adaptörü çıkarıp yeniden tak. İki geçişin saatini, güç kaynağını ve uyanma nedenini kaydet. Kayıt anındaki ilk bildirimi fiziksel geçişten ayrı tut. Sonucu <a href="HARDWARE.md">cihaz günlüğüne</a> işle.</p></li>
+          <li class="card" id="F2-02"><span class="id">F2-02</span><h3>Uykudan sonraki ilk örneği sına</h3><p>İzleyici açıkken bir uyku ve uyanma çevrimi yap. Önceki ve sonraki UTC zamanını, ölçüm penceresini ve CPU durumunu kaydet. İzlemenin normal aralığına döndüğünü kontrol et.</p></li>
+          <li class="card" id="F2-03"><span class="id">F2-03</span><h3>Uzun pil ve priz koşularını karşılaştır</h3><p>Aynı iş yükünde CLI açık ve kapalı koşulları kaydet. Açık koşuda süreç CPU süresini ve belleği ölç. Süreleri, güç planını ve gözlem koşullarını sonuçla birlikte yaz.</p></li>
+        </ol>
+      </section>
+      <section class="lane work" id="devam" aria-labelledby="devam-title">
+        <h2 id="devam-title">Devam ediyor</h2>
+        <ul class="cards"></ul>
+        <p class="empty">Şu anda açık iş yok.</p>
+      </section>
+      <section class="lane check" id="dogrulama" aria-labelledby="dogrulama-title">
+        <h2 id="dogrulama-title">Doğrulamada</h2>
+        <ul class="cards"></ul>
+        <p class="empty">Sonucu kontrol edilmeyi bekleyen kart yok.</p>
+      </section>
+      <section class="lane done" id="tamam" aria-labelledby="tamam-title">
+        <h2 id="tamam-title">Tamamlandı</h2>
+        <ul class="cards">
+          <li class="card" id="F1-01"><span class="id">F1-01</span><h3>Salt okunur CLI prototipi</h3><p>Release derlendi, 26 test geçti. CPU ve bellek değerleri Windows ile karşılaştırıldı. <a href="HARDWARE.md">Cihaz ve test sonuçları</a></p></li>
+          <li class="card" id="F1-02"><span class="id">F1-02</span><h3>Plan kaydı ve geri alma önizlemesi</h3><p>Özgün plan kimliğinin kaydı ve çakışma kararı doğrulandı. Gerçek plan yazımı Faz 4’te. <a href="HARDWARE.md">Snapshot deneyinin sonucu</a></p></li>
+          <li class="card" id="F3-00"><span class="id">F3-00</span><h3>Arayüz teknolojisini seç</h3><p>İlk tepsi sürümü için WPF seçildi. Uygulama ve kaynak tüketimi deneyi ileride yapılacak. <a href="ARCHITECTURE.md">Karar ve gerekçe</a></p></li>
+        </ul>
+      </section>
+    </div>
+    <section class="later" id="bekleyen">
+      <h2>Sonraki fazlarda bekleyen işler</h2>
+      <ul class="cards">
+        <li class="card" id="F3-01"><span class="id">F3-01</span><h3>Salt okunur WPF tepsisi</h3><p>Faz 2 sonuçlarıyla başla. CLI ile ortak ölçüm, pencere kapalıyken sıfır periyodik örnek, kararlı bellek ve tam çıkış doğrulanınca kabul edilir. <a href="ARCHITECTURE.md">Deney yöntemi</a></p></li>
+        <li class="card" id="F4-01"><span class="id">F4-01</span><h3>Tek plan değişikliği ve gerçek geri alma</h3><p>Önce sahte sağlayıcıda kesinti, tekrar ve çakışmayı sına. Ardından onaylı cihaz deneyinde özgün planın geri geldiğini ve kullanıcının sonradan seçtiği plana dokunulmadığını doğrula. <a href="SAFETY.md">Kabul koşulları</a></p></li>
+        <li class="card" id="F5-01"><span class="id">F5-01</span><h3>Bir adaptif kuralın faydasını ölç</h3><p>Geri alma doğrulandıktan sonra aday kuralı Windows’un mevcut davranışıyla karşılaştır. Tekrarlanabilir kazanım varsa kuralı al, aksi halde deney sonucunu kaydedip elle seçimi koru. <a href="ROADMAP.md">Ürünleşme ölçütü</a></p></li>
+      </ul>
+    </section>
+  </main>
+  <footer><span>Kart durumları bu proje dosyasında tutulur. Codex’te kart kimliğiyle devam edebilirsin.</span><span>Son güncelleme <time datetime="2026-12-02">2 Aralık 2026</time></span></footer>
+</body>
+</html>

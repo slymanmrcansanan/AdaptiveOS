@@ -1,0 +1,28 @@
+# Verify the solution with the SDK selected for this workspace.
+[CmdletBinding()]
+param()
+
+$ErrorActionPreference = 'Stop'
+Push-Location (Join-Path $PSScriptRoot '..')
+try {
+    $sdk = if (Test-Path -LiteralPath '.\.tools\dotnet\dotnet.exe') {
+        '.\.tools\dotnet\dotnet.exe'
+    } else {
+        (Get-Command dotnet -CommandType Application).Source
+    }
+    & $sdk --version
+    if ($LASTEXITCODE -ne 0) { throw 'Compatible .NET SDK unavailable.' }
+
+    & $sdk restore AdaptiveOS.sln --source .
+    if ($LASTEXITCODE -ne 0) { throw 'Restore failed.' }
+    & $sdk build AdaptiveOS.sln -c Release --no-restore
+    if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
+
+    & $sdk run --project tests/AdaptiveOS.Tests -c Release --no-build
+    if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
+    & $sdk run --project src/AdaptiveOS.Cli -c Release --no-build -- sample
+    if ($LASTEXITCODE -ne 0) { throw 'Telemetry sample failed.' }
+}
+finally {
+    Pop-Location
+}

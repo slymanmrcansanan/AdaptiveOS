@@ -1,0 +1,5 @@
+.tools/
+.dotnet/
+**/bin/
+**/obj/
+artifacts/
