@@ -70,18 +70,19 @@ dotnet run --project tests/AdaptiveOS.Core.Tests -c Release --no-build
 
 Derlenmiş CLI'yi taşımak için Release klasöründeki exe, DLL, deps.json ve runtimeconfig.json dosyalarını birlikte kopyalayın.
 
-### F2-01 · Priz ve pil geçişleri
+### F2 · Acer telemetri oturumu
 
-F2-01 betiğini içeren revizyonda, adaptör bağlıyken Acer’da Windows PowerShell’i açın. Proje kökünde önce Release çıktısını hazırlayın, ardından geçiş testini başlatın.
+Adaptör bağlıyken Acer’da Windows PowerShell’i açın ve proje kökünden çalıştırın. Betik bir kez Release derler ve Core ile Windows testlerini çalıştırır.
 
 ```powershell
-& .\tools\Test-Project.ps1
-& .\tools\Test-PowerTransitions.ps1
+& .\tools\Test-AcerTelemetry.ps1
 ```
 
-İlk istemde adaptörü çıkarın, ikinci istemde yeniden takın. Başlangıç örnekleri ayrı kaydedilir. Her istemden sonra 45 saniye içinde `wake=power-notification` ile sırasıyla `offline` ve `online` görülürse betik `F2-01 power transitions passed.` yazar.
+- **F2-01** · Hazır olduğunuzda Enter’a basın. Sarı istemde adaptörün ucunu Acer’dan çıkarın ve Windows pil simgesinin prizden ayrıldığını gösterdiğini kontrol edin. Sonraki sarı istemde adaptörü takın. Beklenen sıra `offline` → `online`, her ikisinde de `wake=power-notification`. Yalnız bu adımı tekrarlamak için Release çıktısıyla `& .\tools\Test-PowerTransitions.ps1` çalıştırabilirsiniz.
+- **F2-02** · İstemde Başlat → Güç → Uyku’yu seçin, yaklaşık 15 saniye sonra uyandırın ve Enter’a basın. Betik uyku öncesi ve sonrası UTC örneklerini, CPU durumunu, ölçüm penceresini ve son uyandırma bilgisini kaydeder. Kabul için örneklerin normal aralığa döndüğü kontrol edilir.
+- **F2-03** · Önce prizde, sonra pilde masaüstünü boşta bırakın. Her güç kaynağında betik CLI açıkken 36 ölçüm aralığı alır, ardından CLI kapalıyken aynı süreyi bekler. Boşta her koşul yaklaşık üç dakika sürer. Geçiş istemi gelene kadar açık uygulamaları ve güç planını değiştirmeyin. Günlük sistem CPU’sunu, CLI CPU süresini, belleği ve koşu sürelerini içerir.
 
-Betiğin sonunda yazdığı `artifacts/acer-power-transitions-*.txt` dosyasını paylaşın. Günlük revizyonu, çalışma ağacı durumunu, istemlerin UTC zamanını ve CLI örneklerini içerir.
+Sonda yazılan `artifacts/acer-telemetry-*.txt` dosyasını paylaşın. Bir kartın ölçümü hata verse de sonraki kartlara geçilir. F2-01’de Windows pil simgesinin durumu ile günlükteki kaynak ayrışırsa gözleminizi de ekleyin.
 
 ### CORE-03 ve CORE-04 · Toplu Acer doğrulaması
 

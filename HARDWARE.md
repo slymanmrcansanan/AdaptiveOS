@@ -45,6 +45,12 @@ Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi
 
 ## Release kabul ölçümleri
 
+### F2-01 · Acer ilk koşusu · 2026-12-03
+
+`e25c8b33394ec2a3a76227cdaec349eec588748e`, temiz çalışma ağacı, Windows build 26300 ve Windows PowerShell 5.1. İlk örnek 02:49:32,827’de (UTC+3) `online`, `wake=power-notification` ve `notificationError=0` verdi. 02:49:33,897’deki zamanlayıcı örneği de `online` idi. İlk bildirim, adaptörü çıkarma isteminden önce kaydedildi.
+
+02:49:33,903’teki çıkarma isteminden sonra dokuz zamanlayıcı örneği geldi. Sonuncusu 02:50:14,988’deydi. Hepsi `online` kaldı, pil %47’den %48’e çıktı ve etkin plan GUID’si `30e93741-37a3-4abc-9ea9-150043a71d72` olarak kaldı. Koşu 45 saniyede zaman aşımına uğradı ve takma adımına geçmedi. İstemden sonra fiziksel çıkarma anına dair bağımsız gözlem bulunmadığı için geçişin neden görülmediği açık. Yeniden koşuda adaptör çıkarıldığında Windows pil göstergesi de kontrol edilecek.
+
 ### CORE-03 · Acer doğrulaması · 2026-12-03
 
 `a1a37205a27ccaeeea4dc337b1f07d7066089982` ve SDK 10.0.404 ile `just test-acer` içindeki CORE-03 aşaması tamamlandı. Canlı örnek 3 Aralık 02:14:43’te (UTC+3), cihaz pilde ve şarj %69 iken alındı. Release 0 uyarı, 0 hata, Core 45/45 ve Windows 9/9. CLI CPU %22,92 ve `windowMs=1012.4` verdi.
