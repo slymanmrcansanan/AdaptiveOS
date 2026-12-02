@@ -2,7 +2,7 @@
 
 AdaptiveOS, Windows 11'de bilgisayarın o anki iş yükünü anlayıp süreçleri, güç limitlerini, GPU'yu ve Windows bileşenlerini otomatik yöneten, yaptığı her değişikliği geri alabilen bir sistem katmanıdır. Hedef yapı bir LocalSystem servisi, kullanıcı oturumunda bir tepsi agent'ı ve tanı CLI'sidir.
 
-Bugün çalışan sürüm ölçüm prototipidir: CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer, plan kimliğinin kaydını ve geri alma önizlemesini sunar. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
+CLI CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer. Plan kimliğinin kaydını ve geri alma önizlemesini sunar. CORE-03 aynı telemetriyi LocalSystem servisi üzerinden sunar ve Acer kabul testini bekler. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
 
 Geliştirmeye devam etmek için [Kanban panosunu](KANBAN.html) açın. Hazır sütunundaki ilk kart sıradaki işi ve tamamlanma ölçütünü gösterir.
 
@@ -28,6 +28,18 @@ $cli = '.\src\AdaptiveOS.Cli\bin\Release\net10.0-windows\AdaptiveOS.Cli.exe'
 ```
 
 Argümansız çağrı tek örnek üretir. `watch 5` beş JSON satırından sonra biter. Sayı verilmeden başlatılan `watch`, Ctrl+C ile kapanır. Zaman damgaları UTC, bellek alanları bayt, `windowMs` milisaniye, `cpuBusyPercent` sistemin ölçüm aralığındaki meşgul zaman yüzdesidir. Bilinmeyen değerler için JSON'daki durum alanlarını kullanın.
+
+## Servisi kurma ve kaldırma
+
+Güvendiğiniz bir proje kopyasının kökünde 64 bit PowerShell’i yönetici olarak açın. Kurucu, uyumlu SDK ile Release çıktısı alır ve makine genelinde kurulu 64 bit .NET 10 Runtime’ı kullanır.
+
+```powershell
+& .\tools\Install-AdaptiveOS.ps1
+& $cli service-status
+& .\tools\Uninstall-AdaptiveOS.ps1
+```
+
+`service-status` yerel etkileşimli oturumdan çalışır. Geri alma doğrulanınca kaldırıcı servis kaydını ve kurulum klasörünü siler. Güvenli moddan çıkmak gerektiğinde yönetici olarak `& $cli service-reset-safe-mode` çalıştırın.
 
 ## Geliştirirken doğrulama
 
@@ -56,6 +68,20 @@ dotnet run --project tests/AdaptiveOS.Core.Tests -c Release --no-build
 ```
 
 Derlenmiş CLI'yi taşımak için Release klasöründeki exe, DLL, deps.json ve runtimeconfig.json dosyalarını birlikte kopyalayın.
+
+### CORE-03 · Toplu Acer doğrulaması
+
+CORE-03 değişikliklerini içeren proje kopyasında, masaüstünde oturum açan hesabın yükseltilmiş 64 bit Windows PowerShell penceresini açın. Test temiz kurulumla başlar ve geçici servisi kaldırır. Aynı komut Windows ve Core testlerini, servis yaşam döngüsünü ve telemetri ölçümlerini tek günlükte toplar.
+
+```powershell
+just test-acer
+```
+
+- Normal kurulum LocalSystem hesabı ve otomatik başlatma türüyle kaydedilir. Durum yanıtında telemetri görünür. Geçici doğrulama kurulumunda pipe ACL’si kontrol edilir ve yükseltilmemiş oturum yalnız durum okuyabilir.
+- Dosya geri okunarak uygulama doğrulanır. SCM ilk çökmeden sonra yeni PID ile çalışır ve kayıt `applied` kalır. Açık geri alma dosyayı kaldırır ve kayıt `reverted` olur. Üçüncü çökmeden sonra güvenli mod aynı geri almayı otomatik yapar.
+- Güvenli mod düzgün durdurma ve başlatmadan sonra kalır. Yönetici sıfırlamasının ardından bir etkin kayıtla kaldırma denenir. Sonunda SCM kaydı ve kurulum klasörü bulunmamalıdır.
+
+Günlük `CORE-03 service validation passed.` ve `Acer validation passed.` satırlarıyla tamamlanır. Sonuç için ölçülen revizyonu ve `artifacts/acer-test.txt` dosyasını paylaşın. Hata durumunda aynı dosya başarısız adımı gösterir.
 
 ## Snapshot ve tanılama
 

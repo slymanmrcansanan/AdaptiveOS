@@ -47,7 +47,6 @@
       <section class="lane" id="hazir" aria-labelledby="hazir-title">
         <h2 id="hazir-title">Hazır</h2>
         <ol class="cards">
-          <li class="card" id="CORE-03"><span class="id">CORE-03</span><h3>Servis iskeleti, kurulum ve IPC</h3><p>LocalSystem servisi, <code>tools/Install-AdaptiveOS.ps1</code> ve kaldırıcı (önce tam geri alma). Named pipe ACL’si SYSTEM ve etkileşimli kullanıcıyla sınırlı. Üç ardışık çökmede güvenli mod. Cihazda kur → uygula → öldür → yeniden başlat → geri al döngüsü geçer.</p></li>
           <li class="card" id="CORE-04"><span class="id">CORE-04</span><h3>Agent iskeleti ve panik geri alma</h3><p>Oturum açılışında başlayan WPF tepsi süreci. <code>EVENT_SYSTEM_FOREGROUND</code> kancası, boşta süresi ve tam ekran durumu servise olay olarak gider. Panik kısayolu ve <code>restore-all</code> komutu bütün kayıtları geri alır. Pencere kapalıyken periyodik iş yok.</p></li>
           <li class="card" id="F2-01"><span class="id">F2-01</span><h3>Priz → pil → priz geçişini doğrula</h3><p>CLI izlerken adaptörü çıkarıp yeniden tak. İki geçişin saatini, güç kaynağını ve uyanma nedenini kaydet. Kayıt anındaki ilk bildirimi fiziksel geçişten ayrı tut. Sonucu <a href="HARDWARE.md">cihaz günlüğüne</a> işle.</p></li>
           <li class="card" id="F2-02"><span class="id">F2-02</span><h3>Uykudan sonraki ilk örneği sına</h3><p>İzleyici açıkken bir uyku ve uyanma çevrimi yap. Önceki ve sonraki UTC zamanını, ölçüm penceresini ve CPU durumunu kaydet. İzlemenin normal aralığına döndüğünü kontrol et.</p></li>
@@ -61,8 +60,9 @@
       </section>
       <section class="lane check" id="dogrulama" aria-labelledby="dogrulama-title">
         <h2 id="dogrulama-title">Doğrulamada</h2>
-        <ul class="cards"></ul>
-        <p class="empty">Cihazda sınanmayı bekleyen kart yok.</p>
+        <ul class="cards">
+          <li class="card" id="CORE-03"><span class="id">CORE-03</span><h3>Servis iskeleti, kurulum ve IPC</h3><p>LocalSystem servisi, yerel named pipe, kurulum ve geri alma ile kaldırma eklendi. Mac’te Release 0 uyarı ve Core 43/43. Windows’ta ACL, kur → uygula → öldür → yeniden başlat → geri al ve üç çökmede güvenli mod için <code>just test-acer</code> çıktısı bekleniyor. <a href="CHANGELOG.md#core-03--servis-kurulum-ve-ipc--2026-12-03">Mac doğrulaması</a> · <a href="README.md#core-03--toplu-acer-doğrulaması">Acer testi</a></p></li>
+        </ul>
       </section>
       <section class="lane done" id="tamam" aria-labelledby="tamam-title">
         <h2 id="tamam-title">Tamamlandı</h2>

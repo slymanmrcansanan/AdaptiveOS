@@ -1,15 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Verify the solution with the SDK selected for this workspace.
 [CmdletBinding()]
-param([switch]$WithMeasurements)
+param([switch]$WithMeasurements, [switch]$WithService)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
-    if ($WithMeasurements) {
+    if ($WithMeasurements -or $WithService) {
         $revision = git rev-parse HEAD
         if ($LASTEXITCODE -ne 0) { throw 'Git revision unavailable.' }
         Write-Output "Revision $revision"
+        $workingTree = git status --short
+        if ($LASTEXITCODE -ne 0) { throw 'Git working-tree status unavailable.' }
+        if ($workingTree) {
+            Write-Output 'Working-tree changes'
+            Write-Output $workingTree
+        }
     }
 
     $sdk = if (Test-Path -LiteralPath '.\.tools\dotnet\dotnet.exe') {
@@ -31,6 +37,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Windows tests failed.' }
     & $sdk run --project src/AdaptiveOS.Cli -c Release --no-build -- sample
     if ($LASTEXITCODE -ne 0) { throw 'Telemetry sample failed.' }
+
+    if ($WithService) {
+        Write-Output 'CORE-03 Windows service and IPC'
+        & "$PSScriptRoot\Test-Service.ps1"
+    }
 
     if ($WithMeasurements) {
         Write-Output 'Monitor resource usage'

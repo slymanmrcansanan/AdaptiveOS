@@ -10,11 +10,19 @@ internal static class Program
 {
     private const string Usage = """
         AdaptiveOS.Cli [sample | inventory | watch [count] | snapshot <new-file> |
-                        rollback-check <snapshot> <expected-applied-scheme-guid>]
+                        rollback-check <snapshot> <expected-applied-scheme-guid> |
+                        service-status | service-reset-safe-mode | service-validation apply | service-validation restore]
         JSON/JSONL on stdout. Ctrl+C stops watch. rollback-check is a read-only preview.
         """;
 
     private static void Emit<T>(T value) => Console.WriteLine(JsonSerializer.Serialize(value, CoreJson.Options));
+
+    private static int Request(ServiceCommand command, CancellationToken stop)
+    {
+        var response = ServicePipe.RequestAsync(command, stop).GetAwaiter().GetResult();
+        Emit(response);
+        return response.Error is null ? 0 : 1;
+    }
 
     private static int Main(string[] args)
     {
@@ -30,6 +38,10 @@ internal static class Program
                 case ["watch"]: return TelemetryMonitor.Run(null, true, stop.Token, Emit);
                 case ["watch", var n] when int.TryParse(n, out int count) && count > 0:
                     return TelemetryMonitor.Run(count, true, stop.Token, Emit);
+                case ["service-status"]: return Request(ServiceCommand.Status, stop.Token);
+                case ["service-reset-safe-mode"]: return Request(ServiceCommand.ResetSafeMode, stop.Token);
+                case ["service-validation", "apply"]: return Request(ServiceCommand.ValidationApply, stop.Token);
+                case ["service-validation", "restore"]: return Request(ServiceCommand.ValidationRestore, stop.Token);
                 case ["inventory"]: Emit(HardwareInventory.Read()); return 0;
                 case ["snapshot", var path]:
                     var shot = new PlanSnapshot(1, SnapshotScope.Current(), DateTimeOffset.UtcNow,
@@ -46,6 +58,7 @@ internal static class Program
                 default: Console.Error.WriteLine(Usage); return 2;
             }
         }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested) { return TelemetryMonitor.Cancelled; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or
             System.Security.SecurityException or ArgumentException or Win32Exception or InvalidDataException)
         {

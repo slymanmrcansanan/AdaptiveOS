@@ -53,7 +53,15 @@ Agent, oturum açılışında en yüksek yetkiyle çalışan bir zamanlanmış g
 
 Core sınırı iki yerde korunur. Core `net10.0` hedeflediği için Windows'a özgü bir API (`Registry`, `WindowsIdentity`) CA1416 uyarısı verir ve uyarılar hata sayıldığından derleme kırılır. P/Invoke bu analizörden geçebildiği için Core testlerinden biri derlemedeki bütün `extern` metodları arar ve bulursa başarısız olur. İkisi 3 Aralık'ta bilerek eklenen bir ihlalle sınandı.
 
-`TelemetrySample` örnek kaydı Core'dadır. Alan adları ve sırası `tools/` betiklerinin okuduğu JSONL sözleşmesidir ve Core testiyle sabitlenir. Örnekleme döngüsü (`TelemetryMonitor`) örneği bir geri çağırmaya verir: Cli standart çıktıya yazar, Service ileride karar döngüsüne aktarır.
+`TelemetrySample` örnek kaydı Core'dadır. Alan adları ve sırası `tools/` betiklerinin okuduğu JSONL sözleşmesidir ve Core testiyle sabitlenir. Örnekleme döngüsü (`TelemetryMonitor`) örneği bir geri çağırmaya verir: Cli standart çıktıya yazar, Service son örneği IPC durum yanıtında sunar.
+
+## Windows servisi ve IPC · 3 Aralık 2026
+
+- **Yaşam döngüsü.** SCM, makineye kurulu .NET 10 ile `AdaptiveOS.Service.dll` dosyasını LocalSystem olarak başlatır. Servis journal’ı açıp uzlaştırır, named pipe’ı oluşturur, sonra SCM’ye hazır olduğunu bildirir. Durdurma ve Windows kapanışı telemetriyi ve pipe beklemelerini iptal eder. Kod .NET ve Windows API’lerini kullanır. [SCM durum geçişleri](https://learn.microsoft.com/en-us/windows/win32/services/service-status-transitions)
+- **IPC sınırı.** `\\.\pipe\AdaptiveOS` tek sunucu örneğidir. LocalSystem sahibi ve tam yetkilidir. Yerel etkileşimli oturumların okuma ve yazma hakkı pipe örneği oluşturma iznini içermez. Network SID için erişim reddedilir. İstemci pipe sahibini denetler ve kimlik belirleme düzeyini kullanır. Sunucu, yönetici işlemlerinde Windows’un verdiği istemci belirtecini sorgular. [Named pipe erişim hakları](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights)
+- **Mesaj biçimi.** İstek iki bayttır (sürüm ve komut). Yanıt dört baytlık küçük uçlu uzunluk ve en fazla 16 KiB UTF-8 JSON içerir. Bağlantı tek isteğe ayrılır ve I/O süresi beş saniyeyle sınırlıdır. Erişebilen oturumlar son örneği ve journal durumunu okuyabilir. Güvenli moddan çıkış ve doğrulama yazımları yükseltilmiş belirteç ister.
+- **Dosyalar ve kurtarma.** Servis ve `data` dizini `%ProgramFiles%\AdaptiveOS` altında SYSTEM ve yerel yöneticilerin yazabildiği ACL’yi kullanır. SCM beklenmedik çıkışta yeniden başlatır. Düzgün duruş sayacı sıfırlar. Düzgün duruş olmadan üçüncü kesintinin ardından servis kalıcı güvenli moda geçer, journal’ı geri alır ve doğrulama yazımlarını durdurur. Yönetici CLI’den güvenli modu sıfırlayabilir. [SCM kurtarma yapılandırması](https://learn.microsoft.com/en-us/dotnet/core/extensions/windows-service)
+- **Kaldırma.** Kaldırıcı otomatik başlatmayı engeller, servisi durdurur ve kurulu kodla çevrimdışı geri alma yapar. Geri alma doğrulanınca SCM kaydı ve kurulum dizini silinir. Geri alma hata verdiğinde veya journal’da çakışma kaldığında dosyalar korunur.
 
 ## Karar döngüsü
 
@@ -119,7 +127,7 @@ Her eyleyici yazımının journal kaydı `id`, `module`, `target`, `original`, `
 - **Uygulama.** `pending` kaydı kalıcı olduktan sonra özgün değer yeniden okunur. Kaynak başına tek etkin kayıt tutulur. Aynı sahibin eşleşen isteği ikinci yazım üretmez. Yeni bir değer için etkin sahiplik önce kapatılır.
 - **Açılışta uzlaştırma.** Servis yeni işlem kabul etmeden `pending` ve `applied` kayıtları geri okur. Hedefte uygulanan değer varsa durum `applied`, özgün değer varsa veya hedef kapanmışsa `reverted`, başka değer varsa `conflict` olur.
 - **Panik geri alma.** Agent kısayolu ve CLI komutu etkin kayıtları ters sırada işler. Güncel değer journal'ın uyguladığı değerle eşleşirse özgün değer yazılır ve geri okunur. Bir geri alma hata verirse diğer kayıtlar işlenir ve başarısız işlem tekrar denenebilir.
-- **Kaldırma.** Kaldırıcı önce panik geri almayı çalıştırır, AdaptiveOS'a ait güç şemalarını siler, sonra servisi kaldırır.
+- **Kaldırma.** Kaldırıcı servisi durdurur, çevrimdışı geri almayı doğrular ve sonra SCM kaydını kaldırır. AdaptiveOS’a ait güç şemalarının kaldırılması güç motoru kartındadır.
 - **Sürüklenme.** Windows Update veya kullanıcı bir debloat ayarını geri getirirse denetim bunu `drift` olarak raporlar. Yeniden uygulama profil ayarına bağlıdır.
 
 Bugünkü `PlanSnapshot` bu journal'ın ilk kaydı gibi çalışır. Güç modülü yazıldığında aynı sözleşmeye taşınır.

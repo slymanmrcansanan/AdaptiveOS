@@ -20,3 +20,11 @@ test:
     @echo Acer dogrulamasi calisiyor. Cikti artifacts\acer-test.txt dosyasina yaziliyor.
     @powershell.exe -NoProfile -File tools\Test-Project.ps1 -WithMeasurements > artifacts\acer-test.txt 2>&1 || (type artifacts\acer-test.txt & exit /b 1)
     @type artifacts\acer-test.txt
+
+# Standart Acer kontrolleri ve yönetici gerektiren servis yaşam döngüsü.
+[windows]
+test-acer:
+    @if not exist artifacts mkdir artifacts
+    @echo Acer servis dogrulamasi calisiyor. Cikti artifacts\acer-test.txt dosyasina yaziliyor.
+    @powershell.exe -NoProfile -File tools\Test-Project.ps1 -WithMeasurements -WithService > artifacts\acer-test.txt 2>&1 || (type artifacts\acer-test.txt & exit /b 1)
+    @type artifacts\acer-test.txt

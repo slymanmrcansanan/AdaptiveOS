@@ -1,5 +1,11 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## CORE-03 · Servis, kurulum ve IPC · 2026-12-03
+
+- LocalSystem servisi SCM üzerinden çalışır, journal’ı açılışta uzlaştırır ve en son telemetriyi yerel named pipe üzerinden verir. Yönetici, kalıcı güvenli modu CLI’den sıfırlayabilir. [Servis mimarisi](ARCHITECTURE.md#windows-servisi-ve-ipc--3-aralık-2026)
+- Kurulum için makine genelinde .NET 10 ve korumalı Program Files dizini kullanılır. Kaldırıcı önce servisi durdurur ve journal’ı geri alır. Doğrulama kurulumunda sahte eyleyici, korumalı dizinde tek bir dosyayla çalışır.
+- Mac’te `just test` Release derlemesinde 0 uyarı ve 0 hata verdi. Core testleri 43/43 geçti. Windows yaşam döngüsü, yetki kontrolleri ve çökme sonrası geri alma için kart Doğrulamada. [Toplu Acer doğrulaması](README.md#core-03--toplu-acer-doğrulaması)
+
 ## CORE-02 · Journal ve hakem · 2026-12-03
 
 - Core, sahte eyleyiciyle atomik journal yazımı, kaynak başına tek sahiplik, açılışta uzlaştırma ve ters sırada geri alma sağlıyor. Harici değişiklikler `conflict` kaydediliyor. Windows eyleyicileri ve servis entegrasyonu sonraki kartlarda. [Journal mimarisi](ARCHITECTURE.md#journal-ve-geri-alma)
