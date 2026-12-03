@@ -32,7 +32,7 @@ public sealed class ServicePipe : IDisposable
             PipeOptions.Asynchronous, 256, ResponseLimit, acl);
     }
 
-    public async Task ServeAsync(Func<ServiceCommand, bool, PipeSession?, SessionObservation?, ServiceResponse> handle, CancellationToken stop)
+    public async Task ServeAsync(Func<ServiceCommand, bool, PipeSession?, SessionObservation?, Guid?, ServiceResponse> handle, CancellationToken stop)
     {
         while (!stop.IsCancellationRequested)
         {
@@ -49,7 +49,7 @@ public sealed class ServicePipe : IDisposable
     public static Task<ServiceResponse> RequestAsync(ServiceCommand command, CancellationToken stop) =>
         ServicePipeClient.RequestAsync(command, stop);
 
-    private async Task ReplyAsync(Func<ServiceCommand, bool, PipeSession?, SessionObservation?, ServiceResponse> handle, CancellationToken stop)
+    private async Task ReplyAsync(Func<ServiceCommand, bool, PipeSession?, SessionObservation?, Guid?, ServiceResponse> handle, CancellationToken stop)
     {
         var request = new byte[2];
         await server.ReadExactlyAsync(request, stop);
@@ -58,6 +58,7 @@ public sealed class ServicePipe : IDisposable
         if (request[0] == ProtocolVersion && Enum.IsDefined(command))
         {
             SessionObservation? observation = null;
+            Guid? historyId = null;
             bool forSession = command is ServiceCommand.SessionUpdate or ServiceCommand.SessionStatus;
             var session = forSession ? ReadSession() : null;
             if (command == ServiceCommand.SessionUpdate)
@@ -66,11 +67,19 @@ public sealed class ServicePipe : IDisposable
                 await server.ReadExactlyAsync(payload, stop);
                 observation = SessionObservation.Decode(payload);
             }
+            if (command == ServiceCommand.ProcessHistory)
+            {
+                var payload = new byte[16];
+                await server.ReadExactlyAsync(payload, stop);
+                historyId = new Guid(payload);
+            }
             if (command != ServiceCommand.SessionUpdate || observation is not null)
                 response = handle(command, command is not (ServiceCommand.Status or ServiceCommand.SessionStatus) &&
-                    IsAdministrator(), session, observation);
+                    IsAdministrator(), session, observation, historyId);
         }
         byte[] body = JsonSerializer.SerializeToUtf8Bytes(response, CoreJson.Options);
+        if (body.Length > ResponseLimit)
+            body = JsonSerializer.SerializeToUtf8Bytes(new ServiceResponse("response-too-large"), CoreJson.Options);
         var header = new byte[sizeof(int)];
         BinaryPrimitives.WriteInt32LittleEndian(header, body.Length);
         await server.WriteAsync(header, stop);

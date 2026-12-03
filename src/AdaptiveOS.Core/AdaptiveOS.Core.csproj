@@ -3,4 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="anticheat.json" LogicalName="AdaptiveOS.anticheat.json" />
+  </ItemGroup>
 </Project>

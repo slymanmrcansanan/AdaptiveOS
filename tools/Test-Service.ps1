@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [CmdletBinding()]
-param()
+param([switch]$MeasureIdle)
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\Service-Setup.ps1"
@@ -55,6 +55,22 @@ function Assert-ServiceState($State, [int]$Crashes, [bool]$SafeMode, [bool]$Appl
     Write-Output "$Label OK. PID=$($State.processId) crashes=$Crashes safeMode=$SafeMode marker=$Applied active=$active"
 }
 
+function Test-ProcessHistory {
+    $deadline = [DateTime]::UtcNow.AddSeconds(45)
+    do {
+        $index = & $machineDotnet $cli process-history | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0 -or $index.error) { throw "History index failed: $($index.error)" }
+        if ($index.history.Count -gt 0) { break }
+        Start-Sleep -Milliseconds 500
+    } while ([DateTime]::UtcNow -lt $deadline)
+    if (!$index.history.Count) { throw 'No process history window.' }
+    $id = $index.history[0].id
+    $detail = & $machineDotnet $cli process-history $id | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or $detail.window.slot.id -ne $id -or $detail.window.slot.windowMs -le 0 -or
+        $null -eq $detail.window.processes -or $detail.window.processes.Count -gt 10) { throw 'Invalid history detail.' }
+    Write-Output "Service process history OK: $id, $($detail.window.processes.Count) processes."
+}
+
 function Restart-AfterCrash($State) {
     $process = Get-Process -Id $State.processId
     try {
@@ -106,6 +122,8 @@ try {
     if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Token is elevated.' }
     $status = & '__DOTNET__' '__CLI__' service-status | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or $status.error -or -not $status.state.processId) { throw 'Status denied.' }
+    $history = & '__DOTNET__' '__CLI__' process-history | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 1 -or $history.error -ne 'access-denied') { throw 'Machine-wide history was not denied.' }
     $restore = & '__DOTNET__' '__CLI__' restore-all | ConvertFrom-Json
     if ($LASTEXITCODE -ne 1 -or $restore.error -ne 'access-denied') { throw 'Restore was not denied.' }
     $apply = & '__DOTNET__' '__CLI__' service-validation apply | ConvertFrom-Json
@@ -169,6 +187,26 @@ try {
         throw 'Unexpected production service registration.'
     }
     $state = Wait-ServiceSample
+    Test-ProcessHistory
+    if ($MeasureIdle) {
+        # Hold the original handle so a service restart cannot become another process's measurement.
+        $serviceProcess = [Diagnostics.Process]::GetProcessById($state.processId)
+        try {
+            $null = $serviceProcess.Handle
+            Write-Output 'Measuring installed service CPU for 60 seconds. Leave the desktop idle.'
+            $beforeCpu = $serviceProcess.TotalProcessorTime
+            $timer = [Diagnostics.Stopwatch]::StartNew()
+            Start-Sleep -Seconds 60
+            $elapsedMs = $timer.Elapsed.TotalMilliseconds
+            if ($serviceProcess.HasExited -or (Get-AdaptiveOSService).ProcessId -ne $state.processId) {
+                throw 'Service restarted during idle measurement.'
+            }
+            $cpuMs = ($serviceProcess.TotalProcessorTime - $beforeCpu).TotalMilliseconds
+            Write-Output ('Service idle: elapsedMs={0:F1} cpuMs={1:F3} percentOneCpu={2:F3}' -f
+                $elapsedMs, $cpuMs, (100 * $cpuMs / $elapsedMs))
+        }
+        finally { $serviceProcess.Dispose() }
+    }
     if ($null -ne $state.validationApplied) { throw 'Validation is exposed in the production installation.' }
     $state | ConvertTo-Json -Depth 4 -Compress
     Invoke-ServiceCli -Command 'service-validation', 'apply' -ExpectedError 'validation-disabled'

@@ -8,6 +8,13 @@ using static AdaptiveOS.Testing.TestRunner;
 
 var t = new TestRunner();
 
+t.Check("anti-cheat catalog matches exact names and anchored prefixes", () => {
+    Equal("Riot Vanguard", AntiCheatCatalog.FamilyForService("VGK"));
+    Equal<string?>(null, AntiCheatCatalog.FamilyForService("vgkHelper"));
+    Equal("Easy Anti-Cheat", AntiCheatCatalog.FamilyForService("easyanticheat_eos"));
+    Equal<string?>(null, AntiCheatCatalog.FamilyForService("MyEasyAntiCheat"));
+});
+
 var cpu = new CpuTimes(200, 300, 100);
 t.Check("kernel includes idle", () => Equal(60d, cpu.BusyPercent(new(240, 360, 140))));
 t.Check("fully idle", () => Equal(0d, cpu.BusyPercent(new(210, 310, 100))));
@@ -24,6 +31,35 @@ t.Check("AC idle", () => Equal(5000, SamplingPolicy.NextIntervalMs(20, "online",
 t.Check("hysteresis", () => Equal(5000, SamplingPolicy.NextIntervalMs(30, "online", 5000)));
 t.Check("battery budget", () => Equal(5000, SamplingPolicy.NextIntervalMs(97, "offline", 1000)));
 t.Check("unknown load", () => Equal(5000, SamplingPolicy.NextIntervalMs(null, "online", 1000)));
+
+var process = new ProcessReading(12, DateTimeOffset.UnixEpoch, "worker", 20_000_000, 450, 600);
+t.Check("process deltas use the measured interval", () => {
+    var next = process with { CpuTicks = 50_000_000, ReadBytes = 500, WriteBytes = 900 };
+    var row = ProcessActivitySample.Compare([process], [next], process.StartedUtc, TimeSpan.FromSeconds(2)).Processes.Single();
+    Equal("ok", row.Status);
+    Equal(3000d, row.CpuMs);
+    Equal(150d, row.PercentOfOneLogicalCpu);
+    Equal(50L, row.IoReadBytes);
+    Equal(300L, row.IoWriteBytes);
+});
+t.Check("recycled PID never inherits old CPU or IO", () => {
+    var replacement = process with { StartedUtc = process.StartedUtc.AddTicks(1), CpuTicks = 90_000_000 };
+    var rows = ProcessActivitySample.Compare([process, process with { Pid = 20 }], [replacement],
+        replacement.StartedUtc, TimeSpan.FromSeconds(1)).Processes;
+    var row = rows.Single();
+    Equal(replacement.StartedUtc, row.StartedUtc);
+    Equal("no-baseline", row.Status);
+    True(row.CpuMs is null && row.IoReadBytes is null && row.IoWriteBytes is null, "mixed process instances");
+});
+t.Check("counter regression preserves other process metrics", () => {
+    var next = process with { CpuTicks = 1, WriteBytes = 601 };
+    var row = ProcessActivitySample.Compare([process], [next], process.StartedUtc, TimeSpan.FromSeconds(1)).Processes.Single();
+    Equal("invalid-delta", row.Status);
+    Equal<double?>(null, row.PercentOfOneLogicalCpu);
+    Equal(0L, row.IoReadBytes);
+    Equal(1L, row.IoWriteBytes);
+    Throws<ArgumentOutOfRangeException>(() => ProcessActivitySample.Compare([], [], process.StartedUtc, TimeSpan.Zero));
+});
 
 var original = Guid.NewGuid();
 var applied = Guid.NewGuid();
@@ -106,6 +142,28 @@ t.Check("existing service status wire keys are preserved", () => {
     var state = new ServiceState(1, false, 0, 0, 0, null, null);
     using var document = JsonDocument.Parse(JsonSerializer.Serialize(new ServiceResponse(null, state), CoreJson.Options));
     Equal("error,state", string.Join(",", document.RootElement.EnumerateObject().Select(p => p.Name)));
+});
+
+t.Check("history retains CPU and IO leaders, newest first, within wire limits", () => {
+    var history = new ProcessHistory();
+    var stamp = DateTimeOffset.UnixEpoch;
+    var rows = Enumerable.Range(1, 20).Select(i => new ProcessActivity(i, stamp, new string('界', 256),
+        "ok", i <= 5 ? i : 0, i, i > 15 ? long.MaxValue : 0, i > 15 ? long.MaxValue : 0)).ToArray();
+    history.Record(new(1, stamp, 5000, rows));
+    var first = history.Query(Guid.Empty).History!.Single();
+    var detail = history.Query(first.Id);
+    var processes = detail.Window!.Processes;
+    Equal(10, processes.Count);
+    Equal(5, processes[0].Pid);
+    True(processes.Any(p => p.Pid == 20), "IO-only leader missing");
+    True(processes.All(p => p.Name!.Length <= 96), "unbounded image name");
+    True(JsonSerializer.SerializeToUtf8Bytes(detail, CoreJson.Options).Length <= 16384, "detail too large");
+    for (int i = 1; i <= ProcessHistory.Capacity; i++) history.Record(new(1, stamp.AddSeconds(i), 5000, []));
+    var index = history.Query(Guid.Empty);
+    Equal(ProcessHistory.Capacity, index.History!.Count);
+    Equal(stamp.AddSeconds(ProcessHistory.Capacity), index.History[0].Utc);
+    Equal("history-expired", history.Query(first.Id).Error);
+    True(JsonSerializer.SerializeToUtf8Bytes(index, CoreJson.Options).Length <= 16384, "index too large");
 });
 
 // CORE-01 boundary: Core stays free of Win32 so it builds and tests on any OS.

@@ -13,10 +13,14 @@ public enum ServiceCommand : byte
     RestoreAll = 5,
     SessionUpdate = 6,
     SessionStatus = 7,
+    ProcessHistory = 8,
 }
 
 public sealed record ServiceResponse(string? Error, ServiceState? State = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SessionState? Session = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SessionState? Session = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<HistorySlot>? History = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HistoryWindow? Window = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool HistoryDelayed = false);
 
 public sealed record ServiceState(int ProcessId, bool SafeMode, int ConsecutiveCrashes,
     int ActiveEntries, int Conflicts, bool? ValidationApplied, TelemetrySample? Sample);

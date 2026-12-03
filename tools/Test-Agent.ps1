@@ -1,6 +1,6 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+﻿# SPDX-License-Identifier: GPL-3.0-or-later
 [CmdletBinding()]
-param()
+param([switch]$ObserveHistory)
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\Service-Setup.ps1"
@@ -153,6 +153,26 @@ try {
     }
     Assert-Restored
     Write-Output 'Agent WM_HOTKEY rollback verified against the journal and marker.'
+
+    if ($ObserveHistory) {
+        $deadline = [DateTime]::UtcNow.AddSeconds(60)
+        do {
+            $index = (Invoke-AgentCli 'process-history').history
+            if ($index.Count -ge 2) { break }
+            Start-Sleep -Seconds 1
+        } while ([DateTime]::UtcNow -lt $deadline)
+        if ($index.Count -lt 2) { throw 'Two history windows were not collected.' }
+        $slot = $index[1]
+        $detail = (Invoke-AgentCli -Command 'process-history', $slot.id).window
+        $local = ([DateTimeOffset]$slot.utc).LocalDateTime.ToString('HH:mm:ss')
+        Write-Host "Tepsi menüsünden Süreç yükü geçmişi penceresini açın. Listede $local saatini seçin."
+        $entered = Read-Host 'Tabloda gördüğünüz bir PID yazıp Enter tuşuna basın'
+        $observedPid = 0
+        if (-not [int]::TryParse($entered, [ref]$observedPid) -or $observedPid -notin $detail.processes.pid) {
+            throw "Observed PID did not match history window $($slot.id)."
+        }
+        Write-Output "PROC-04 desktop history verified: window=$($slot.id), UTC=$($slot.utc), PID=$observedPid."
+    }
 
     & "$PSScriptRoot\Uninstall-AdaptiveOS.ps1"
     $installed = $false

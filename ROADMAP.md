@@ -23,7 +23,11 @@ Faz 2’nin CORE-01–CORE-04 kartları Mac ve Acer doğrulamasıyla tamamlandı
 
 ## Ürün öncelikleri · 2026-12-03
 
+- PROC-02’de öncelikler, EcoQoS ve CPU Sets geri alındı. Sahipli işçide affinity ve Job Object CPU tavanı doğrulandı. Servis journal’ından süreç ayarlarının geri alınması ayrı bir işlemde sınandı. Otomatik hedef seçimi ve kurulu serviste uçtan uca kabul açık. [Öncelikler](HARDWARE.md#proc-02--öncelik-sınıfı--2026-12-03) · [İşçi tavanı](HARDWARE.md#proc-02--sahipli-işçide-cpu-tavanı-ve-affinity--2026-12-03) · [Kurtarma](HARDWARE.md#proc-02--süreç-journal-kurtarması--2026-12-03)
+- AC-01’in servis ve sürücü denetimi CLI’de çalışıyor. Eyleyici korumaları ve oyun içi doğrulamalar süreç motoruyla ilerleyecek. [Acer envanteri](HARDWARE.md#ac-01--servis-ve-sürücü-envanteri--2026-12-03)
 - İlk kullanıcı özelliği boşta arka plan yükü geçmişi. Fan hızının yükseldiği zaman aralığında süreç başına CPU ve disk kullanımı görülebilmeli. Cihazdan doğrulanmış sıcaklık ve fan RPM okumaları varsa aynı zaman çizelgesine eklenir.
+- Süreç yükü geçmişinin servis, CLI ve tepsi yolları eklendi. Her pencere süreç CPU süresini ve toplam G/Ç baytlarını taşır. Kurulu servis ve masaüstü doğrulaması PROC-04 kartında bekliyor.
+- PROC-01’de süreç CPU ve G/Ç ölçümü Acer’da doğrulandı. ETW olay akışı ve kayıp sonrası yeniden tarama eklendi. Canlı başlangıç/bitiş kabulü yükseltilmiş Windows oturumunu bekliyor. [CPU ve G/Ç](HARDWARE.md#proc-01--süreç-ölçümü--2026-12-03) · [ETW cihaz kontrolü](HARDWARE.md#proc-01--etw-cihaz-kontrolü--2026-12-03)
 - Deep debloat, uygulamaları ve provizyonlu paketleri seçerek kaldırmayı, başlangıç girdilerini, zamanlanmış görevleri, uygun servisleri ve isteğe bağlı Windows bileşenlerini kapsar. Uygulamadan önce öğe başına etki ve geri yükleme yolu gösterilir. [Güvenlik sınırları](SAFETY.md)
 - Fan desteği önce referans Acer'da doğrulanır. Oyun başına profil ve isteğe bağlı maksimum fan, RPM okuması, kontrolü ve OEM otomatik moda dönüş cihazda sınandıktan sonra sunulur. Acer ve BIOS ayrıntıları Platform'da kalır.
 
@@ -40,7 +44,7 @@ Faz 2’nin CORE-01–CORE-04 kartları Mac ve Acer doğrulamasıyla tamamlandı
 | Konu | Karar · 2026-12-03 |
 |---|---|
 | Proje lisansı | GPL-3.0-or-later. GPL, LGPL, MIT ve MPL kodu başlıkları korunarak alınabilir. [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) |
-| Geliştirme ve test ortamı | Kod Mac'te yazılır, Windows'a özgü her şey kullanıcının Acer'ında sınanır. Akış [AGENTS.md](AGENTS.md) bölüm 4'te. |
+| Geliştirme ve test ortamı | Kod Mac’te ve Windows üzerinde Acer’da geliştirilir. Windows’a özgü davranışlar Acer’da sınanır. Akış [AGENTS.md](AGENTS.md) bölüm 4’te. |
 | Anti-cheat | Bütün büyük çekirdek anti-cheat'ler (Vanguard, EAC, BattlEye, EA Javelin, FACEIT ve diğerleri) kapsanır. Oyun sürecine dokunulmaz, çevresi yönetilir, PawnIO oyun sırasında kapatılır. [SAFETY.md](SAFETY.md#anti-cheat-uyumu) |
 
 ## Açık konular
@@ -49,8 +53,6 @@ Faz 2’nin CORE-01–CORE-04 kartları Mac ve Acer doğrulamasıyla tamamlandı
 |---|---|
 | Windows sürüm kanalı | Build 26300 bir Insider (önizleme) kanalına ait olabilir. Belgelenmemiş arayüzler build'e göre değişir ve anti-cheat'ler önizleme build'lerinde zaman zaman sorun çıkarır. Kanal Ayarlar → Windows Update → Windows Insider Programı sayfasından kontrol edilecek (Kanban K-04). |
 
-## Bilinen ölçüm boşlukları
+## Faz 3 öncesi telemetri doğrulaması
 
-Fiziksel fiş geçişi, uykudan dönüş sonrası ilk örnek ve uzun pil/priz koşuları Faz 1'den açık kaldı. Karar motoru bu olaylara dayandığı için Faz 3 öncesinde cihazda kapatılır (Kanban F2-01…F2-03).
-
-F2-02 Acer’da tamamlandı. F2-01 için priz → pil bildirimi, F2-03 için pilde boşta ölçüm bekleniyor. [Acer toplu koşusu](HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03) · [Kısa tekrar](README.md#f2--acer-telemetri-oturumu)
+F2-01–F2-03 Acer’da tamamlandı. Priz → pil → priz geçişlerinin ikisi de güç bildirimi üretti. Uykudan dönüşte ilk örnek alındı ve izleme normal aralığına döndü. Aynı güç planıyla hem prizde hem pilde, izleyici açıkken ve kapalıyken boşta sistem CPU’su ölçüldü. [Güç geçişleri ve pil/priz karşılaştırması](HARDWARE.md#f2-01-ve-f2-03--acer-doğrulaması--2026-12-03) · [Uyku kaydı](HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03)

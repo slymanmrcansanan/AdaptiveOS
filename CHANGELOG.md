@@ -1,5 +1,38 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## PROC-02 · Süreç journal kurtarması · 2026-12-03
+
+- Servis başlangıç, panik geri alma ve çevrimdışı kaldırma yollarında kayıtlı süreci PID ve oluşturulma zamanıyla yeniden doğrular. Acer’da ayrı kurtarma işlemi beş ayarı geri aldı. Kapanmış hedef, eski PID kimliği ve dış değişiklik regresyonları geçti. [Cihaz kaydı](HARDWARE.md#proc-02--süreç-journal-kurtarması--2026-12-03)
+
+## PROC-04 · Süreç yükü geçmişi · 2026-12-03
+
+- Servise yaklaşık 15 dakikalık süreç geçmişi, CLI’ye `process-history`, Agent’a zaman seçimi ve CPU/G/Ç tablosu eklendi. Core testleri geçmişten düşen pencereyi, G/Ç ağırlıklı süreçlerin listede kalmasını ve IPC yanıt boyutunu sınar. [Acer kabulü](HARDWARE.md#proc-04--süreç-yükü-geçmişi--2026-12-03)
+## PROC-02 · Sahipli işçide CPU tavanı ve affinity · 2026-12-03
+
+- Sahipli çocuk sürece uygulanan CPU tavanı ve affinity maskesi journal üzerinden geri alındı. Otomatik kaynak ölçümleri `--job-cpu` deneyini de çalıştırıyor. [Acer ölçümü](HARDWARE.md#proc-02--sahipli-işçide-cpu-tavanı-ve-affinity--2026-12-03)
+
+## PROC-02 · Süreç öncelik sınıfı · 2026-12-03
+
+- G/Ç önceliği, bellek önceliği, EcoQoS ve varsayılan CPU Set seçimi aynı süreç kimliğiyle journal üzerinden uygulanıp geri alındı. `cpu-sets` komutu çekirdek, işlemci grubu ve son düzey önbellek eşlemesini verir.
+- Platform, çağıranın verdiği süreç tutamacında öncelik sınıfını journal üzerinden okuyup yazabiliyor. Windows testinde uygulama ve yeniden açılan journal üzerinden geri alma doğrulandı. [Acer deneyi](HARDWARE.md#proc-02--öncelik-sınıfı--2026-12-03)
+
+## AC-01 · Anti-cheat servis ve sürücü envanteri · 2026-12-03
+
+- CLI’ye `anti-cheat-status` eklendi. Katalogdaki adlar için Windows servis yöneticisinden durum ve tür okunur. Acer’da beş kaydın durumu CIM ile eşleşti. [Cihaz kaydı](HARDWARE.md#ac-01--servis-ve-sürücü-envanteri--2026-12-03)
+
+## PROC-01 · Süreç başlangıç ve bitiş olayları · 2026-12-03
+
+- `process-events [saniye]` komutu ETW üzerinden PID ve oluşturulma zamanını izler. ETW olay/buffer kaybı veya tüketici kuyruğunda kayıp görüldüğünde güncel süreç listesi yeniden yayımlanır. Yükseltilmiş canlı test `just test-acer` koşusuna eklendi. [Cihaz kontrolü](HARDWARE.md#proc-01--etw-cihaz-kontrolü--2026-12-03)
+
+## PROC-01 · Süreç başına CPU ve G/Ç · 2026-12-03
+
+- `process-watch [adet]` ardışık, yaklaşık beş saniyelik süreç yükü pencerelerini JSONL olarak yazar. [Kayıt ve inceleme](README.md#hangi-süreç-cpu-veya-gç-kullanıyor)
+- CLI’ye `process-sample` eklendi. Yaklaşık bir saniyede her süreç için CPU süresini, bir mantıksal CPU’ya göre yüzdeyi, okunan ve yazılan baytları verir. Acer’da ayrı bir sürecin 64 KiB okuması ve 256 KiB yazması CLI çıktısıyla eşleşti. [Cihaz kaydı](HARDWARE.md#proc-01--süreç-ölçümü--2026-12-03)
+
+## F2-01 ve F2-03 · Acer doğrulaması · 2026-12-03
+
+- `8d6ba76` koşusunda priz → pil ve pil → priz bildirimleri doğrulandı. Pilde boşta sistem CPU’su izleyici açıkken %8,44, kapalıyken %7,98 ölçüldü. Önceki priz ölçümüyle birlikte F2-03 karşılaştırması tamamlandı. [Cihaz kaydı](HARDWARE.md#f2-01-ve-f2-03--acer-doğrulaması--2026-12-03)
+
 ## F2 · Acer toplu koşu sonuçları · 2026-12-03
 
 - F2-02 tamamlandı. Pil → priz bildirimi ve prizde boşta CPU/bellek ölçümü gözlendi. `just test` menüsüne priz geçişi ve pilde boşta koşuyu tekrar ölçmek için 2 seçeneği eklendi. [Acer kanıtı](HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03)

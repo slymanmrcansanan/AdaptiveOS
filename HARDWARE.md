@@ -45,6 +45,86 @@ Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi
 
 ## Release kabul ölçümleri
 
+### PROC-02 · Süreç journal kurtarması · 2026-12-03
+
+Acer’da `8d6ba76` tabanlı çalışma ağacında test süreci ayarları uyguladı ve journal’ı kapattı. Ayrı bir kurtarma işlemi servisin açılış ve çevrimdışı kaldırmada kullandığı kayıt tablosuyla aynı dosyayı açtı. Süreç önceliği, bellek önceliği, G/Ç önceliği, EcoQoS ve default CPU Sets özgün değerlerine döndü. Test süreci değerleri Windows’tan tekrar okudu. Dışarıdan değiştirilen öncelik korundu ve kayıt `Conflict` oldu.
+
+Gerçek çocuk süreç kapandıktan sonra kaydı `Reverted` oldu. PID yeniden kullanımını temsil eden ayrı deneyde canlı test sürecinin PID’si ve bir tik farklı oluşturulma zamanı kullanıldı. Kurtarma bu kaydı kapattı ve canlı sürecin önceliği korundu. Release 0 uyarı, 0 hata, Core 50/50, Windows 17/17. Yerel günlük `artifacts/proc-02-recovery.txt`. Koşu standart kullanıcı oturumunda ayrı işlemlerle yapıldı. Kurulu LocalSystem servisinin SCM üzerinden yeniden başlatılması bu koşunun dışında kaldı.
+
+### PROC-04 · Süreç yükü geçmişi · 2026-12-03
+
+`8d6ba76` tabanlı çalışma ağacında Release derlemesi 0 uyarı, 0 hata verdi. Geçmiş modeli ve IPC sınırı dahil Core 50/50, Windows 15/15 geçti. Yerel otomatik koşu `artifacts/history-automatic.txt`. Servis kurulumuna ihtiyaç duymayan ölçümde aynı örnekleyici ve geçmiş sınıfı bir Windows test sürecinde çalıştırıldı. İlk pencere ısınmaya ayrıldı.
+
+| Hedef aralık | Ölçülen pencere | Duvar süresi | Süreç CPU zamanı | Bir mantıksal CPU | Yerel günlük |
+|---|---:|---:|---:|---:|---|
+| 5 s, ilk sürüm | 12 | 60.168,6 ms | 203,125 ms | %0,338 | `artifacts/history-cost.txt` |
+| 5 s, tampon yeniden kullanımı ve UTC dönüşümü | 12 | 60.145,5 ms | 125,000 ms | %0,208 | `artifacts/history-cost-reuse.txt` |
+| 15 s, servis kadansı | 6 | 90.073,1 ms | 109,375 ms | %0,121 | `artifacts/history-cost-service.txt` |
+
+Kurulu LocalSystem servisinin toplam boşta CPU maliyeti ayrıca ölçülecek. Servis geçmiş için 15 saniyelik pencere, istek üzerine açılan `process-watch` 5 saniyelik pencere kullanır.
+
+**Sabah Acer kabulü.** Aynı çalışma ağacında, oturum açmış kullanıcının yükseltilmiş PowerShell penceresinden aşağıdaki koşuyu başlatın. Geçici servis ve Agent kurulumları test sonunda kaldırılır. Beklenen kanıtlar ETW çocuk sürecinin iki koşuda başlama/bitişi, `Service process history OK`, standart kullanıcıya geçmiş erişiminin reddi ve `PROC-04 desktop history verified` satırıdır. Betik masaüstü adımında belirli bir saat verir. Tepside **Süreç yükü geçmişi** penceresinde o saati seçip görünen bir PID’yi terminale yazın. Betik PID’yi aynı pencerenin servis yanıtıyla karşılaştırır.
+
+```powershell
+Start-Transcript -Path ".\artifacts\acer-morning-$(Get-Date -Format yyyyMMdd-HHmmss).txt"
+try { & .\tools\Test-Project.ps1 -ObserveHistory -WithMeasurements }
+finally { Stop-Transcript }
+```
+
+### PROC-02 · Sahipli işçide CPU tavanı ve affinity · 2026-12-03
+
+Acer’da `8d6ba76` tabanlı çalışma ağacı ve SDK 10.0.404 ile Release derlendi. 0 uyarı, 0 hata. `AdaptiveOS.Windows.Tests.exe --job-cpu` standart kullanıcı oturumunda geçti. Testin açtığı çocuk süreç, komutu beklerken AdaptiveOS’a ait Job Object’e alındı. Üyelik öncesi affinity erişimi reddedildi. Tek işlemci grubunda affinity maskesi `FFF → 1 → FFF` oldu. İki yazım da bağımsız `Process.ProcessorAffinity` okumasıyla doğrulandı.
+
+İş nesnesinde CPU tavanı `off → 100 → off` olarak geri okundu (100 birim = %1). Her biri yaklaşık 1,5 saniye süren tek iş parçacıklı yükte, bir mantıksal CPU’ya göre kullanım sırasıyla %100,00, %17,22 ve %98,96 oldu. Önceki koşu %100,00, %13,94 ve %98,96 verdi. Bunlar kısa pencere ölçümleridir. Journal iki ayar için de `Reverted` döndürdü. İş nesnesinin son tutamacı kapandığında sahipli çocuk süreç sonlandı. Yerel kanıtlar `artifacts/proc-02-job.txt` ve `artifacts/proc-02-job-affinity.txt`.
+
+### PROC-02 · Öncelik sınıfı · 2026-12-03
+
+Acer’da `cpu-sets` 12 mantıksal işlemci, 6 çekirdek indeksi, bir işlemci grubu ve iki son düzey önbellek indeksi bildirdi. Bu açılışta küme ID’leri 256–267 idi. Windows test sürecinin varsayılan CPU Set seçimi `default → 256 → default` olarak geri okundu. Aynı toplu koşuda dört diğer eyleyici de geri alındı. Release 0 uyarı, 0 hata, Core 49/49, Windows 15/15. Yerel günlük `artifacts/proc-02-cpusets.txt`.
+
+Takip koşularında aynı Acer’da bellek önceliği `5 → 3 → 5`, EcoQoS `automatic → eco → automatic`, G/Ç önceliği `normal → low → normal` döngülerini tamamladı. Her ayarın yazımı ve geri alması ayrı journal kaydından doğrulandı. Yerel günlükler `artifacts/proc-02-settings.txt` ve `artifacts/proc-02-io.txt`.
+
+Acer’daki Windows test süreci kendi tutamacını kullandı. PID ve oluşturulma zamanı aynı tutamaçtan okundu. Başlangıç sınıfı `Normal` idi. Journal `BelowNormal` uyguladı ve Windows aynı sınıfı geri okudu. Journal kapatılıp yeniden açıldı, kayıt uzlaştırıldı, özgün değer geri yüklendi. Windows son okumada `Normal`, journal `Reverted` verdi. Farklı hedef kimliği reddedildi. Taban `8d6ba76` ve çalışma ağacı değişiklikleri, Release 0 uyarı, 0 hata. Core 49/49 ve Windows 14/14. Yerel günlük `artifacts/proc-02-priority.txt`.
+
+### AC-01 · Servis ve sürücü envanteri · 2026-12-03
+
+03:50:44 (UTC+3), `8d6ba76` tabanlı çalışma ağacı. Standart oturumda `anti-cheat-status` beş kayıt buldu. Vanguard çekirdek sürücüsü `vgk` çalışıyordu. `vgc`, `EasyAntiCheat_EOS`, `EAAntiCheatService` servisleri ve `EAAntiCheat` sürücüsü durmuştu. Beş ad ve durum bağımsız `Win32_Service` ve `Win32_SystemDriver` okumalarıyla eşleşti. Yerel kayıt `artifacts/ac-01-inventory.json`. Release testleri Core 49/49, Windows 13/13 geçti. Oyun içi uyumluluk kabulü açık.
+
+### PROC-01 · ETW cihaz kontrolü · 2026-12-03
+
+Saat 03:48 (UTC+3), `8d6ba76` tabanlı çalışma ağacı, SDK 10.0.404. Yerel Microsoft-Windows-Kernel-Process sağlayıcısında süreç anahtarı 0x10, başlangıç olayı 1 (v0–4), bitiş olayı 2 (v0–2). PID’den sonraki oluşturulma zamanı, başlangıç v3 ve bitiş v2 ile eklenen 64 bit sıra numarası kadar kayıyor. Release derlemesi geçti. Core 48/48, Windows 13/13. Kayıp testi üç ayrı sayacı yapay olarak artırdı, her değişimde canlı süreç listesinin yenilendiğini ve eski bir olayın elendiğini doğruladı. Yerel günlük `artifacts/proc-01-automatic.txt`.
+
+Standart Windows oturumunda `process-events 2` çağrısı `StartTraceW` aşamasında Win32 hata 5 ile döndü. Canlı ETW kabulü için aynı çalışma ağacında yükseltilmiş PowerShell’den aşağıdaki komutu çalıştırın. Test iki kısa oturumda kendi çocuk sürecinin PID ve oluşturulma zamanına ait başlama ve bitiş olaylarını arar. Beklenen sonuç `2 passed, 0 failed`. Çıktı `artifacts/proc-01-live.txt` dosyasında toplanır.
+
+```powershell
+& .\tests\AdaptiveOS.Windows.Tests\bin\Release\net10.0-windows\AdaptiveOS.Windows.Tests.exe --process-events 2>&1 | Tee-Object artifacts\proc-01-live.txt
+```
+
+### PROC-01 · Süreç ölçümü · 2026-12-03
+
+`process-watch 2` ile 03:58:44 ve 03:58:49’da (UTC+3) iki ardışık pencere alındı. Süreler 5.011,4843 ms ve 5.080,4912 ms, her iki pencerede de 329 süreç vardı. Sayaçların bir önceki pencerenin bitişinden itibaren izlenmesi kısa dönem CPU ve G/Ç geçmişini verir. `process-watch 0` kullanım hatasıyla (kod 2) kapandı.
+
+Acer’da `8d6ba76` tabanlı çalışma ağacındaki yeni sensör SDK 10.0.404 ile Release derlendi. 0 uyarı, 0 hata. Core 48/48 ve Windows 11/11 geçti. Windows testi kendi PID’sinde oluşturulma zamanını ve CPU süresini `System.Diagnostics.Process` ile karşılaştırdı. Core testi aynı PID ve bir tik farklı oluşturulma zamanıyla iki ayrı sürecin sayaçlarını ayırdı.
+
+- **Canlı örnek.** Saat 03:34:25’te (UTC+3) `AdaptiveOS.Cli process-sample` 1.026,5221 ms pencerede 329 süreç döndürdü. Hepsinin iki okumada da eşleşen kimliği ve geçerli sayaç farkı vardı.
+- **Kontrollü G/Ç.** Saat 03:37:04’te PowerShell test süreci ölçüm sırasında geçici dosyaya 256 KiB yazdı, dosyadan 64 KiB okudu. CLI aynı PID için 262.144 bayt yazma ve 65.536 bayt okuma bildirdi. 1.012,3422 ms pencerenin içinde üretilen CPU yükü 125 ms, CLI çağrısını çevreleyen Windows süreç CPU ölçümü 859,375 ms idi. CLI pencere içinde 843,75 ms ölçtü.
+
+### F2-01 ve F2-03 · Acer doğrulaması · 2026-12-03
+
+Bu koşunun yerel arşivi `artifacts/acer-f2-8d6ba76-20261203-031034.txt`, SHA-256 `B5BD3ECA333F0C248577A88EE51938A12FDFBCCF48BF48D9194EE6714D480C8F`.
+
+`artifacts/acer-test.txt` içindeki 03:10–03:17 koşusu, `just test` menüsündeki 2. seçeneği ve `8d6ba76569e8ee22605a4fedab21449092cb3eeb` revizyonunu kapsıyor. Windows build 26300, SDK 10.0.404. Release derlemesi 0 uyarı, 0 hata verdi. Core 45/45 ve Windows 9/9 geçti. Saatler UTC+3.
+
+**F2-01 tamamlandı.** İzleyici, çıkarma isteminden önce 03:11:03,351’de prizde bir zamanlayıcı örneği aldı. İstemin ardından 03:11:11,452’de `acLine=offline`, tekrar takma isteminin ardından 03:11:17,433’te `acLine=online` kaydetti. Her iki geçişte de `wake=power-notification` ve `notificationError=0` görüldü.
+
+**F2-03 tamamlandı.** Pilde boşta ölçüm 03:11:30–03:17:46 arasında yapıldı. Başlangıç, ara ve son kontrollerde kaynak `offline`, etkin plan `30e93741-37a3-4abc-9ea9-150043a71d72` idi. Pil %69’dan %65’e indi. Priz satırı aynı planla daha önce alınan ölçümdür. [Priz koşusunun kaydı](#f2--acer-toplu-koşusu--2026-12-03)
+
+| Güç kaynağı ve revizyon | İzleyici açıkken sistem CPU’su | İzleyici kapalıyken sistem CPU’su | Fark (yüzde puanı) |
+|---|---:|---:|---:|
+| Priz · `d347f10` | %5,02 (186,634 s) | %4,90 (180,371 s) | +0,12 |
+| Pil · `8d6ba76` | %8,44 (189,127 s) | %7,98 (181,912 s) | +0,46 |
+
+Pilde CLI izleyicisi 36 aralıkta 180,307 s çalıştı ve 562,5 ms işlemci süresi kullandı (tek mantıksal CPU’nun %0,312’si). Çalışma kümesi 31,59–33,10 MiB, örneklenen en yüksek private bytes 8,92 MiB oldu.
+
 ### F2 · Acer toplu koşusu · 2026-12-03
 
 `d347f104ab089baa56197595b38aee2c46998c77`, temiz çalışma ağacı, Windows build 26300, PowerShell 5.1 ve SDK 10.0.404. Release 0 uyarı, 0 hata, Core 45/45 ve Windows 9/9. Saatler 3 Aralık, UTC+3.

@@ -2,6 +2,7 @@
   <!-- All Win32 / registry / identity access. Shared by Cli and Service so sensors and actuators
        can move between them without code changes. Targets net10.0-windows via Directory.Build.props. -->
   <ItemGroup>
+    <InternalsVisibleTo Include="AdaptiveOS.Windows.Tests" />
     <ProjectReference Include="../AdaptiveOS.Core/AdaptiveOS.Core.csproj" />
   </ItemGroup>
 </Project>

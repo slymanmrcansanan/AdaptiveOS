@@ -1,0 +1,13 @@
+{ "SPDX-License-Identifier": "GPL-3.0-or-later",
+  "families": {
+    "Riot Vanguard": ["vgc", "vgk"],
+    "Easy Anti-Cheat": ["EasyAntiCheat*"],
+    "BattlEye": ["BEService", "BEDaisy"],
+    "EA Javelin AntiCheat": ["EAAntiCheat*"],
+    "FACEIT": ["FACEIT*"],
+    "ESEA": ["ESEADriver*"],
+    "nProtect GameGuard": ["GameGuard", "npggsvc"],
+    "XIGNCODE3": ["xhunter*"],
+    "mhyprot": ["mhyprot*"]
+  }
+}

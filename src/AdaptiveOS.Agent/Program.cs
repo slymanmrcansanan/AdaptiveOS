@@ -36,6 +36,7 @@ internal static class Program
         private readonly Tray.NotifyIcon icon = new();
         private readonly DesktopEvents desktop;
         private SessionObservation? reported;
+        private ProcessHistoryWindow? history;
         private bool pending, forced, publishing, restoring;
 
         public TrayAgent(Wpf.Application app)
@@ -51,6 +52,7 @@ internal static class Program
             }
 
             menu.Items.Add("Durumu göster", null, (_, _) => ShowStatus());
+            menu.Items.Add("Süreç yükü geçmişi", null, (_, _) => ShowHistory());
             menu.Items.Add("Tümünü geri al", null, (_, _) => Restore());
             menu.Items.Add("Çıkış", null, (_, _) => app.Shutdown());
             icon.Icon = System.Drawing.SystemIcons.Application;
@@ -118,6 +120,21 @@ internal static class Program
                 ? $"Servis çalışıyor.\nGüvenli mod: {(state.SafeMode ? "açık" : "kapalı")}\nEtkin journal kaydı: {state.ActiveEntries}"
                 : "AdaptiveOS servisine ulaşılamadı.";
             Wpf.MessageBox.Show(message, "AdaptiveOS", Wpf.MessageBoxButton.OK, Wpf.MessageBoxImage.Information);
+        }
+
+        private void ShowHistory()
+        {
+            if (history == null)
+            {
+                history = new ProcessHistoryWindow();
+                history.Closed += (_, _) => history = null;
+                history.Show();
+            }
+            else
+            {
+                if (history.WindowState == Wpf.WindowState.Minimized) history.WindowState = Wpf.WindowState.Normal;
+                history.Activate();
+            }
         }
 
         private async Task<ServiceResponse?> Request(ServiceCommand command, SessionObservation? sample = null)

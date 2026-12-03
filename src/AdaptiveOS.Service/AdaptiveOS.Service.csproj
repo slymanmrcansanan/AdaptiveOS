@@ -3,6 +3,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="AdaptiveOS.Windows.Tests" />
     <ProjectReference Include="../AdaptiveOS.Core/AdaptiveOS.Core.csproj" />
     <ProjectReference Include="../AdaptiveOS.Platform/AdaptiveOS.Platform.csproj" />
   </ItemGroup>

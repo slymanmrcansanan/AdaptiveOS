@@ -18,6 +18,8 @@ internal sealed class ServiceRuntime(bool validation)
     private static readonly string MarkerPath = Path.Combine(Data, "validation-marker");
     private readonly Dictionary<uint, (Process Reporter, SessionState State)> sessions = [];
     private TelemetrySample? latest;
+    private readonly ProcessHistory history = new();
+    private volatile bool historyUnavailable;
     private bool safeMode;
     private int crashes;
 
@@ -26,7 +28,7 @@ internal sealed class ServiceRuntime(bool validation)
         using var identity = WindowsIdentity.GetCurrent();
         if (!identity.IsSystem) throw new UnauthorizedAccessException("The service must run as LocalSystem.");
 
-        using var journal = OpenJournal();
+        using var journal = OpenJournal(Path.Combine(Data, "journal.json"));
         int previous = ReadCrashMarker();
         crashes = Math.Min(previous, CrashLimit);
         safeMode = crashes == CrashLimit;
@@ -50,7 +52,7 @@ internal sealed class ServiceRuntime(bool validation)
         if (!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator) && !identity.IsSystem)
             throw new UnauthorizedAccessException("Recovery requires an elevated administrator.");
 
-        using var journal = OpenJournal();
+        using var journal = OpenJournal(Path.Combine(Data, "journal.json"));
         int active = journal.Entries.Count(entry => entry.State is JournalState.Pending or JournalState.Applied);
         journal.RestoreAll();
         if (journal.Entries.Any(entry => entry.State == JournalState.Conflict))
@@ -61,19 +63,20 @@ internal sealed class ServiceRuntime(bool validation)
     private async Task RunWorkersAsync(ServicePipe pipe, ChangeJournal journal, Action ready, CancellationToken stop)
     {
         using var workers = CancellationTokenSource.CreateLinkedTokenSource(stop);
-        var pipeTask = pipe.ServeAsync((command, administrator, session, observation) =>
-            Handle(journal, command, administrator, session, observation), workers.Token);
+        var pipeTask = pipe.ServeAsync((command, administrator, session, observation, historyId) =>
+            Handle(journal, command, administrator, session, observation, historyId), workers.Token);
+        var historyTask = Task.Run(() => RecordProcessHistory(workers.Token));
         var telemetryTask = Task.Run(() => TelemetryMonitor.Run(null, true, workers.Token,
             sample => Volatile.Write(ref latest, sample)));
         try
         {
             ready();
-            await Task.WhenAny(pipeTask, telemetryTask);
+            await Task.WhenAny(pipeTask, telemetryTask, historyTask);
         }
         finally
         {
             await workers.CancelAsync();
-            try { await Task.WhenAll(pipeTask, telemetryTask); }
+            try { await Task.WhenAll(pipeTask, telemetryTask, historyTask); }
             catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
         }
 
@@ -81,9 +84,37 @@ internal sealed class ServiceRuntime(bool validation)
             throw new InvalidOperationException("A service worker stopped unexpectedly.");
     }
 
-    private ServiceResponse Handle(ChangeJournal journal, ServiceCommand command, bool administrator,
-        ServicePipe.PipeSession? session, SessionObservation? observation)
+    private void RecordProcessHistory(CancellationToken stop)
     {
+        while (!stop.IsCancellationRequested)
+        {
+            try
+            {
+                foreach (var sample in WindowsProcessSensor.WatchHistory(null, stop))
+                {
+                    history.Record(sample);
+                    historyUnavailable = false;
+                }
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or OverflowException or ArgumentException)
+            {
+                historyUnavailable = true;
+                stop.WaitHandle.WaitOne(TimeSpan.FromSeconds(15));
+            }
+        }
+    }
+
+    private ServiceResponse Handle(ChangeJournal journal, ServiceCommand command, bool administrator,
+        ServicePipe.PipeSession? session, SessionObservation? observation, Guid? historyId)
+    {
+        if (command == ServiceCommand.ProcessHistory)
+        {
+            if (!administrator) return new("access-denied");
+            if (!historyId.HasValue) return new("invalid-request");
+            var result = history.Query(historyId.Value);
+            if (!historyUnavailable) return result;
+            return result.History is { Count: 0 } ? new("history-unavailable") : result with { HistoryDelayed = true };
+        }
         if (command is ServiceCommand.SessionStatus or ServiceCommand.SessionUpdate)
             return HandleSession(command, administrator, session, observation);
 
@@ -174,10 +205,11 @@ internal sealed class ServiceRuntime(bool validation)
         return new(null);
     }
 
-    private static ChangeJournal OpenJournal() =>
-        new(Path.Combine(Data, "journal.json"), new Dictionary<string, IJournalActuator>
+    internal static ChangeJournal OpenJournal(string path) =>
+        new(path, new Dictionary<string, IJournalActuator>
         {
             [ValidationModule] = new ValidationMarker(),
+            [ProcessSettingsActuator.Module] = new ProcessJournalRecovery(),
         });
 
     private static int ReadCrashMarker()

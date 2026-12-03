@@ -7,5 +7,6 @@
     <Compile Include="../Shared/TestRunner.cs" Link="TestRunner.cs" />
     <ProjectReference Include="../../src/AdaptiveOS.Core/AdaptiveOS.Core.csproj" />
     <ProjectReference Include="../../src/AdaptiveOS.Platform/AdaptiveOS.Platform.csproj" />
+    <ProjectReference Include="../../src/AdaptiveOS.Service/AdaptiveOS.Service.csproj" />
   </ItemGroup>
 </Project>

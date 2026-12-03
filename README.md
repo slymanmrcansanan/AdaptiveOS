@@ -4,7 +4,7 @@ AdaptiveOS, Windows 11'de bilgisayarın o anki iş yükünü anlayıp süreçler
 
 CLI CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planını ölçer. Plan kimliğinin kaydını ve geri alma önizlemesini sunar. LocalSystem servisi en son telemetriyi sunar. Tepsi agent’ı masaüstü olaylarını servise iletir ve panik geri alma sağlar. Servis ve tepsi agent’ı Acer’da doğrulandı. Kapsam, modüller ve yapılabilirlik seviyeleri: [AdaptiveOS ne yapacak?](PROJE-KAPSAMI.html)
 
-Geliştirmeye devam etmek için [Kanban panosunu](KANBAN.html) açın. Hazır sütunundaki ilk kart sıradaki işi ve tamamlanma ölçütünü gösterir.
+Geliştirmeye devam etmek için önce Devam ediyor sütununu, ardından Hazır sütunundaki ilk kartı kontrol edin. [Kanban panosu](KANBAN.html)
 
 ## Bu makinede hangi araçlar gerekiyor?
 
@@ -24,12 +24,45 @@ Proje kökünde PowerShell açın. Bu makinedeki Release çıktısı için:
 $cli = '.\src\AdaptiveOS.Cli\bin\Release\net10.0-windows\AdaptiveOS.Cli.exe'
 & $cli sample
 & $cli inventory
+& $cli anti-cheat-status
+& $cli cpu-sets
 & $cli watch 5
 ```
 
 Argümansız çağrı tek örnek üretir. `watch 5` beş JSON satırından sonra biter. Sayı verilmeden başlatılan `watch`, Ctrl+C ile kapanır. Zaman damgaları UTC, bellek alanları bayt, `windowMs` milisaniye, `cpuBusyPercent` sistemin ölçüm aralığındaki meşgul zaman yüzdesidir. Bilinmeyen değerler için JSON'daki durum alanlarını kullanın.
 
+### Hangi süreç CPU veya G/Ç kullanıyor?
+
+Acer’da aşağıdaki PowerShell komutu yaklaşık bir saniyelik ölçümde en çok CPU kullanan 10 süreci gösterir. Yukarıdaki `$cli` yolunu kullanır.
+
+```powershell
+$sample = & $cli process-sample | ConvertFrom-Json
+$sample.processes | Select-Object -First 10 pid, name, cpuMs, percentOfOneLogicalCpu, ioReadBytes, ioWriteBytes
+```
+
+`cpuMs` ölçüm aralığında kullanılan toplam işlemci süresidir. Bir mantıksal işlemciyi pencerenin tamamında meşgul etmek %100’e karşılık gelir. G/Ç alanları süreç adına okunan ve yazılan baytları kapsar. Dosya, ağ ve aygıt işlemleri bu sayaçlara dahildir. İkinci okumada yeni görülen süreç `no-baseline` ve boş farklarla döner. [Windows G/Ç sayaçları](https://learn.microsoft.com/en-us/previous-versions/aa394323(v=vs.85))
+
+Windows 11 22H2 ve üzerinde yükseltilmiş PowerShell’de `& $cli process-events 10` komutu on saniye boyunca süreç olaylarını JSONL olarak verir. İlk satır etkin süreç listesidir. `start` ve `stop` kayıtları PID ile oluşturulma zamanını birlikte taşır. `reason=loss` içeren yeni bir `snapshot` geldiğinde tüketici eski listeyi bu listeyle değiştirir. Süre verilmezse Ctrl+C ile durur. [Acer doğrulama adımı](HARDWARE.md#proc-01--etw-cihaz-kontrolü--2026-12-03)
+
+Fan sesinin arttığı sırada süreç yükünü kaydetmek için aşağıdaki komut bir dakika boyunca yaklaşık beş saniyelik 12 pencere toplar. Her JSON satırında UTC bitiş zamanı ve gerçek pencere süresi bulunur. Sayı verilmezse izleme Ctrl+C ile durur.
+
+```powershell
+$history = Join-Path .\artifacts ("process-watch-{0:yyyyMMdd-HHmmss}.jsonl" -f (Get-Date))
+& $cli process-watch 12 | Set-Content -Encoding UTF8 $history
+Get-Content $history | ForEach-Object {
+    $window = $_ | ConvertFrom-Json
+    $window.processes | Select-Object -First 3 @{n='utc';e={$window.utc}},name,pid,cpuMs,ioReadBytes,ioWriteBytes
+}
+```
+
 ## Servisi ve agent’ı kurma ve kaldırma
+
+Kurulu Agent’ın tepsi menüsünde **Süreç yükü geçmişi** son 60 ölçümü listeler. Bir zamanı seçerek o pencerede CPU kullanan ilk beş ve G/Ç yapan ilk beş sürecin birleşimini inceleyin. **Yenile** yeni zamanları getirir. Servis geçmişi yaklaşık 15 dakika boyunca bellekte tutar. Servis yeniden başlayınca yeni geçmiş başlar. Makine genelindeki geçmiş için yükseltilmiş oturum gerekir.
+
+```powershell
+$index = & $cli process-history | ConvertFrom-Json
+if ($index.history.Count) { & $cli process-history $index.history[0].id }
+```
 
 Güvendiğiniz bir proje kopyasının kökünde 64 bit PowerShell’i yönetici olarak açın. Kurucu uyumlu SDK ile Release çıktısı alır. Servis için makine genelinde 64 bit .NET 10 Runtime, WPF agent’ı için 64 bit .NET 10 Desktop Runtime gerekir. Kurulum hesabı masaüstünde oturum açmış olmalıdır. Yalnız servis kurulumu için `-ServiceOnly` kullanın.
 

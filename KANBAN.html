@@ -42,36 +42,40 @@
   <header><strong>AdaptiveOS</strong><nav aria-label="Proje belgeleri"><a href="PROJE-KAPSAMI.html">Ürün kapsamı</a><a href="ROADMAP.md">Teknik yol haritası</a><a href="ARCHITECTURE.md">Mimari</a></nav></header>
   <main>
     <h1>Geliştirme panosu</h1>
-    <p class="intro">Devam etmek için Hazır sütununun ilk kartını seç. CORE kartları sırayla, F2 ölçüm kartları Acer’da istenen anda yapılabilir. İş başlayınca kartı Devam ediyor’a, cihazda sınanırken Doğrulamada’ya taşı. Tamamlandığında ölçüm, test çıktısı veya karar kaydının bağlantısını karta ekle.</p>
+    <p class="intro">Önce Devam ediyor sütunundaki işi sürdür. Açık iş yoksa Hazır sütununun ilk kartını seç. Cihaz testini bekleyen kart Doğrulamada’ya taşınır. Tamamlanan kartta ölçüm, test çıktısı veya karar kaydının bağlantısı bulunur.</p>
     <div class="lanes">
       <section class="lane" id="hazir" aria-labelledby="hazir-title">
         <h2 id="hazir-title">Hazır</h2>
         <ol class="cards"></ol>
-        <p class="empty">Hazır kart yok. İki F2 ölçümü Acer doğrulamasını bekliyor.</p>
+        <p class="empty">Hazır kart yok.</p>
       </section>
       <section class="lane work" id="devam" aria-labelledby="devam-title">
         <h2 id="devam-title">Devam ediyor</h2>
-        <ul class="cards"></ul>
-        <p class="empty">Şu anda açık iş yok.</p>
+        <ul class="cards">
+          <li class="card" id="PROC-02"><span class="id">PROC-02</span><h3>Süreç eyleyicisi</h3><p>Süreç, G/Ç ve bellek öncelikleri, EcoQoS ve CPU Sets geri alındı. Sahipli işçide affinity ve Job Object CPU tavanı doğrulandı. Servis journal kurtarması ayrı işlemde sınandı. Otomatik hedef seçimi, korunan süreçleri eleme ve kurulu serviste kabul açık. <a href="HARDWARE.md#proc-02--süreç-journal-kurtarması--2026-12-03">Kurtarma deneyi</a>. <a href="HARDWARE.md#proc-02--öncelik-sınıfı--2026-12-03">Öncelik deneyi</a> · <a href="HARDWARE.md#proc-02--sahipli-işçide-cpu-tavanı-ve-affinity--2026-12-03">CPU tavanı</a></p></li>
+          <li class="card" id="AC-01"><span class="id">AC-01</span><h3>Anti-cheat algılama ve koruma</h3><p>Servis/sürücü denetimi Acer’da doğrulandı. Süreç eyleyicilerinde korunan hedefleri, debloat işlemlerinde anti-cheat servislerini dışlama ve oyun başına IFEO önceliği açık. Valorant ve bir EA oyununda motor açıkken maç doğrulaması bekleniyor. <a href="HARDWARE.md#ac-01--servis-ve-sürücü-envanteri--2026-12-03">Cihaz kanıtı</a> · <a href="SAFETY.md#anti-cheat-uyumu">Kurallar</a></p></li>
+        </ul>
       </section>
       <section class="lane check" id="dogrulama" aria-labelledby="dogrulama-title">
         <h2 id="dogrulama-title">Doğrulamada</h2>
         <ul class="cards">
-          <li class="card" id="F2-01"><span class="id">F2-01</span><h3>Priz → pil → priz geçişini doğrula</h3><p>Acer pil → priz bildirimini kaydetti. Priz → pil bildirimi için adaptör takılı başlayıp çıkarma istemini bekle. <a href="HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03">Acer kanıtı</a> · <a href="README.md#f2--acer-telemetri-oturumu">Kısa tekrar</a></p></li>
-          <li class="card" id="F2-03"><span class="id">F2-03</span><h3>Uzun pil ve priz koşularını karşılaştır</h3><p>Prizde boşta karşılaştırma kaydedildi. Pilde izleyici açık ve kapalı ölçüm bekleniyor. <a href="HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03">Priz ölçümü</a> · <a href="README.md#f2--acer-telemetri-oturumu">Kısa tekrar</a></p></li>
+          <li class="card" id="PROC-04"><span class="id">PROC-04</span><h3>Süreç yükü geçmişi</h3><p>Servis son 60 pencereyi tutar. CLI ve tepsi menüsünde seçili pencerenin CPU ve G/Ç sıralaması gösterilir. Kurulu serviste geçmiş sorgusu, standart kullanıcıya erişim reddi ve tepside pencere seçimi doğrulanacak. <a href="HARDWARE.md#proc-04--süreç-yükü-geçmişi--2026-12-03">Acer kabul adımları</a></p></li>
+          <li class="card" id="PROC-01"><span class="id">PROC-01</span><h3>Süreç sensörü</h3><p>CPU ve G/Ç örneği Acer’da doğrulandı. ETW başlangıç/bitiş ve kayıp sonrası tam tarama eklendi. Standart oturumda StartTraceW hata 5 verdi. Yükseltilmiş Acer testinde aynı çocuk sürecin iki olayı ve oturumun yeniden açılması bekleniyor. <a href="HARDWARE.md#proc-01--etw-cihaz-kontrolü--2026-12-03">Koşu ve devam koşulu</a></p></li>
         </ul>
       </section>
       <section class="lane done" id="tamam" aria-labelledby="tamam-title">
         <h2 id="tamam-title">Tamamlandı</h2>
         <ul class="cards">
+          <li class="card" id="F2-01"><span class="id">F2-01</span><h3>Priz → pil → priz geçişini doğrula</h3><p>Acer her iki geçişte de güç bildirimi aldı. Kaynak sırasıyla <code>offline</code> ve <code>online</code>, bildirim hata kodu iki örnekte de 0 oldu. <a href="HARDWARE.md#f2-01-ve-f2-03--acer-doğrulaması--2026-12-03">Geçiş örnekleri</a></p></li>
           <li class="card" id="F2-02"><span class="id">F2-02</span><h3>Uykudan sonraki ilk örneği sına</h3><p>Acer’da ilk uyanış örneği 90.960,3 ms pencere ve <code>cpuStatus=ok</code> verdi. İzleme 1 ve 5 saniyelik normal aralıklara döndü. <a href="HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03">Acer doğrulaması</a></p></li>
+          <li class="card" id="F2-03"><span class="id">F2-03</span><h3>Uzun pil ve priz koşularını karşılaştır</h3><p>Boşta sistem CPU’su izleyici açıkken ve kapalıyken pilde %8,44 ve %7,98, prizde %5,02 ve %4,90 ölçüldü. <a href="HARDWARE.md#f2-01-ve-f2-03--acer-doğrulaması--2026-12-03">Pil ve priz karşılaştırması</a></p></li>
           <li class="card" id="CORE-04"><span class="id">CORE-04</span><h3>Agent iskeleti ve panik geri alma</h3><p>Acer’da oturum açılışı görevi, ön plan ve tam ekran geçişleri, CLI ve fiziksel Ctrl+Alt+Shift+R ile geri alma ve kaldırma doğrulandı. <a href="HARDWARE.md#core-04--acer-otomatik-doğrulaması--2026-12-03">Otomatik test</a> · <a href="HARDWARE.md#core-04--acer-masaüstü-doğrulaması--2026-12-03">Masaüstü doğrulaması</a></p></li>
           <li class="card" id="CORE-03"><span class="id">CORE-03</span><h3>Servis iskeleti, kurulum ve IPC</h3><p>Acer’da <code>a1a3720</code> ile pilli koşuda LocalSystem kurulumu, pipe yetkileri, çökme sonrası uzlaştırma, üçüncü çökmede güvenli mod ve etkin kaydı geri alarak kaldırma geçti. <a href="HARDWARE.md#core-03--acer-doğrulaması--2026-12-03">Acer doğrulaması</a></p></li>
           <li class="card" id="CORE-02"><span class="id">CORE-02</span><h3>Journal ve hakem</h3><p>Sahte eyleyiciyle atomik yazım, kesinti sonrası uzlaştırma, kaynak başına tek sahip ve ters sırada geri alma Mac ve Acer’da doğrulandı. Acer’da <code>1290c5f</code> ile Release 0 uyarı, Core 43/43 ve Windows 9/9. <a href="CHANGELOG.md#core-02--journal-ve-hakem--2026-12-03">Mac doğrulaması</a> · <a href="HARDWARE.md#core-02--acer-doğrulaması--2026-12-03">Acer doğrulaması</a></p></li>
           <li class="card" id="CORE-01"><span class="id">CORE-01</span><h3>Çözümü Core / Service / Agent / Cli olarak böl</h3><p>Mac’te eşzamanlı snapshot düzeltmesi 300 tekrarlı koşuda geçti. Acer’da <code>f78a153</code> ile Release 0 uyarı, Core 29/29, Windows 9/9, CPU farkı 0,01 yüzde puanı ve toplam bellek eşleşti. <a href="HARDWARE.md#core-01--acer-doğrulaması--2026-12-03">Acer doğrulaması</a></p></li>
           <li class="card" id="K-03"><span class="id">K-03</span><h3>Anti-cheat kapsamı</h3><p>Proje açık kaynak olduğu için kurallar Vanguard ile sınırlı değil, bütün büyük çekirdek anti-cheat’leri kapsıyor. Ad desenleri veri dosyasında, katkıyla genişler. <a href="SAFETY.md#anti-cheat-uyumu">Liste ve kurallar</a></p></li>
           <li class="card" id="K-01"><span class="id">K-01</span><h3>Proje lisansı</h3><p>GPL-3.0-or-later seçildi. LICENSE ve kaynak dosyalarına SPDX başlıkları eklendi. <a href="THIRD_PARTY_LICENSES.md">Kod alma kuralları</a></p></li>
-          <li class="card" id="K-02"><span class="id">K-02</span><h3>Geliştirme ve test ortamı</h3><p>Kod Mac’te yazılır, Windows’a özgü testleri kullanıcı Acer’da çalıştırır. <a href="AGENTS.md">Test akışı</a></p></li>
+          <li class="card" id="K-02"><span class="id">K-02</span><h3>Geliştirme ve test ortamı</h3><p>Mac ve Acer geliştirme ortamlarıdır. Windows’a özgü testler Acer’da çalışır. <a href="ROADMAP.md#kararlar">Ortam kararı</a> · <a href="AGENTS.md">Test akışı</a></p></li>
           <li class="card" id="KAP-01"><span class="id">KAP-01</span><h3>Kapsam genişletme</h3><p>Yetki modeli, servis + agent mimarisi, modüller, değişiklik sınıfları, referans proje matrisi ve 9 fazlık yol haritası yazıldı. <a href="ARCHITECTURE.md">Mimari</a> · <a href="RESEARCH.md">Özellik matrisi</a> · <a href="ROADMAP.md">Fazlar</a></p></li>
           <li class="card" id="F1-01"><span class="id">F1-01</span><h3>Salt okunur CLI prototipi</h3><p>Release derlendi, 26 test geçti. CPU ve bellek değerleri Windows ile karşılaştırıldı. <a href="HARDWARE.md">Cihaz ve test sonuçları</a></p></li>
           <li class="card" id="F1-02"><span class="id">F1-02</span><h3>Plan kaydı ve geri alma önizlemesi</h3><p>Özgün plan kimliğinin kaydı ve çakışma kararı doğrulandı. Journal, güç eyleyicisine PWR-01’de bağlanır. <a href="HARDWARE.md">Snapshot deneyinin sonucu</a></p></li>
@@ -89,9 +93,6 @@
       <h2>Sonraki fazlarda bekleyen işler</h2>
       <h3 class="group">Faz 3 · Süreç motoru</h3>
       <ul class="cards">
-        <li class="card" id="PROC-01"><span class="id">PROC-01</span><h3>Süreç sensörü</h3><p>ETW Microsoft-Windows-Kernel-Process ile başlama/bitiş, <code>NtQuerySystemInformation</code> ile süreç başına CPU. Hedef kimliği PID + oluşturulma zamanı. Olay kaybında tam tarama ile uzlaşma.</p></li>
-        <li class="card" id="PROC-02"><span class="id">PROC-02</span><h3>Süreç eyleyicisi</h3><p>Öncelik sınıfı, G/Ç ve bellek önceliği, EcoQoS, CPU Sets, affinity ve Job Object CPU tavanı. Her yazım journal’dan geçer, geri okunur. Korumalı ve anti-cheat süreçleri atlanır.</p></li>
-        <li class="card" id="AC-01"><span class="id">AC-01</span><h3>Anti-cheat algılama ve koruma</h3><p><code>anticheat.json</code> listesindeki (Vanguard, EAC, BattlEye, EA Javelin, FACEIT, ESEA ve diğerleri) servis ve sürücülerin durumu sensöre eklenir. Korunan süreçler eyleyicilerden, anti-cheat servisleri debloat’tan dışlanır. Oyun önceliği IFEO <code>PerfOptions</code> ile. Valorant ve bir EA oyununda bir maç boyunca motor açıkken hata yok. <a href="SAFETY.md#anti-cheat-uyumu">Kurallar</a></p></li>
         <li class="card" id="PROC-03"><span class="id">PROC-03</span><h3>Arka plan kısma ve kurallar</h3><p>ProBalance benzeri geçici kısma: ön plan dışı süreç belirli süre yüksek CPU kullanırsa EcoQoS + düşük öncelik, normale dönünce geri. Kullanıcı kural dosyası (süreç adı, yol, senaryo, eylem). Karışık yükte motor kapalı/açık ölçülür.</p></li>
       </ul>
       <h3 class="group">Faz 4 · Güç motoru</h3>
@@ -125,6 +126,6 @@
       <p class="merged">Kapsam değişikliğiyle birleştirilen kartlar: F3-01 → ENG-02, F4-01 → CORE-02 + PWR-01, F5-01 → ENG-01.</p>
     </section>
   </main>
-  <footer><span>Kart durumları bu proje dosyasında tutulur. Windows testi gereken kart, sonuç Acer’dan gelene kadar Doğrulamada’da kalır.</span><span>Son güncelleme <time datetime="2026-12-03">3 Aralık 2026</time></span></footer>
+  <footer><span>Kart durumları bu proje dosyasında tutulur. Windows testi gereken kart, sonuç Acer’dan gelene kadar Doğrulamada’da kalır.</span><span>Son güncelleme <time datetime="2026-12-03T11:21:00+03:00">3 Aralık 2026, 11:21</time></span></footer>
 </body>
 </html>

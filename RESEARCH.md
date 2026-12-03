@@ -1,5 +1,11 @@
 # Teknik referanslar ve kaynak kodu incelemesi
 
+## Süreç CPU ve G/Ç sayaçları · 2026-12-03
+
+`SystemProcessInformation` tek okumada değişken uzunluklu süreç kayıtları döndürür. `NextEntryOffset` bir sonraki kaydı gösterir, son kayıtta sıfırdır. Microsoft bu iç API’nin ileride değişebileceğini belirtiyor. Platform’un kullandığı alan düzeni için phnt başvurusu ve Acer’daki bağımsız sayaç testi birlikte kullanıldı. [Microsoft API belgesi](https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntquerysysteminformation) · [phnt alan düzeni](https://ntdoc.m417z.com/system_process_information) · [Acer ölçümü](HARDWARE.md#proc-01--süreç-ölçümü--2026-12-03)
+
+Süreç G/Ç sayaçları dosya, ağ ve aygıt işlemlerini toplar. Bu yüzden CLI alanları `ioReadBytes` ve `ioWriteBytes` adlarını taşır. Fiziksel diske özgü kullanım için ayrı ölçüm gerekir. [Windows süreç sayaçları](https://learn.microsoft.com/en-us/previous-versions/aa394323(v=vs.85))
+
 ## Referans projeler ve özellik matrisi · 2026-12-03
 
 Lisanslar [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) içindeki revizyonlardan, eksik olanlar proje sayfalarından alınmıştır. "Doğrulanacak" işaretli satırların kök lisans dosyası revizyonuyla kaydedilmesi gerekir. Proje GPL-3.0-or-later olduğu için GPL, LGPL, MIT ve MPL projelerinden kod, başlıkları korunarak alınabilir. Tabloda "davranış" yazan GPL projeleri artık kod kaynağı olarak da kullanılabilir. Tescilli projeler yalnız davranış referansıdır.
