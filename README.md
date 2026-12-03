@@ -44,7 +44,7 @@ Güvendiğiniz bir proje kopyasının kökünde 64 bit PowerShell’i yönetici 
 
 ## Geliştirirken doğrulama
 
-Proje kökünde `just test` çalıştırın. Mac'te Release derlemesi ve Core testleri koşar. Acer'da aynı komut Release derlemesini, Core ve Windows testlerini, canlı CLI örneğini, süreç maliyeti ölçümünü ve Windows sayaçlarıyla karşılaştırmayı çalıştırır. Betik sonunda `Acer validation passed.` görünür. Test kanıtı için `artifacts/acer-test.txt` dosyasını paylaşın. Bu kısayol için `just` 1.56 veya üstü gerekir.
+Proje kökünde `just test` çalıştırın. Mac'te Release derlemesi ve Core testleri koşar. Acer’da Türkçe menü açılır. **Enter** cihaz ölçümlerini de çalıştırır. **1 + Enter** yalnız otomatik kontrolleri, süreç maliyeti ölçümünü ve Windows sayaç karşılaştırmasını çalıştırır. Terminal girdisi veya çıktısı yönlendirilmişse otomatik kontroller seçilir. Günlük `artifacts/acer-test.txt` dosyasına yazılır. Bu kısayol için `just` 1.56 veya üstü gerekir.
 
 Windows'ta doğrudan betiği de çalıştırabilirsiniz.
 
@@ -72,17 +72,11 @@ Derlenmiş CLI'yi taşımak için Release klasöründeki exe, DLL, deps.json ve 
 
 ### F2 · Acer telemetri oturumu
 
-Adaptör bağlıyken Acer’da Windows PowerShell’i açın ve proje kökünden çalıştırın. Betik bir kez Release derler ve Core ile Windows testlerini çalıştırır.
+Adaptör takılıyken Acer’da proje kökünden `just test` çalıştırın ve menüde **Enter** tuşuna basın. Otomatik kontrollerden sonra sarı istemler adaptörü ne zaman çıkarıp takacağınızı ve bilgisayarı ne zaman uyutacağınızı söyler. Boşta ölçüm sırasında bir sonraki istemi bekleyin.
 
-```powershell
-& .\tools\Test-AcerTelemetry.ps1
-```
+Sonuç özetinde F2-01 için **Geçti**, F2-02 için **Kayıt alındı, incelenecek** ve her iki F2-03 koşulu için **Ölçüm alındı** beklenir. Bir adım ölçülemezse **Tekrar gerekli** olarak görünür ve diğer adımlar devam eder. Uyku kaydında ilk uyanış örneği ve izleme aralığı günlükten kontrol edilir.
 
-- **F2-01** · Hazır olduğunuzda Enter’a basın. Sarı istemde adaptörün ucunu Acer’dan çıkarın ve Windows pil simgesinin prizden ayrıldığını gösterdiğini kontrol edin. Sonraki sarı istemde adaptörü takın. Beklenen sıra `offline` → `online`, her ikisinde de `wake=power-notification`. Yalnız bu adımı tekrarlamak için Release çıktısıyla `& .\tools\Test-PowerTransitions.ps1` çalıştırabilirsiniz.
-- **F2-02** · İstemde Başlat → Güç → Uyku’yu seçin, yaklaşık 15 saniye sonra uyandırın ve Enter’a basın. Betik uyku öncesi ve sonrası UTC örneklerini, CPU durumunu, ölçüm penceresini ve son uyandırma bilgisini kaydeder. Kabul için örneklerin normal aralığa döndüğü kontrol edilir.
-- **F2-03** · Önce prizde, sonra pilde masaüstünü boşta bırakın. Her güç kaynağında betik CLI açıkken 36 ölçüm aralığı alır, ardından CLI kapalıyken aynı süreyi bekler. Boşta her koşul yaklaşık üç dakika sürer. Geçiş istemi gelene kadar açık uygulamaları ve güç planını değiştirmeyin. Günlük sistem CPU’sunu, CLI CPU süresini, belleği ve koşu sürelerini içerir.
-
-Sonda yazılan `artifacts/acer-telemetry-*.txt` dosyasını paylaşın. Bir kartın ölçümü hata verse de sonraki kartlara geçilir. F2-01’de Windows pil simgesinin durumu ile günlükteki kaynak ayrışırsa gözleminizi de ekleyin.
+`artifacts/acer-test.txt` dosyasını paylaşın. Windows pil simgesi değiştiği halde F2-01 süreyi doldurursa bunu da belirtin. Yalnız priz geçişini yeniden ölçmek için mevcut Release çıktısıyla `& .\tools\Test-PowerTransitions.ps1` çalıştırabilirsiniz.
 
 ### CORE-03 ve CORE-04 · Toplu Acer doğrulaması
 

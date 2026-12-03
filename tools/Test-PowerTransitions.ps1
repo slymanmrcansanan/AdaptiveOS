@@ -1,7 +1,7 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+﻿# SPDX-License-Identifier: GPL-3.0-or-later
 # Run after a Release build in a Windows PowerShell console with AC connected.
 [CmdletBinding()]
-param([string]$EvidencePath)
+param([string]$EvidencePath, [switch]$UseCurrentTranscript)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -13,6 +13,8 @@ $start.UseShellExecute = $false
 $start.RedirectStandardOutput = $true
 
 function Wait-PowerSample([string]$Source, [string]$Wake, [int]$TimeoutSeconds) {
+    $sourceLabel = if ($Source -eq 'online') { 'priz' } else { 'pil' }
+    $wakeLabel = if ($Wake -eq 'timer') { 'zamanlayıcı' } else { 'güç bildirimi' }
     $timer = [Diagnostics.Stopwatch]::StartNew()
     $last = $null
     while ($timer.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
@@ -23,49 +25,56 @@ function Wait-PowerSample([string]$Source, [string]$Wake, [int]$TimeoutSeconds) 
         $line = $read.GetAwaiter().GetResult()
         if ($null -eq $line) {
             $proc.WaitForExit()
-            throw "CLI exited before the expected sample. Exit code $($proc.ExitCode)."
+            throw "CLI beklenen örnekten önce kapandı. Çıkış kodu $($proc.ExitCode)."
         }
-        Write-Host $line
+        $samples.Add($line)
         $last = $line | ConvertFrom-Json
         if ($last.notificationError -ne 0) {
-            throw "Power notification registration failed. Error $($last.notificationError)."
+            throw "Güç bildirimi kaydedilemedi. Hata kodu $($last.notificationError)."
         }
         if ($last.acLine -eq $Source -and $last.wake -eq $Wake) {
-            Write-Host "Observed $Source / $Wake at $($last.utc)"
+            Write-Host "Doğrulandı: $sourceLabel / $wakeLabel ($($last.utc))"
             return
         }
     }
-    throw "No $Source / $Wake sample within $TimeoutSeconds seconds. Last source/wake: $($last.acLine) / $($last.wake)."
+    throw "$TimeoutSeconds saniyede $sourceLabel / $wakeLabel görülmedi. Günlükteki son değer: $($last.acLine) / $($last.wake)."
 }
 
-if (-not $EvidencePath) {
-    $artifacts = Join-Path $root 'artifacts'
-    $null = New-Item -ItemType Directory -Path $artifacts -Force
-    $stamp = [DateTimeOffset]::UtcNow.ToString('yyyyMMdd-HHmmss-fff')
-    $EvidencePath = Join-Path $artifacts "acer-power-transitions-$stamp.txt"
+if (-not $UseCurrentTranscript) {
+    if (-not $EvidencePath) {
+        $artifacts = Join-Path $root 'artifacts'
+        $null = New-Item -ItemType Directory -Path $artifacts -Force
+        $stamp = [DateTimeOffset]::UtcNow.ToString('yyyyMMdd-HHmmss-fff')
+        $EvidencePath = Join-Path $artifacts "acer-power-transitions-$stamp.txt"
+    }
+    Start-Transcript -Path $EvidencePath -Append | Out-Null
 }
-Start-Transcript -Path $EvidencePath -Append | Out-Null
 $proc = $null
+$samples = New-Object 'System.Collections.Generic.List[string]'
 try {
-    $revision = git -C $root rev-parse HEAD
-    if ($LASTEXITCODE -ne 0) { throw 'Git revision unavailable.' }
-    Write-Host "Revision $revision"
-    Write-Host 'Working tree status'
-    git -C $root status --short | ForEach-Object { Write-Host $_ }
-    if ($LASTEXITCODE -ne 0) { throw 'Git working-tree status unavailable.' }
+    if (-not $UseCurrentTranscript) {
+        $revision = git -C $root rev-parse HEAD
+        if ($LASTEXITCODE -ne 0) { throw 'Git revizyonu okunamadı.' }
+        Write-Host "Revizyon $revision"
+        Write-Host 'Çalışma ağacı durumu'
+        git -C $root status --short | ForEach-Object { Write-Host $_ }
+        if ($LASTEXITCODE -ne 0) { throw 'Git çalışma ağacı durumu okunamadı.' }
+    }
 
-    $null = Read-Host 'Keep AC connected. Press Enter when ready to unplug at the next prompt'
-    Write-Host 'Startup and AC baseline. Keep AC connected.'
+    $null = Read-Host 'Adaptör takılıyken ve çıkarmaya hazır olduğunuzda Enter tuşuna basın'
+    Write-Host 'Prizden çalıştığı doğrulanıyor. Sarı mesajı bekleyin.'
     $proc = [Diagnostics.Process]::Start($start)
     Wait-PowerSample 'online' 'timer' 15
-    Write-Host "$([DateTimeOffset]::UtcNow.ToString('o')) Unplug the AC adapter from the laptop now." -ForegroundColor Yellow
+    Write-Host "$([DateTimeOffset]::UtcNow.ToString('o')) ŞİMDİ adaptörün ucunu Acer’dan çıkarın. Pil simgesine bakın ve sonraki sarı mesajı bekleyin." -ForegroundColor Yellow
     Wait-PowerSample 'offline' 'power-notification' 45
-    Write-Host "$([DateTimeOffset]::UtcNow.ToString('o')) Reconnect the AC adapter now." -ForegroundColor Yellow
+    Write-Host "$([DateTimeOffset]::UtcNow.ToString('o')) Pil algılandı. ŞİMDİ adaptörü tekrar takın ve bekleyin." -ForegroundColor Yellow
     Wait-PowerSample 'online' 'power-notification' 45
-    Write-Host 'F2-01 power transitions passed.'
+    Write-Host 'F2-01 geçti. Acer prizden pile ve tekrar prize geçti.' -ForegroundColor Green
 }
 catch {
-    Write-Host "F2-01 failed. $($_.Exception.Message)"
+    if (-not $UseCurrentTranscript) {
+        Write-Host "F2-01 tekrar gerekli. $($_.Exception.Message)"
+    }
     throw
 }
 finally {
@@ -79,7 +88,13 @@ finally {
         }
     }
     finally {
-        Stop-Transcript | Out-Null
-        Write-Host "Evidence $EvidencePath"
+        if ($samples.Count) {
+            Write-Host 'F2-01 ham örnekleri'
+            Write-Host ($samples -join [Environment]::NewLine)
+        }
+        if (-not $UseCurrentTranscript) {
+            Stop-Transcript | Out-Null
+            Write-Host "Günlük dosyası: $EvidencePath"
+        }
     }
 }

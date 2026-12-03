@@ -16,10 +16,7 @@ test:
 # Acer doğrulamasını çalıştır ve çıktıyı artifacts/acer-test.txt dosyasına yaz.
 [windows]
 test:
-    @if not exist artifacts mkdir artifacts
-    @echo Acer dogrulamasi calisiyor. Cikti artifacts\acer-test.txt dosyasina yaziliyor.
-    @powershell.exe -NoProfile -File tools\Test-Project.ps1 -WithMeasurements > artifacts\acer-test.txt 2>&1 || (type artifacts\acer-test.txt & exit /b 1)
-    @type artifacts\acer-test.txt
+    @powershell.exe -NoProfile -File tools\Test-AcerTelemetry.ps1 -Menu
 
 # Standart Acer kontrolleri ve yönetici gerektiren servis yaşam döngüsü.
 [windows]

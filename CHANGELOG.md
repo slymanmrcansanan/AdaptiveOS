@@ -1,5 +1,9 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## Acer test menüsü · 2026-12-03
+
+- Windows’ta `just test`, otomatik kontroller ile F2 cihaz ölçümleri için Türkçe bir menü sunuyor. Fiziksel adımlar sarı istemlerle gösteriliyor. Kart bazında sonuç özeti ve ham ölçümler aynı `artifacts/acer-test.txt` dosyasına yazılıyor.
+
 ## F2-01–F2-03 · Toplu Acer telemetri testi · 2026-12-03
 
 - F2-01’in ilk koşusunda ilk bildirim başarıyla geldi. Adaptörü çıkarma isteminden sonraki tüm örnekler `online` kaldı ve koşu 45 saniyede sona erdi. [Acer kaydı](HARDWARE.md#f2-01--acer-ilk-koşusu--2026-12-03)

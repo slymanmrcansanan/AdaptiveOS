@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Verify the solution with the SDK selected for this workspace.
 [CmdletBinding()]
-param([switch]$WithMeasurements, [switch]$WithService)
+param([switch]$WithMeasurements, [switch]$WithService, [switch]$RecordRevision)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
-    if ($WithMeasurements -or $WithService) {
+    if ($WithMeasurements -or $WithService -or $RecordRevision) {
         $revision = git rev-parse HEAD
         if ($LASTEXITCODE -ne 0) { throw 'Git revision unavailable.' }
         Write-Output "Revision $revision"
