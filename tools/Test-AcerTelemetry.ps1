@@ -109,6 +109,7 @@ function Save-IdleComparison([string]$Source, [string]$Label) {
 }
 
 $runTelemetry = $true
+$powerOnly = $false
 if ($Menu) {
     if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {
         $runTelemetry = $false
@@ -116,10 +117,12 @@ if ($Menu) {
         Write-Host 'AdaptiveOS · Acer testleri'
         Write-Host 'Enter   Cihaz testi (priz, uyku ve boşta ölçüm)'
         Write-Host '1       Yalnız otomatik kontroller'
+        Write-Host '2       Priz geçişi ve pilde boşta ölçüm'
         do {
-            $choice = ([string](Read-Host 'Enter veya 1')).Trim()
-        } until ($choice -in @('', '1'))
-        $runTelemetry = $choice -eq ''
+            $choice = ([string](Read-Host 'Enter, 1 veya 2')).Trim()
+        } until ($choice -in @('', '1', '2'))
+        $runTelemetry = $choice -ne '1'
+        $powerOnly = $choice -eq '2'
     }
 }
 
@@ -132,7 +135,8 @@ try {
     if (-not $runTelemetry) { return }
 
     $results = [ordered]@{}
-    Write-Host '[1/4] F2-01 · Priz → pil → priz' -ForegroundColor Cyan
+    $stepCount = if ($powerOnly) { 2 } else { 4 }
+    Write-Host "[1/$stepCount] F2-01 · Priz → pil → priz" -ForegroundColor Cyan
     try {
         & "$PSScriptRoot\Test-PowerTransitions.ps1" -UseCurrentTranscript
         $results['F2-01 Priz geçişi'] = 'Geçti'
@@ -142,30 +146,32 @@ try {
         Write-Warning $_.Exception.Message
     }
 
-    Write-Host '[2/4] F2-02 · Uyku ve uyanış' -ForegroundColor Cyan
-    try {
-        if ((Read-State).acLine -ne 'online') {
-            $null = Read-Host 'Uyku testi için adaptörü takın, sonra Enter tuşuna basın'
+    if (-not $powerOnly) {
+        Write-Host '[2/4] F2-02 · Uyku ve uyanış' -ForegroundColor Cyan
+        try {
+            if ((Read-State).acLine -ne 'online') {
+                $null = Read-Host 'Uyku testi için adaptörü takın, sonra Enter tuşuna basın'
+            }
+            Save-SleepObservation
+            $results['F2-02 Uyku'] = 'Kayıt alındı, incelenecek'
         }
-        Save-SleepObservation
-        $results['F2-02 Uyku'] = 'Kayıt alındı, incelenecek'
-    }
-    catch {
-        $results['F2-02 Uyku'] = 'Tekrar gerekli'
-        Write-Warning $_.Exception.Message
+        catch {
+            $results['F2-02 Uyku'] = 'Tekrar gerekli'
+            Write-Warning $_.Exception.Message
+        }
+
+        Write-Host '[3/4] F2-03 · Prizde boşta ölçüm' -ForegroundColor Cyan
+        try {
+            Save-IdleComparison 'online' 'Prizde'
+            $results['F2-03 Prizde'] = 'Ölçüm alındı'
+        }
+        catch {
+            $results['F2-03 Prizde'] = 'Tekrar gerekli'
+            Write-Warning $_.Exception.Message
+        }
     }
 
-    Write-Host '[3/4] F2-03 · Prizde boşta ölçüm' -ForegroundColor Cyan
-    try {
-        Save-IdleComparison 'online' 'Prizde'
-        $results['F2-03 Prizde'] = 'Ölçüm alındı'
-    }
-    catch {
-        $results['F2-03 Prizde'] = 'Tekrar gerekli'
-        Write-Warning $_.Exception.Message
-    }
-
-    Write-Host '[4/4] F2-03 · Pilde boşta ölçüm' -ForegroundColor Cyan
+    Write-Host "[$stepCount/$stepCount] F2-03 · Pilde boşta ölçüm" -ForegroundColor Cyan
     $null = Read-Host 'Adaptörü çıkarın. Windows pil simgesi değişince Enter tuşuna basın'
     try {
         Save-IdleComparison 'offline' 'Pilde'

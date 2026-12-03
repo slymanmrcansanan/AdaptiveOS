@@ -74,6 +74,8 @@ Derlenmiş CLI'yi taşımak için Release klasöründeki exe, DLL, deps.json ve 
 
 Adaptör takılıyken Acer’da proje kökünden `just test` çalıştırın ve menüde **Enter** tuşuna basın. Otomatik kontrollerden sonra sarı istemler adaptörü ne zaman çıkarıp takacağınızı ve bilgisayarı ne zaman uyutacağınızı söyler. Boşta ölçüm sırasında bir sonraki istemi bekleyin.
 
+Yalnız priz geçişini ve pilde boşta koşuyu ölçmek için adaptör takılı başlatıp menüde **2 + Enter** seçin. Boşta ölçüm yaklaşık altı dakika sürer.
+
 Sonuç özetinde F2-01 için **Geçti**, F2-02 için **Kayıt alındı, incelenecek** ve her iki F2-03 koşulu için **Ölçüm alındı** beklenir. Bir adım ölçülemezse **Tekrar gerekli** olarak görünür ve diğer adımlar devam eder. Uyku kaydında ilk uyanış örneği ve izleme aralığı günlükten kontrol edilir.
 
 `artifacts/acer-test.txt` dosyasını paylaşın. Windows pil simgesi değiştiği halde F2-01 süreyi doldurursa bunu da belirtin. Yalnız priz geçişini yeniden ölçmek için mevcut Release çıktısıyla `& .\tools\Test-PowerTransitions.ps1` çalıştırabilirsiniz.

@@ -1,5 +1,9 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## F2 · Acer toplu koşu sonuçları · 2026-12-03
+
+- F2-02 tamamlandı. Pil → priz bildirimi ve prizde boşta CPU/bellek ölçümü gözlendi. `just test` menüsüne priz geçişi ve pilde boşta koşuyu tekrar ölçmek için 2 seçeneği eklendi. [Acer kanıtı](HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03)
+
 ## Acer test menüsü · 2026-12-03
 
 - Windows’ta `just test`, otomatik kontroller ile F2 cihaz ölçümleri için Türkçe bir menü sunuyor. Fiziksel adımlar sarı istemlerle gösteriliyor. Kart bazında sonuç özeti ve ham ölçümler aynı `artifacts/acer-test.txt` dosyasına yazılıyor.

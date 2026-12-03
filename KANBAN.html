@@ -47,7 +47,7 @@
       <section class="lane" id="hazir" aria-labelledby="hazir-title">
         <h2 id="hazir-title">Hazır</h2>
         <ol class="cards"></ol>
-        <p class="empty">Hazır kart yok. F2 kartları Acer doğrulamasını bekliyor.</p>
+        <p class="empty">Hazır kart yok. İki F2 ölçümü Acer doğrulamasını bekliyor.</p>
       </section>
       <section class="lane work" id="devam" aria-labelledby="devam-title">
         <h2 id="devam-title">Devam ediyor</h2>
@@ -57,14 +57,14 @@
       <section class="lane check" id="dogrulama" aria-labelledby="dogrulama-title">
         <h2 id="dogrulama-title">Doğrulamada</h2>
         <ul class="cards">
-          <li class="card" id="F2-01"><span class="id">F2-01</span><h3>Priz → pil → priz geçişini doğrula</h3><p>İlk Acer koşusunda başlangıç bildirimi geldi, 45 saniye boyunca kaynak <code>online</code> kaldı. Adaptörü çıkarırken Windows pil göstergesini de kontrol ederek iki geçişi kaydet. <a href="HARDWARE.md#f2-01--acer-ilk-koşusu--2026-12-03">İlk Acer koşusu</a> · <a href="README.md#f2--acer-telemetri-oturumu">Toplu test</a></p></li>
-          <li class="card" id="F2-02"><span class="id">F2-02</span><h3>Uykudan sonraki ilk örneği sına</h3><p>Tek uyku ve uyanma çevriminden önceki ve sonraki UTC örneklerini, ölçüm penceresini ve CPU durumunu topla. İzlemenin normal aralığa döndüğünü kontrol et. <a href="README.md#f2--acer-telemetri-oturumu">Toplu test</a></p></li>
-          <li class="card" id="F2-03"><span class="id">F2-03</span><h3>Uzun pil ve priz koşularını karşılaştır</h3><p>Boşta priz ve pil koşularında eş süreyle CLI açık ve kapalı ölç. Açık koşuda süreç CPU süresini ve belleği, her koşuda sistem CPU’sunu ve güç planını kaydet. <a href="README.md#f2--acer-telemetri-oturumu">Toplu test</a></p></li>
+          <li class="card" id="F2-01"><span class="id">F2-01</span><h3>Priz → pil → priz geçişini doğrula</h3><p>Acer pil → priz bildirimini kaydetti. Priz → pil bildirimi için adaptör takılı başlayıp çıkarma istemini bekle. <a href="HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03">Acer kanıtı</a> · <a href="README.md#f2--acer-telemetri-oturumu">Kısa tekrar</a></p></li>
+          <li class="card" id="F2-03"><span class="id">F2-03</span><h3>Uzun pil ve priz koşularını karşılaştır</h3><p>Prizde boşta karşılaştırma kaydedildi. Pilde izleyici açık ve kapalı ölçüm bekleniyor. <a href="HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03">Priz ölçümü</a> · <a href="README.md#f2--acer-telemetri-oturumu">Kısa tekrar</a></p></li>
         </ul>
       </section>
       <section class="lane done" id="tamam" aria-labelledby="tamam-title">
         <h2 id="tamam-title">Tamamlandı</h2>
         <ul class="cards">
+          <li class="card" id="F2-02"><span class="id">F2-02</span><h3>Uykudan sonraki ilk örneği sına</h3><p>Acer’da ilk uyanış örneği 90.960,3 ms pencere ve <code>cpuStatus=ok</code> verdi. İzleme 1 ve 5 saniyelik normal aralıklara döndü. <a href="HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03">Acer doğrulaması</a></p></li>
           <li class="card" id="CORE-04"><span class="id">CORE-04</span><h3>Agent iskeleti ve panik geri alma</h3><p>Acer’da oturum açılışı görevi, ön plan ve tam ekran geçişleri, CLI ve fiziksel Ctrl+Alt+Shift+R ile geri alma ve kaldırma doğrulandı. <a href="HARDWARE.md#core-04--acer-otomatik-doğrulaması--2026-12-03">Otomatik test</a> · <a href="HARDWARE.md#core-04--acer-masaüstü-doğrulaması--2026-12-03">Masaüstü doğrulaması</a></p></li>
           <li class="card" id="CORE-03"><span class="id">CORE-03</span><h3>Servis iskeleti, kurulum ve IPC</h3><p>Acer’da <code>a1a3720</code> ile pilli koşuda LocalSystem kurulumu, pipe yetkileri, çökme sonrası uzlaştırma, üçüncü çökmede güvenli mod ve etkin kaydı geri alarak kaldırma geçti. <a href="HARDWARE.md#core-03--acer-doğrulaması--2026-12-03">Acer doğrulaması</a></p></li>
           <li class="card" id="CORE-02"><span class="id">CORE-02</span><h3>Journal ve hakem</h3><p>Sahte eyleyiciyle atomik yazım, kesinti sonrası uzlaştırma, kaynak başına tek sahip ve ters sırada geri alma Mac ve Acer’da doğrulandı. Acer’da <code>1290c5f</code> ile Release 0 uyarı, Core 43/43 ve Windows 9/9. <a href="CHANGELOG.md#core-02--journal-ve-hakem--2026-12-03">Mac doğrulaması</a> · <a href="HARDWARE.md#core-02--acer-doğrulaması--2026-12-03">Acer doğrulaması</a></p></li>

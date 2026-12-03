@@ -45,6 +45,14 @@ Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi
 
 ## Release kabul ölçümleri
 
+### F2 · Acer toplu koşusu · 2026-12-03
+
+`d347f104ab089baa56197595b38aee2c46998c77`, temiz çalışma ağacı, Windows build 26300, PowerShell 5.1 ve SDK 10.0.404. Release 0 uyarı, 0 hata, Core 45/45 ve Windows 9/9. Saatler 3 Aralık, UTC+3.
+
+- **F2-01, kısmi.** Tek CLI örneği 02:54:25,279’da `online` idi. Ayrı izleyici 02:54:52,222’de açıldığında kaynak zaten `offline` idi. Bu nedenle başlangıç kontrolü 15 saniyede zaman aşımına uğradı. Uyku için açık kalan izleyici ise 02:55:26,724’te `offline`, 02:55:27,785’te `online` gördü. İkinci örnek `wake=power-notification`, `notificationError=0` ve 1.061 ms pencere verdi. Pil → priz bildirimi doğrulandı. Priz → pil bildirimi bekleniyor.
+- **F2-02, tamamlandı.** Uyku öncesindeki son örnek 02:56:02,825’te 5.002,5 ms, uyanıştaki ilk örnek 02:57:33,608’de 90.960,3 ms ölçüm penceresi verdi. İkisinde de `cpuStatus=ok`. İlk pencere uyku aralığını kapsadı. Sonraki pencere 1.014,5 ms, yük düşüşünü izleyen pencere 5.011,2 ms oldu. İzleme normal aralığına döndü. `powercfg /lastwake` bir uyanış ve AMD USB xHCI denetleyicisi raporladı.
+- **F2-03, priz koşusu tamamlandı.** 02:58:25,903–03:04:38,217 arasında boşta masaüstü, plan `30e93741-37a3-4abc-9ea9-150043a71d72`, pil %57 → %63. Windows CPU sayacı izleyici açıkken 186,634 s boyunca %5,02, kapalıyken 180,371 s boyunca %4,90 ölçtü. CLI 36 aralıkta 180,325 s boyunca 265,625 ms CPU süresi (%0,147 tek mantıksal CPU), 31,75–33,28 MiB çalışma kümesi ve en fazla 9,09 MiB private bytes kullandı. Pil adımına girildiğinde kaynak hâlâ `online` idi, pil koşusu başlamadı.
+
 ### F2-01 · Acer ilk koşusu · 2026-12-03
 
 `e25c8b33394ec2a3a76227cdaec349eec588748e`, temiz çalışma ağacı, Windows build 26300 ve Windows PowerShell 5.1. İlk örnek 02:49:32,827’de (UTC+3) `online`, `wake=power-notification` ve `notificationError=0` verdi. 02:49:33,897’deki zamanlayıcı örneği de `online` idi. İlk bildirim, adaptörü çıkarma isteminden önce kaydedildi.
