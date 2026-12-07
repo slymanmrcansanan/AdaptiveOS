@@ -1,5 +1,17 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## DBL-03 · Masaüstü programlarını AdaptiveOS’tan kaldırma · 2026-12-07
+
+- Program seçimi, geri yükleme noktası ve yeniden kurulum kaynağı onayından sonra yayıncının kaldırıcısı açılır. Yenileme işlemi sonucu Windows’tan doğrular. Acer’da 57 masaüstü programı doğrudan seçime açıldı. [Acer kaldırma deneyi](HARDWARE.md#dbl-acer-desktop-remove)
+
+## DBL-01 ve DBL-03 · Yüklü uygulama envanteri · 2026-12-07
+
+- Tepsi ekranı masaüstü programları ile paketli uygulamaları listeliyor. Arama, tür filtresi ve Windows’un ilgili klasöründe uygulamayı seçme eklendi. Doğrudan kaldırma kataloğuna Hesap Makinesi, Not Defteri ve Ekran Alıntısı Aracı eklendi. [Acer ekran doğrulaması](HARDWARE.md#dbl-acer-installed-apps)
+
+## DBL-01 ve DBL-03 · Seçimli uygulama kaldırma · 2026-12-04
+
+- Tepsiye hesap bazında AppX denetimi, tek tek seçimle kaldırma ve uygulamaya özel Store geri yükleme bağlantısı eklendi. [Acer doğrulaması](HARDWARE.md#dbl-acer-appx)
+
 ## PROC-02 · Süreç journal kurtarması · 2026-12-03
 
 - Servis başlangıç, panik geri alma ve çevrimdışı kaldırma yollarında kayıtlı süreci PID ve oluşturulma zamanıyla yeniden doğrular. Acer’da ayrı kurtarma işlemi beş ayarı geri aldı. Kapanmış hedef, eski PID kimliği ve dış değişiklik regresyonları geçti. [Cihaz kaydı](HARDWARE.md#proc-02--süreç-journal-kurtarması--2026-12-03)

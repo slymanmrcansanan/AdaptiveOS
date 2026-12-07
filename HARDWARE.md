@@ -45,6 +45,30 @@ Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi
 
 ## Release kabul ölçümleri
 
+<a id="dbl-acer-desktop-remove"></a>
+
+### DBL-03 · Masaüstü kaldırıcısını uygulamadan başlatma · 2026-12-07
+
+Acer’ın 65 masaüstü kaydından 57’si kaldırma filtresine girdi. Yedi kayıt koruma listesiyle eşleşti. Microsoft Edge yalnız Değiştir sundu. Dokuz uygun AppX uygulamasıyla birlikte doğrudan seçim toplamı 66 oldu. Kısayolun açtığı Release penceresinde UI Automation aynı 66 kaydı gördü. Git işaretlendiğinde Seçilenleri kaldır düğmesi etkinleşti, işaret kaldırılınca kapandı.
+
+Standart kullanıcı oturumunda benzersiz bir geçici program kaydı oluşturuldu. Üretim kodu Explorer’ın o kayda verdiği kaldırma eylemini çağırdı. İlk yanıt `submitted` oldu. Test ardından hem kullanıcı kayıt defterinde hem Explorer listesinde kaydın silindiğini okudu. Aynı kayıt tekrar kuruldu ve Explorer’dan aynı kimlikle geri okundu. Deney geçici bir günlük kullandı. UAC ve sistem geri yükleme noktası bu cihaz deneyinin dışında kaldı. Release derlemesi, Core 58/58, Windows 18/18 ve AppX/masaüstü yapay kaldırma testleri geçti. [Cihaz deneyi](tests/Test-DesktopRemoval.ps1) · [Regresyonlar](tests/Test-Debloat.ps1)
+
+<a id="dbl-acer-installed-apps"></a>
+
+### DBL-01 ve DBL-03 · Yüklü uygulamalar ekranı · 2026-12-07
+
+Acer’da standart kullanıcıyla açılan yerel Release ekranında 65 masaüstü programı ve 22 paketli uygulama ana listede toplam 87 kayıt verdi. Ayrı filtrede 98 diğer paket ve bileşen vardı. Doğrudan kaldırma filtresinde dokuz Store uygulaması listelendi. Masaüstü sayısı Windows’un Programlar ve Özellikler klasöründeki 65 kayıtla eşleşti.
+
+UI Automation beş filtrenin sayaçlarını, AutoHotkey aramasında tek sonucu, eşleşmesiz aramanın boş durumunu ve başlangıçta kaldırma düğmesinin kapalı olduğunu doğruladı. Son Release penceresinden Git ve Monitorian açıldı. Windows’un bildirdiği seçili öğeler Programlar ve Özellikler’de Git, Uygulamalar klasöründe Monitorian idi. İki öğenin bağlam menüsünde Kaldır komutu görüldü. Release derlemesi 0 uyarı ve 0 hatayla bitti. Core 58/58, Windows 18/18 ve yapay AppX kaldırma testi geçti. Canlı kaldırma ve yeniden kurulum çevrimi açık.
+
+<a id="dbl-acer-appx"></a>
+
+### DBL-01 ve DBL-03 · Hesap bazında AppX denetimi · 2026-12-04
+
+Acer’daki kullanıcının güncel kayıtlarında 12 ailelik isteğe bağlı uygulama kataloğundan altısı bulundu. Yardım Al, Telefon Bağlantısı, Kamera, Fotoğraflar, Medya Oynatıcı ve Paint için hem ana paket hem paket demeti vardı. Altı demetin tamamı Store imzalıydı ve kaldırma önizlemesinde her uygulama tek satır olarak gösterildi. Ürün kimliği ile paket ailesi Microsoft Türkiye Store kataloğunda karşılaştırıldı. Liste kullanım sıklığı ölçümü içermez.
+
+Release penceresi gerçek masaüstünde açıldı. UI Automation altı işaretsiz satır gördü. Tek kutuyu işaretlemek kaldırma düğmesini etkinleştirdi, işareti silmek tekrar kapattı. Denetim sırasında yüklü uygulama kaldırılmadı. Ayrı testte bellek içi paketler üzerinde paket koruması, bağımlılık, sürüm değişimi, geri yükleme noktası hatası, işlem öncesi kalıcı kayıt, kısmi hata, tekrar deneme ve yeniden kurulumun algılanması sınandı. Standart proje koşusunda Release 0 uyarı ve 0 hata, Core 58/58, Windows 18/18 ve AppX testi geçti. Canlı Store kaldırma ve yeniden kurulum çevrimi açık. Kurulu Agent güncellemesi için UAC iptal edildi. Pencere yerel Release çıktısından standart kullanıcıyla açıldı, kurulu servis ve Agent çalışmayı sürdürdü. [Test](tests/Test-Debloat.ps1)
+
 ### PROC-02 · Süreç journal kurtarması · 2026-12-03
 
 Acer’da `8d6ba76` tabanlı çalışma ağacında test süreci ayarları uyguladı ve journal’ı kapattı. Ayrı bir kurtarma işlemi servisin açılış ve çevrimdışı kaldırmada kullandığı kayıt tablosuyla aynı dosyayı açtı. Süreç önceliği, bellek önceliği, G/Ç önceliği, EcoQoS ve default CPU Sets özgün değerlerine döndü. Test süreci değerleri Windows’tan tekrar okudu. Dışarıdan değiştirilen öncelik korundu ve kayıt `Conflict` oldu.

@@ -6,7 +6,9 @@
     <AppHostDotNetSearch>Global</AppHostDotNetSearch>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="Debloat.ps1;DebloatCatalog.psd1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Compile Include="../AdaptiveOS.Platform/ServicePipeClient.cs" Link="ServicePipeClient.cs" />
+    <Compile Include="../AdaptiveOS.Platform/InstalledPrograms.cs" Link="InstalledPrograms.cs" />
     <ProjectReference Include="../AdaptiveOS.Core/AdaptiveOS.Core.csproj" />
   </ItemGroup>
 </Project>

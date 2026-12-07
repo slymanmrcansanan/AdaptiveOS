@@ -37,6 +37,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Core tests failed.' }
     & $sdk run --project tests/AdaptiveOS.Windows.Tests -c Release --no-build
     if ($LASTEXITCODE -ne 0) { throw 'Windows tests failed.' }
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -File "$PSScriptRoot\..\tests\Test-Debloat.ps1"
+    if ($LASTEXITCODE -ne 0) { throw 'AppX removal fixture failed.' }
     & $sdk run --project src/AdaptiveOS.Cli -c Release --no-build -- sample
     if ($LASTEXITCODE -ne 0) { throw 'Telemetry sample failed.' }
 

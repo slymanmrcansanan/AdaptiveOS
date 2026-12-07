@@ -13,10 +13,20 @@ namespace AdaptiveOS.Agent;
 internal static class Program
 {
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
         try
         {
+            if (args is ["--debloat"])
+                return new Wpf.Application().Run(new DebloatWindow());
+            if (args is ["--debloat", string expectedSid, .. var selection])
+            {
+                using var account = System.Security.Principal.WindowsIdentity.GetCurrent();
+                if (account.User?.Value == expectedSid)
+                    return new Wpf.Application().Run(new DebloatWindow(selection));
+                Wpf.MessageBox.Show("Kaldırma işlemi için aynı Windows hesabının yönetici onayı gerekiyor.", "AdaptiveOS");
+                return 1;
+            }
             var app = new Wpf.Application { ShutdownMode = Wpf.ShutdownMode.OnExplicitShutdown };
             using var tray = new TrayAgent(app);
             return app.Run();
@@ -37,6 +47,7 @@ internal static class Program
         private readonly DesktopEvents desktop;
         private SessionObservation? reported;
         private ProcessHistoryWindow? history;
+        private DebloatWindow? debloat;
         private bool pending, forced, publishing, restoring;
 
         public TrayAgent(Wpf.Application app)
@@ -53,7 +64,18 @@ internal static class Program
 
             menu.Items.Add("Durumu göster", null, (_, _) => ShowStatus());
             menu.Items.Add("Süreç yükü geçmişi", null, (_, _) => ShowHistory());
-            menu.Items.Add("Tümünü geri al", null, (_, _) => Restore());
+            menu.Items.Add("Yüklü uygulamalar…", null, (_, _) =>
+            {
+                if (debloat == null)
+                {
+                    debloat = new DebloatWindow();
+                    debloat.Closed += (_, _) => debloat = null;
+                    debloat.Show();
+                }
+                if (debloat.WindowState == Wpf.WindowState.Minimized) debloat.WindowState = Wpf.WindowState.Normal;
+                debloat.Activate();
+            });
+            menu.Items.Add("Servis değişikliklerini geri al", null, (_, _) => Restore());
             menu.Items.Add("Çıkış", null, (_, _) => app.Shutdown());
             icon.Icon = System.Drawing.SystemIcons.Application;
             icon.Text = desktop.HotKeyRegistered ? "AdaptiveOS · Ctrl+Alt+Shift+R" : "AdaptiveOS · Kısayol kullanılamıyor";
@@ -104,7 +126,7 @@ internal static class Program
                     null => "Servise ulaşılamadı. Geri alma doğrulanamadı.",
                     { Error: "restore-conflict" } => "Geri alma tamamlandı. Journal’da dışarıdan değiştirilmiş kayıtlar var.",
                     { Error: not null } => $"Geri alma tamamlanamadı ({response.Error}).",
-                    _ => "Tüm etkin kayıtlar geri alındı.",
+                    _ => "Etkin servis değişiklikleri geri alındı.",
                 };
                 icon.ShowBalloonTip(5000, "AdaptiveOS", message,
                     response is { Error: null } ? Tray.ToolTipIcon.Info : Tray.ToolTipIcon.Warning);

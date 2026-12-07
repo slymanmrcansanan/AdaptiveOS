@@ -1,5 +1,13 @@
 # Teknik referanslar ve kaynak kodu incelemesi
 
+## Yüklü uygulamaları Windows’ta seçme · 2026-12-07
+
+Programlar ve Özellikler klasöründeki her masaüstü kaydı kendi eylemlerini sunar. Explorer’ın etkileşimli masaüstü otomasyon nesnesi üzerinden seçili kaydın kaldırma eylemi çağrılabilir. `FolderItemVerb.DoIt` sonuç değeri döndürmediği için kaldırmanın tamamlanması ayrıca program kaydından okunur. [Windows Shell eylemi](https://learn.microsoft.com/en-us/windows/win32/shell/folderitemverb-doit) · [Explorer’ın masaüstü otomasyon nesnesi](https://devblogs.microsoft.com/oldnewthing/20131118-00/?p=2643)
+
+Windows Shell, sanal klasördeki öğenin kimliğiyle üst klasörü açıp öğeyi seçebiliyor. Masaüstü programlarında Programlar ve Özellikler kaydı, paketli uygulamalarda Başlat menüsünün uygulama kimliği kullanılıyor. Acer’da aile kimliğiyle açılan Windows Ayarları bağlantısı genel uygulama listesini gösterdi. [Shell seçim işlevi](https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shopenfolderandselectitems) · [Ayarlar bağlantısı hakkında cihaz raporları](https://github.com/MicrosoftDocs/windows-dev-docs/issues/3688)
+
+Doğrudan kaldırma kataloğuna eklenen üç uygulamanın yeniden kurulum bağlantıları Microsoft Store ürün sayfalarıyla karşılaştırıldı. [Hesap Makinesi](https://apps.microsoft.com/detail/9wzdncrfhvn5) · [Not Defteri](https://apps.microsoft.com/detail/9msmlrh6lzf3) · [Ekran Alıntısı Aracı](https://apps.microsoft.com/detail/9mz95kl8mr0l)
+
 ## Süreç CPU ve G/Ç sayaçları · 2026-12-03
 
 `SystemProcessInformation` tek okumada değişken uzunluklu süreç kayıtları döndürür. `NextEntryOffset` bir sonraki kaydı gösterir, son kayıtta sıfırdır. Microsoft bu iç API’nin ileride değişebileceğini belirtiyor. Platform’un kullandığı alan düzeni için phnt başvurusu ve Acer’daki bağımsız sayaç testi birlikte kullanıldı. [Microsoft API belgesi](https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntquerysysteminformation) · [phnt alan düzeni](https://ntdoc.m417z.com/system_process_information) · [Acer ölçümü](HARDWARE.md#proc-01--süreç-ölçümü--2026-12-03)

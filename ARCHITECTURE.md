@@ -70,6 +70,16 @@ Core sınırı iki yerde korunur. Core `net10.0` hedeflediği için Windows'a ö
 - Servis, Windows’un pipe üzerinden verdiği oturum ve gönderen süreç kimliğini kullanır. Her oturumdan son örnek bellekte tutulur. `session-status` aynı oturumun örneğini ve UTC gözlem zamanını gösterir. Gönderen süreç kapanınca örnek tanı yanıtından düşer. Sonraki masaüstü olayı, servis yeniden başlamışsa örneği tekrar gönderir.
 - **Ctrl+Alt+Shift+R**, tepsi menüsü ve CLI `restore-all` aynı servis işlemini çağırır. Servis etkin kayıtları ters sırada geri alıp okur. Dışarıdan değiştirilmiş değerler korunur ve CLI çakışmada 3 ile çıkar. [Kısayol bildirimi](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-hotkey)
 
+## Kullanıcı onaylı AppX kaldırma
+
+Yüklü uygulamalar ekranı, geçerli hesabın paketlerini aile kimliğine göre birleştirir. Başlat menüsündeki paket kimliklerini okunabilir ada eşler. Programlar ve Özellikler'in sanal klasörü (`shell:ChangeRemoveProgramsFolder`) masaüstü programlarının adını, yayıncısını, kurulum konumunu, sürümünü ve eylemlerini sağlar. Bir kaynağın okunamaması görünümde bildirilir ve okunabilen kayıtlar listelenir. Katalog dışındaki paketli kullanıcı uygulaması Başlat menüsündeki tam kimliğiyle Windows’un Uygulamalar klasöründe seçilir. Arama ve filtreler bellekteki envanter üzerinde çalışır.
+
+Masaüstü kaldırmada aynı hesaba ait Explorer masaüstünün otomasyon nesnesi kullanılır. Onaydan sonra program kimliği, sürüm, menü eylemi ve önceki işlem kimliği tekrar okunur. Türkçe ve İngilizce Kaldır ile Kaldır/Değiştir eylemleri tanınır. Korunan ve mükerrer kimlikler elenir. Program, sağladığı kaldırıcıyla çalışır. Onaylanan yeniden kurulum kaynağı ve geri yükleme noktası ilk olarak korumalı işlem günlüğüne yazılır. Kaldırıcı açılıp kayıt hâlâ görünüyorsa toplu seçim duraklar. Yönetici penceresindeki yenileme işlemi, tamamlanan dış sihirbazların kayıtlarını güncel envanterden doğrular. [Windows Shell eylemi](https://learn.microsoft.com/en-us/windows/win32/shell/folderitemverb-doit)
+
+Tepsi penceresi, aynı kullanıcı oturumunda kurulu Windows PowerShell 5.1 AppX modülünü yalnız pencere açıkken istek üzerine çağırır. Denetim paket ailesini, demet kimliğini, bağımlılıkları ve sistemin kaldırma bayraklarını karşılaştırır. Yazım yalnız katalogdaki tam kimliklere ve kullanıcının işaretlediği sürüme uygulanır. Katalog, işlev açıklamasını ve Microsoft Store ürün kimliğini taşır. Katalog üyeliği uygulamanın kullanım sıklığı hakkında bilgi vermez.
+
+Bu C sınıfı işlemin kaydı, korumalı servis veri dizininde hesap SID’sine göre ayrılır. Yazım öncesi tam paket adı, Store kaynağı ve geri yükleme noktası numarası diske yazılır. Kaldırmadan sonra hesap kaydı tekrar okunur. Sonraki denetim, kesintiden veya harici yeniden kurulumdan sonraki durumu Windows’tan okur. Kullanıcı kaldırılan uygulamayı Store sayfasından yeniden kurabilir. Genel servis geri alma işlemi süreç ve servis ayarları içindir. [Microsoft AppX kaldırma](https://learn.microsoft.com/en-us/powershell/module/appx/remove-appxpackage) · [Store ürün bağlantıları](https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-store-app)
+
 ## Karar döngüsü
 
 **Ölç → Sınıflandır → Karar ver → Uygula → Sonucu ölç → Gerekirse geri al.**

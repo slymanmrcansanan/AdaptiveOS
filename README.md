@@ -6,6 +6,16 @@ CLI CPU meşguliyetini, fiziksel belleği, AC/pil durumunu ve etkin güç planı
 
 Geliştirmeye devam etmek için önce Devam ediyor sütununu, ardından Hazır sütunundaki ilk kartı kontrol edin. [Kanban panosu](KANBAN.html)
 
+## Yüklü uygulamalar
+
+Tepsi simgesine sağ tıklayıp **Yüklü uygulamalar…** seçeneğini aç. Programlar ve Özellikler’deki masaüstü programları ile bu hesabın paketli uygulamaları birlikte listelenir. Ad, yayıncı veya paket ailesiyle arayabilirsin. Başlat girdisi olmayan diğer paketleri, çalışma zamanlarını ve sistem bileşenlerini görmek için **Diğer paketler ve bileşenler** filtresini seç.
+
+- **Masaüstü programları** görünümünde programı işaretleyip **Seçilenleri kaldır** düğmesine bas. Onay ekranında yeniden kurulum kaynağını kontrol et. Programın kayıtlı sitesi varsa alan dolu gelir. Diğer durumlarda kurulum dosyasını, siteyi veya oyun kitaplığını yazabilirsin. AdaptiveOS programın kendi kaldırıcısını başlatır. Sihirbaz açılırsa tamamla ve **Yenile** ile sonucu kontrol et. Makine genelinde kurulan bir programın kaldırılması diğer kullanıcıları da etkileyebilir.
+- **Uygulamalarda göster** paketli uygulamayı Windows’un Uygulamalar klasöründe seçer. Sağ tıklayarak Windows’un o uygulama için sunduğu işlemleri görebilirsin.
+- **AdaptiveOS ile kaldırılabilenler** filtresinde desteklenen masaüstü kaldırıcıları ve katalogdaki uygun Store uygulamaları birlikte görünür. Store uygulaması seçili hesaptan kaldırılır. **Store** düğmesi yeniden kurulum sayfasını açar. Toplu seçimde bir masaüstü kaldırıcısı sonuçlanmayı bekliyorsa kalan seçimler korunur. Sistem geri yükleme noktası oluşturulamazsa devam etmek için tekrar onay istenir. Yerel uygulama verileri kaldırmada silinebilir.
+
+Windows’ta yaptığın bir işlemden sonra **Yenile** ile güncel kayıtları oku. Salt okunur envanteri Windows PowerShell 5.1 ile almak için `powershell.exe -NoProfile -File .\src\AdaptiveOS.Agent\Debloat.ps1` çalıştır.
+
 ## Bu makinede hangi araçlar gerekiyor?
 
 | İş | Gereken | Bu projedeki karşılığı |

@@ -21,7 +21,13 @@ CPU, bellek, AC/pil ve etkin plan okunuyor. CPU Windows PerfOS sayacıyla, belle
 
 Faz 2’nin CORE-01–CORE-04 kartları Mac ve Acer doğrulamasıyla tamamlandı. Agent’ın ön plan ve tam ekran geçişleri ile fiziksel panik kısayolu Acer’da gözlendi. [CORE-03 cihaz kaydı](HARDWARE.md#core-03--acer-doğrulaması--2026-12-03) · [CORE-04 cihaz kaydı](HARDWARE.md#core-04--acer-masaüstü-doğrulaması--2026-12-03)
 
-## Ürün öncelikleri · 2026-12-03
+## Ürün öncelikleri · 2026-12-04
+
+- DBL-03’te masaüstü programlarının kaldırıcıları ortak seçimden başlatılabiliyor. Acer’da geçici bir program kaydı kaldırıldı, geri okundu ve yeniden kuruldu. Canlı Store kaldırma ve yeniden kurma çevrimi açık. [Cihaz deneyi](HARDWARE.md#dbl-acer-desktop-remove)
+
+- 7 Aralık’ta DBL-01 ve DBL-03 ekranı masaüstü programlarına ve katalog dışındaki paketlere açıldı. Acer’da 87 ana kayıt, arama ve Windows’ta program seçimi doğrulandı. Canlı kaldırma ve yeniden kurulum ile makine geneli provizyon ve diğer debloat kaynaklarının denetimi açık. [Cihaz kaydı](HARDWARE.md#dbl-acer-installed-apps)
+
+- DBL-01 ve DBL-03 için ilk AppX ekranı Acer’da altı isteğe bağlı uygulama buldu. Hesap bazında kaldırma ve Store üzerinden yeniden kurulum akışı geliştirildi. Canlı kaldırma ve yeniden kurulum, makine genelinde provizyon denetimi ve diğer debloat kaynakları açık. [Cihaz kaydı](HARDWARE.md#dbl-acer-appx)
 
 - PROC-02’de öncelikler, EcoQoS ve CPU Sets geri alındı. Sahipli işçide affinity ve Job Object CPU tavanı doğrulandı. Servis journal’ından süreç ayarlarının geri alınması ayrı bir işlemde sınandı. Otomatik hedef seçimi ve kurulu serviste uçtan uca kabul açık. [Öncelikler](HARDWARE.md#proc-02--öncelik-sınıfı--2026-12-03) · [İşçi tavanı](HARDWARE.md#proc-02--sahipli-işçide-cpu-tavanı-ve-affinity--2026-12-03) · [Kurtarma](HARDWARE.md#proc-02--süreç-journal-kurtarması--2026-12-03)
 - AC-01’in servis ve sürücü denetimi CLI’de çalışıyor. Eyleyici korumaları ve oyun içi doğrulamalar süreç motoruyla ilerleyecek. [Acer envanteri](HARDWARE.md#ac-01--servis-ve-sürücü-envanteri--2026-12-03)
