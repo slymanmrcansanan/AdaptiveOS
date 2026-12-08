@@ -1,8 +1,8 @@
 # AdaptiveOS mimarisi
 
-AdaptiveOS, Windows 11'in üzerinde çalışan adaptif bir sistem yönetim katmanıdır. Bilgisayarın o anki iş yükünü ölçer, senaryoyu sınıflandırır ve süreç, güç, donanım ve Windows bileşenleri üzerinde **geri alınabilir** kararlar uygular. Telemetri bu sistemin girdisidir, kendisi ürün değildir.
+AdaptiveOS, Windows 11'de sistem ve süreç yükünü ölçer. CLI, yerel servis ve masaüstü Agent'ı bu ölçümleri kullanır. Servis yönettiği ayarları işlem günlüğüne kaydeder. Aşağıdaki süreç modeli ayrıca hedeflenen sınıflandırıcıyı, güç ve donanım modüllerini gösterir. Kartların kabul durumu ile çalışan sürümün giriş noktaları ayrı belgelerde izlenebilir. [Yol haritası](ROADMAP.md) · [Kullanım](README.md)
 
-Kapsam kararı · 3 Aralık 2026: Proje kişisel kullanım içindir. Yönetici, LocalSystem servisi ve imzalı çekirdek sürücüsü (PawnIO) kullanmak serbesttir. Sınırları yetki değil, [SAFETY.md](SAFETY.md) içindeki donanım ve sistem bütünlüğü kuralları belirler.
+Proje, kişisel bir Windows bilgisayarının yönetimi için geliştiriliyor. Kurulu sürüm yönetici yetkili bir Agent ve LocalSystem servisi kullanır. İmzalı PawnIO sürücüsü donanım yol haritasındadır. [Donanım ve sistem bütünlüğü kuralları](SAFETY.md)
 
 ## Süreç modeli
 
@@ -71,7 +71,7 @@ Core sınırı iki yerde korunur. Core `net10.0` hedeflediği için Windows'a ö
 - Servis, Windows’un pipe üzerinden verdiği oturum ve gönderen süreç kimliğini kullanır. Her oturumdan son örnek bellekte tutulur. `session-status` aynı oturumun örneğini ve UTC gözlem zamanını gösterir. Gönderen süreç kapanınca örnek tanı yanıtından düşer. Sonraki masaüstü olayı, servis yeniden başlamışsa örneği tekrar gönderir.
 - **Ctrl+Alt+Shift+R**, tepsi menüsü ve CLI `restore-all` aynı servis işlemini çağırır. Servis etkin kayıtları ters sırada geri alıp okur. Dışarıdan değiştirilmiş değerler korunur ve CLI çakışmada 3 ile çıkar. [Kısayol bildirimi](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-hotkey)
 
-## Kullanıcı onaylı AppX kaldırma
+## Store uygulamalarını ve masaüstü programlarını kaldırma
 
 Yüklü uygulamalar ekranı, geçerli hesabın paketlerini aile kimliğine göre birleştirir. Başlat menüsündeki paket kimliklerini okunabilir ada eşler. Programlar ve Özellikler'in sanal klasörü (`shell:ChangeRemoveProgramsFolder`) masaüstü programlarının adını, yayıncısını, kurulum konumunu, sürümünü ve eylemlerini sağlar. Bir kaynağın okunamaması görünümde bildirilir ve okunabilen kayıtlar listelenir. Katalog dışındaki paketli kullanıcı uygulaması Başlat menüsündeki tam kimliğiyle Windows’un Uygulamalar klasöründe seçilir. Arama ve filtreler bellekteki envanter üzerinde çalışır.
 

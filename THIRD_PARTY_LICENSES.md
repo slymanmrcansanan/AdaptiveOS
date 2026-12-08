@@ -2,24 +2,24 @@
 
 ## Proje lisansı · 2026-12-03
 
-AdaptiveOS **GPL-3.0-or-later** ile lisanslanır. Tam metin [LICENSE](LICENSE) dosyasındadır (gnu.org `gpl-3.0.txt` ile aynı, SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`). Her kaynak dosyasının ilk satırı `SPDX-License-Identifier: GPL-3.0-or-later` taşır.
+AdaptiveOS'un özgün kodunun lisans seçimi **GPL-3.0-or-later**'dır. Depodaki GPLv3 metninin SHA-256 değeri `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`. Yeni özgün kaynaklarda dosya biçimine uygun SPDX bildirimi kullanılır. [Lisans metni](LICENSE) · [SPDX tanımı](https://spdx.org/licenses/GPL-3.0-or-later.html)
 
-**Neden GPL-3.0:** Referans projelerin en güçlü donanım ve güç bileşenleri (G-Helper, UXTU, NBFC, Winderust, AtlasOS) GPL-3.0'dır. Proje de GPL-3.0 olunca bunlardan kod alınabilir. MIT (Win11Debloat, WinUtil, Sophia, System Informer, PowerToys), MPL-2.0 (LibreHardwareMonitor) ve LGPL-3.0 (RyzenAdj) kodu GPL-3.0 ile birleştirilebilir.
+Referans incelemesiyle kod aktarımı ayrı kaydedilir. Bir dosya, varlık veya ikili bileşen dağıtıma girecekse kullanılan revizyondaki dosya başlığı, istisnalar, alt bileşenler ve dağıtım biçimi birlikte incelenir. İlgili telif ve lisans metni bileşenle birlikte korunur.
 
 ### Kod alırken
 
 | Kaynağın lisansı | Yapılacak |
 |---|---|
 | MIT | Telif satırını ve lisans metnini dosya başında veya `third_party/` altında koru. |
-| MPL-2.0 | Alınan dosyalar MPL-2.0 başlığıyla, değiştirilse de ayrı dosya olarak kalır. |
-| LGPL-3.0 / GPL-3.0-only / GPL-3.0-or-later | Özgün telif ve lisans başlığını koru, değişikliği tarihle belirt. GPL-3.0-only dosya eklenirse dağıtılan bütün GPL-3.0 koşullarında kalır. |
+| MPL-2.0 | Dosyanın özgün bildirimlerini, dosya düzeyindeki kaynak sunma koşullarını ve ikincil lisansla ilgili işaretleri incele. [Mozilla MPL SSS](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) |
+| LGPL / GPL | Tam sürümü, `-only` veya `-or-later` seçimini, istisnaları ve birleştirme biçimini kaydet. Değişiklik bildirimlerini, kaynak sağlama ve varsa yeniden bağlama koşullarını ilgili lisans metninden kontrol et. |
 | Tescilli (Process Lasso, Fan Control, Autoruns) | Kod, ikili veya kaynak dışı varlık alınmaz. Yalnız davranış referansı. |
 
-Alınan her parçanın kaynak deposu, revizyonu ve dosya yolu aşağıdaki tabloya eklenir. İkili sürücüler (PawnIO) depoya konmaz, kullanıcı resmi yayından kurar.
+Aktarım yapıldığında ayrı bir **dağıtılan bileşenler** kaydına bileşen adını, kaynak URL'sini ve tam commit'i, özgün dosya yolunu, depodaki hedef yolu, telif sahibini, lisansı, yerel değişiklikleri ve bildirim metninin konumunu ekleyin. Aşağıdaki tarihli tablo araştırma geçmişidir. PawnIO donanım yol haritasındadır.
 
 ## Bağımlılıklar
 
-İlk prototipin iki projesinde de harici NuGet paket referansı yoktur. Test projesi yerel CLI projesine başvurur. Windows sistem DLL'leri mevcut işletim sisteminden yüklenir. .NET SDK geliştirme aracıdır. Uygulama makinedeki .NET 10 runtime ile çalışır. SDK, sürücü veya aşağıdaki projelerden alınmış kaynak/binary uygulamayla paketlenmez.
+Çözümde beş ürün projesi ve iki test programı vardır. Proje dosyalarında harici NuGet `PackageReference` bildirimi bulunmaz. Windows API'leri, Windows PowerShell 5.1 AppX modülü ve .NET 10 çalışma zamanı makineden sağlanır. SDK derleme aracıdır. Kurucu `--self-contained false` ile yayımlar. Mevcut kaynak ağacında dağıtılan bir üçüncü taraf çekirdek sürücüsü yoktur. [Çözüm](AdaptiveOS.sln) · [Kurucu](tools/Install-AdaptiveOS.ps1)
 
 ## İncelenen depolar · 2026-12-02
 

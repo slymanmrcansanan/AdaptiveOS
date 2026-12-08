@@ -84,7 +84,7 @@ Edge ön planda aynı yerel 1920 × 1080, 24 kare/sn Sintel fragmanını sessiz 
 
 Windows örneklerinde yerel `dotnet.exe` ve `Roslyn\bincore\VBCSCompiler.exe` hep `Normal` öncelikteydi. Servisten derleme sırasında 27 kapalı ve 26 açık durum okundu. Hepsinde yönetilen işçi sayısı sıfırdı. Otomatik kurala ait kalıcı journal kayıt sayısı sekiz olarak kaldı. Her koşu kuralın yaklaşık 15 saniyelik ölçüm penceresinden kısa sürdü. Servisin açık koşularda bildirdiği sistem CPU örnekleri de %75 giriş eşiğinin altındaydı. Projenin yerel derleyici yolu ayrıca [yazıma uygun kurulum yollarının](src/AdaptiveOS.Platform/BuildWorkerPriority.cs) dışında kalıyor.
 
-Bu iş yükünde kural müdahale etmedi. Ortalama süreler arasındaki 60 ms fark otomatik kısmaya bağlanamaz. İki kipte de kare sunumları arasındaki en uzun gözlenen aralık 51 ms idi. Servisin başlangıç tercihi açık olarak geri okundu, yönetilen işçi sayısı sıfırdı. [Bu cihazdaki ham sonuçlar](artifacts/video-build-20261204/run-20261204-021426/results.json)
+Bu iş yükünde kural müdahale etmedi. Ortalama süreler arasındaki 60 ms fark otomatik kısmaya bağlanamaz. İki kipte de kare sunumları arasındaki en uzun gözlenen aralık 51 ms idi. Servisin başlangıç tercihi açık olarak geri okundu, yönetilen işçi sayısı sıfırdı. Ham çıktı bu cihazda `artifacts/video-build-20261204/run-20261204-021426/results.json` konumunda tutuldu.
 
 ### Kurulu servis ve tepsinin kaynak kullanımı · 2026-12-04
 

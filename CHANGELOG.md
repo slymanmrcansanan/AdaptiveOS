@@ -1,5 +1,9 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## Açık kaynak kullanım ve katkı belgeleri · 2026-12-08
+
+- Türkçe ve İngilizce başlangıç adımları, kurulum yetkileri, uygulama kaldırma ve kurtarma yolları belgelendi. Katkıda bulunanlar için test seçimi, hata bildirimi, özel güvenlik bildirimi ve lisans kayıtları açıklandı. [Başlangıç](README.md) · [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md)
+
 ## DBL-03 · Masaüstü programlarını AdaptiveOS’tan kaldırma · 2026-12-07
 
 - Program seçimi, geri yükleme noktası ve yeniden kurulum kaynağı onayından sonra yayıncının kaldırıcısı açılır. Yenileme işlemi sonucu Windows’tan doğrular. Acer’da 57 masaüstü programı doğrudan seçime açıldı. [Acer kaldırma deneyi](HARDWARE.md#dbl-acer-desktop-remove)
@@ -67,7 +71,7 @@
 
 ## PROC-01 · Süreç başına CPU ve G/Ç · 2026-12-03
 
-- `process-watch [adet]` ardışık, yaklaşık beş saniyelik süreç yükü pencerelerini JSONL olarak yazar. [Kayıt ve inceleme](README.md#hangi-süreç-cpu-veya-gç-kullanıyor)
+- `process-watch [adet]` ardışık, yaklaşık beş saniyelik süreç yükü pencerelerini JSONL olarak yazar. [Kayıt ve inceleme](docs/KULLANIM.md#hangi-süreç-cpu-veya-gç-kullanıyor)
 - CLI’ye `process-sample` eklendi. Yaklaşık bir saniyede her süreç için CPU süresini, bir mantıksal CPU’ya göre yüzdeyi, okunan ve yazılan baytları verir. Acer’da ayrı bir sürecin 64 KiB okuması ve 256 KiB yazması CLI çıktısıyla eşleşti. [Cihaz kaydı](HARDWARE.md#proc-01--süreç-ölçümü--2026-12-03)
 
 ## F2-01 ve F2-03 · Acer doğrulaması · 2026-12-03
@@ -85,11 +89,11 @@
 ## F2-01–F2-03 · Toplu Acer telemetri testi · 2026-12-03
 
 - F2-01’in ilk koşusunda ilk bildirim başarıyla geldi. Adaptörü çıkarma isteminden sonraki tüm örnekler `online` kaldı ve koşu 45 saniyede sona erdi. [Acer kaydı](HARDWARE.md#f2-01--acer-ilk-koşusu--2026-12-03)
-- Acer için tek Release derlemesi ve tek günlükle priz geçişi, uyku sonrası örnekler ve CLI açık/kapalı boşta karşılaştırması eklendi. [Toplu test](README.md#f2--acer-telemetri-oturumu)
+- Acer için tek Release derlemesi ve tek günlükle priz geçişi, uyku sonrası örnekler ve CLI açık/kapalı boşta karşılaştırması eklendi. [Toplu test](docs/ACER-DOGRULAMA.md#f2--acer-telemetri-oturumu)
 
 ## F2-01 · Güç kaynağı geçiş testi · 2026-12-03
 
-- Acer’da CLI izlerken yapılacak priz → pil → priz deneyi için bir PowerShell betiği eklendi. Betik başlangıç örneklerini ayrı kaydediyor, iki geçişte kaynak ve uyanma nedenini kontrol ediyor ve test revizyonuyla birlikte ham JSONL örneklerini günlüğe yazıyor. [Test adımları](README.md#f2--acer-telemetri-oturumu)
+- Acer’da CLI izlerken yapılacak priz → pil → priz deneyi için bir PowerShell betiği eklendi. Betik başlangıç örneklerini ayrı kaydediyor, iki geçişte kaynak ve uyanma nedenini kontrol ediyor ve test revizyonuyla birlikte ham JSONL örneklerini günlüğe yazıyor. [Test adımları](docs/ACER-DOGRULAMA.md#f2--acer-telemetri-oturumu)
 - Mac’te yerel paket kaynağıyla Release derlemesi 0 uyarı, 0 hata ve Core testleri 45/45. PowerShell betiğinin Acer koşusu bekleniyor.
 
 ## CORE-04 · Agent ve panik geri alma · 2026-12-03
@@ -97,7 +101,7 @@
 - WPF tepsi agent’ı, etkileşimli oturum açılışı görevi ve olayla tetiklenen ön plan, boşta süre ve tam ekran örnekleri eklendi. CLI `session-status` aynı oturumun son örneğini gösterir. [Agent mimarisi](ARCHITECTURE.md#masaüstü-agentı)
 - Tepsi menüsü, Ctrl+Alt+Shift+R ve `restore-all` serviste aynı yönetici yetkili geri alma işlemini çağırır. [Geri alma kuralları](SAFETY.md#kurtarma-yolları)
 - Mac’te yerel paket kaynağıyla `RestoreSources=. just test` Release derlemesinde 0 uyarı ve 0 hata verdi. Core testleri 45/45 geçti.
-- Toplu Acer koşusu CORE-03 servis döngüsünü ve CORE-04 görev, IPC ve geri alma kontrollerini aynı günlükte topluyor. Masaüstü geçişleri ve fiziksel kısayol aynı oturumda kaydedilecek. [Acer kabul akışı](README.md#core-03-ve-core-04--toplu-acer-doğrulaması)
+- Toplu Acer koşusu CORE-03 servis döngüsünü ve CORE-04 görev, IPC ve geri alma kontrollerini aynı günlükte topluyor. Masaüstü geçişleri ve fiziksel kısayol aynı oturumda kaydedilecek. [Acer kabul akışı](docs/ACER-DOGRULAMA.md#core-03-ve-core-04--toplu-acer-doğrulaması)
 - Acer’da görev, ilk oturum gözlemi ve CLI geri alma geçti. Kısayol testinde pencere araması doğrulanmış Agent PID’siyle süzülüp gizli pencere adını doğrudan `WM_GETTEXT` ile okuyacak şekilde düzeltildi. [Acer ara doğrulaması](HARDWARE.md#core-04--acer-ara-doğrulaması--2026-12-03)
 - Acer’da ayrı Agent koşusu geçti. CLI ve `WM_HOTKEY` yoluyla yapılan iki geri alma journal ve test dosyasıyla doğrulandı. [Acer otomatik doğrulaması](HARDWARE.md#core-04--acer-otomatik-doğrulaması--2026-12-03)
 - `5160830` ile Acer’da ön plan ve tam ekran geçişleri görüldü. Fiziksel Ctrl+Alt+Shift+R etkin kaydı sıfırladı ve geçici kurulum temiz kaldırıldı. CORE-04 tamamlandı. [Acer masaüstü doğrulaması](HARDWARE.md#core-04--acer-masaüstü-doğrulaması--2026-12-03)
@@ -106,7 +110,7 @@
 
 - LocalSystem servisi SCM üzerinden çalışır, journal’ı açılışta uzlaştırır ve en son telemetriyi yerel named pipe üzerinden verir. Yönetici, kalıcı güvenli modu CLI’den sıfırlayabilir. [Servis mimarisi](ARCHITECTURE.md#windows-servisi-ve-ipc--3-aralık-2026)
 - Kurulum için makine genelinde .NET 10 ve korumalı Program Files dizini kullanılır. Kaldırıcı önce servisi durdurur ve journal’ı geri alır. Doğrulama kurulumunda sahte eyleyici, korumalı dizinde tek bir dosyayla çalışır.
-- Mac’te `just test` Release derlemesinde 0 uyarı ve 0 hata verdi. Core testleri 43/43 geçti. Acer’da `a1a3720` ile yetki kontrolleri, üç çökme sonrası güvenli mod ve kaldırma geçti. [Toplu Acer doğrulaması](README.md#core-03-ve-core-04--toplu-acer-doğrulaması)
+- Mac’te `just test` Release derlemesinde 0 uyarı ve 0 hata verdi. Core testleri 43/43 geçti. Acer’da `a1a3720` ile yetki kontrolleri, üç çökme sonrası güvenli mod ve kaldırma geçti. [Toplu Acer doğrulaması](docs/ACER-DOGRULAMA.md#core-03-ve-core-04--toplu-acer-doğrulaması)
 - Acer’da normal servis kurulumu, canlı örnek, pipe ACL’si ve kaldırma gözlendi. Geçici yükseltilmemiş test görevi pilde çalışacak şekilde güncellendi. Zaman aşımında Görev Zamanlayıcı’nın son çalışma bilgisi yazılır. [Acer ara doğrulaması](HARDWARE.md#core-03--acer-ara-doğrulaması--2026-12-03)
 - Pilli koşuda `CORE-03 service validation passed.` görüldü ve kart tamamlandı. [Acer doğrulaması](HARDWARE.md#core-03--acer-doğrulaması--2026-12-03)
 

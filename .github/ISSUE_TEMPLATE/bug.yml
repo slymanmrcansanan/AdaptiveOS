@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Hata veya cihaz uyumluluğu
+description: Bir CLI, servis, tepsi veya cihaz sorununu bildirin.
+body:
+  - type: markdown
+    attributes:
+      value: "Yetki veya veri erişimiyle ilgili hassas bulgular için [güvenlik politikasını](https://github.com/slymanmrcansanan/AdaptiveOS/security/policy) kullanın."
+  - type: input
+    id: revision
+    attributes:
+      label: AdaptiveOS revizyonu
+      description: Kaynak kopyasında git rev-parse --short HEAD çıktısı.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Ortam
+      description: Windows build'i, .NET sürümü ve standart/yönetici oturumu. Donanım sorununda model ve priz/pil durumu.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Adımlar ve sonuç
+      description: Hangi komutu veya menüyü kullandınız? Ne bekliyordunuz, ne oldu?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: İlgili hata veya ölçüm
+      description: Kişisel bilgileri ayıklanmış birkaç satır. Performans ölçümüyse süre ve karşılaştırma koşulu.
+      render: text
