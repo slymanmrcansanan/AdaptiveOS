@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # AdaptiveOS
 
-AdaptiveOS is an open-source Windows 11 desktop tool for inspecting process activity and managing selected applications. The tray shows recent CPU and I/O activity, which can help identify a busy process after a fan spike. The installed-apps window can launch a desktop program's registered uninstaller or remove supported Store packages from the current account. The interface and detailed guides are in Turkish. [Türkçe README](README.md)
+AdaptiveOS is an open-source Windows 11 desktop tool for inspecting process activity and managing selected applications. The tray shows recent CPU and I/O activity, which can help identify a busy process after a fan spike. Double-click the tray icon to open installed apps. Select a row to see its removal options. Results stay in the same window. AdaptiveOS can launch a desktop program's registered uninstaller or remove supported Store packages from the current account. The interface and detailed guides are in Turkish. [Türkçe README](README.md)
 
 ## Try the CLI
 

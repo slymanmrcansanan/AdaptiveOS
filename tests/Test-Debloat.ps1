@@ -69,7 +69,7 @@ try {
     Assert-That ($audit.Items.Count -eq 4 -and !$audit.Unavailable.Count) 'Audit lost a source or duplicated a package bundle'
     Assert-That (@($audit.Items | Where-Object Label -eq 'Fixture app').Count -eq 2) 'Distinct programs with the same label were merged'
     $unknown = $audit.Items | Where-Object Family -eq 'Example.App_abc'
-    Assert-That ($unknown.Kind -eq 'Appx' -and $unknown.State -eq 'windows' -and $unknown.AppId -eq 'Example.App_abc!Main' -and !$unknown.Eligible) 'Uncatalogued app lost its shell identity or was directly removable'
+    Assert-That ($unknown.Kind -eq 'Appx' -and $unknown.State -eq 'windows' -and $unknown.AppId -eq 'Example.App_abc!Main' -and !$unknown.Eligible -and $unknown.Reason -eq 'not-in-catalog') 'Uncatalogued app lost its shell identity or removal reason'
     Assert-That (($audit.Items | Where-Object Family -eq $other).Kind -eq 'Component') 'Non-launchable package missing from component view'
     $script:desktopUnavailable = $true
     $partial = Get-InstalledApps
@@ -82,10 +82,12 @@ try {
     $row = @(Get-Inventory)
     Assert-That ($row.Count -eq 1 -and $row[0].Eligible -and $row[0].FullName -eq 'fixture-bundle') 'Unexpected inventory'
     $script:packages[2].Dependencies = @($script:packages[1])
-    Assert-That (!(Get-Inventory).Eligible) 'Dependent package was eligible'
+    $dependent = Get-Inventory
+    Assert-That (!$dependent.Eligible -and $dependent.Reason -eq 'dependency') 'Dependent package lost its removal reason'
     $script:packages[2].Dependencies = @()
     $script:packages[1].NonRemovable = $true
-    Assert-That (!(Get-Inventory).Eligible) 'Protected main package was eligible'
+    $protected = Get-Inventory
+    Assert-That (!$protected.Eligible -and $protected.Reason -eq 'non-removable') 'Protected package lost its Windows removal reason'
     $script:packages[1].NonRemovable = $false
     $request.Items[0].FullName = 'old-version'
     Assert-That (!(Invoke-ApprovedRemoval $request).Results[0].Removed) 'Stale selection accepted'
@@ -109,13 +111,15 @@ try {
     $both = @{Items=@($desktopItem, $request.Items[0]); AllowNoCheckpoint=$false}
     $script:launches = 0
     $script:programs += (New-TestProgram 'Fixture app' '&Uninstall/Change')
-    Assert-That (!(Get-DesktopInventory | Where-Object Eligible)) 'Ambiguous desktop identities allowed'
+    Assert-That (@(Get-DesktopInventory | Where-Object { $_.Eligible -or $_.Reason -ne 'ambiguous' }).Count -eq 0) 'Ambiguous desktop identities lost their reason'
     $null = Invoke-ApprovedRemoval $both
     $script:programs = @((New-TestProgram 'Fixture app' '&Modify'))
-    Assert-That (!(Get-DesktopInventory).Eligible) 'Modify-only program eligible'
+    $modify = Get-DesktopInventory
+    Assert-That (!$modify.Eligible -and $modify.Reason -eq 'modify-only') 'Modify-only program lost its removal reason'
     $null = Invoke-ApprovedRemoval $both
     $script:programs = @((New-TestProgram 'Riot Vanguard' '&Uninstall'))
-    Assert-That (!(Get-DesktopInventory).Eligible) 'Protected anti-cheat eligible'
+    $guarded = Get-DesktopInventory
+    Assert-That (!$guarded.Eligible -and $guarded.Reason -eq 'protected') 'Protected desktop program lost its removal reason'
     $null = Invoke-ApprovedRemoval $both
     $script:programs = @((New-TestProgram 'Fixture app' '&Uninstall/Change'))
     $script:programs[0].Version = '2.0'

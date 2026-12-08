@@ -20,9 +20,10 @@ Servis kurulduğunda ilk komut `Running` gösterir. `service-status` son telemet
 
 ## Yüklü uygulamalar
 
-Tepsi simgesine sağ tıklayıp **Yüklü uygulamalar…** seçeneğini açın. Programlar ve Özellikler’deki masaüstü programları ile bu hesabın paketli uygulamaları birlikte listelenir. Ad, yayıncı veya paket ailesiyle arayabilirsiniz. Başlat girdisi olmayan diğer paketleri, çalışma zamanlarını ve sistem bileşenlerini görmek için **Diğer paketler ve bileşenler** filtresini seçin.
+Tepsi simgesine çift tıklayın. **Yüklü uygulamalar** penceresi zaten açıksa öne gelir. Programlar ve Özellikler’deki masaüstü programları ile bu hesabın paketli uygulamaları birlikte listelenir. Ad, yayıncı veya paket ailesiyle arayabilirsiniz. Başlat girdisi olmayan diğer paketleri, çalışma zamanlarını ve sistem bileşenlerini görmek için **Diğer paketler ve bileşenler** filtresini seçin.
 
-- **Masaüstü programları** görünümünde programı işaretleyip **Seçilenleri kaldır** düğmesine basın. Onay ekranında yeniden kurulum kaynağını kontrol edin. Programın kayıtlı sitesi varsa alan dolu gelir. Diğer durumlarda kurulum dosyasını, siteyi veya oyun kitaplığını yazabilirsiniz. AdaptiveOS programın kendi kaldırıcısını başlatır. Sihirbaz açılırsa tamamlayın ve **Yenile** ile sonucu kontrol edin. Makine genelinde kurulan bir programın kaldırılması diğer kullanıcıları da etkileyebilir.
+- Bir satırı seçin. Altında kaldırma yöntemi veya işlemi engelleyen neden görünür. **Kaldır** düğmesi uygun kayıtlarda etkinleşir. Ctrl ya da Shift ile birden fazla satır seçebilirsiniz. Arama veya filtreyle gizlenen satırlar seçimden çıkar.
+- Masaüstü programı için onay ekranında yeniden kurulum kaynağını kontrol edin. Kayıtlı kaynak yoksa kurulum dosyasını, siteyi veya oyun kitaplığını yazın. Yayıncının sihirbazından bu pencereye döndüğünüzde AdaptiveOS bekleyen sonucu Windows kayıtlarından tekrar okur. **Yenile** ile kendiniz de kontrol edebilirsiniz. **Kaldırma sonuçları** bölümünde uygulama adı, sonuç ve yeniden kurulum kaynağı pencere açık kaldığı sürece görünür. Makine geneline kurulan programlar diğer hesapları da etkileyebilir.
 - **Uygulamalarda göster** paketli uygulamayı Windows’un Uygulamalar klasöründe seçer. Sağ tıklayarak Windows’un o uygulama için sunduğu işlemleri görebilirsiniz.
 - **AdaptiveOS ile kaldırılabilenler** filtresinde desteklenen masaüstü kaldırıcıları ve katalogdaki uygun Store uygulamaları birlikte görünür. Store uygulaması seçili hesaptan kaldırılır. **Store** düğmesi yeniden kurulum sayfasını açar. Toplu seçimde bir masaüstü kaldırıcısı sonuçlanmayı bekliyorsa kalan seçimler korunur. Sistem geri yükleme noktası oluşturulamazsa devam etmek için tekrar onay istenir. Yerel uygulama verileri kaldırmada silinebilir.
 
@@ -137,7 +138,7 @@ Güncellemede önce eski kurulumu o sürümün kaldırma betiğiyle kaldırın. 
 | Servis beş saniyede yanıt vermedi | `Get-Service AdaptiveOS` ile durumu kontrol edin. Kaynaktan derlenen CLI ile kurulu servisin aynı revizyondan geldiğini doğrulayın. |
 | `access-denied` veya boş geçmiş | Makine geneli geçmiş ve yazma işlemleri için aynı hesabın yükseltilmiş oturumunu kullanın. Yeni başlayan servise ilk ölçüm için yaklaşık 15 saniye verin. |
 | `safe-mode` | Art arda üç beklenmeyen kesintiden sonra servis geri alma dener. Önce kapanma nedenini ve `service-status` çıktısını inceleyin. Sorun giderildikten sonra yönetici olarak `& $cli service-reset-safe-mode` çalıştırın. |
-| Kaldırıcı açıldı, program hâlâ listede | Yayıncının sihirbazını bitirin veya iptal edin, ardından **Yenile**'ye basın. Kaldırma isteğiyle doğrulanmış sonuç ayrı kaydedilir. |
+| Kaldırıcı açıldı, program hâlâ listede | Yayıncının sihirbazını tamamlayıp **Yüklü uygulamalar** penceresine dönün. Windows kaydı hâlâ varsa sonuç beklemede kalır. **Yenile** ile tekrar kontrol edebilirsiniz. |
 | Windows geri yükleme noktası oluşturamadı | Ekran nedeni gösterir. İptal edebilir veya gösterilen uygulamalar için geri yükleme noktası olmadan devam etmeyi ayrıca onaylayabilirsiniz. |
 
 Hata bildirirken komutu, revizyonu, yetki düzeyini ve kişisel bilgileri ayıklanmış hata satırını ekleyin. [Katkı rehberi](../CONTRIBUTING.md) · [Güvenlik bildirimi](../SECURITY.md)

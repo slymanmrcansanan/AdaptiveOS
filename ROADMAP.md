@@ -21,7 +21,9 @@ CPU, bellek, AC/pil ve etkin plan okunuyor. CPU Windows PerfOS sayacıyla, belle
 
 Faz 2’nin CORE-01–CORE-04 kartları Mac ve Acer doğrulamasıyla tamamlandı. Agent’ın ön plan ve tam ekran geçişleri ile fiziksel panik kısayolu Acer’da gözlendi. [CORE-03 cihaz kaydı](HARDWARE.md#core-03--acer-doğrulaması--2026-12-03) · [CORE-04 cihaz kaydı](HARDWARE.md#core-04--acer-masaüstü-doğrulaması--2026-12-03)
 
-## Ürün öncelikleri · 2026-12-04
+## Ürün öncelikleri · 2026-12-08
+
+- DBL-03’te kaldırma engeli ve işlem sonucu artık yüklü uygulamalar penceresinde görülüyor. Bekleyen masaüstü işleminin sonradan doğrulanması pencere üzerinden sınandı. [Arayüz testi](tests/Test-InstalledAppsWindow.ps1)
 
 - DBL-03’te masaüstü programlarının kaldırıcıları ortak seçimden başlatılabiliyor. Acer’da geçici bir program kaydı kaldırıldı, geri okundu ve yeniden kuruldu. Canlı Store kaldırma ve yeniden kurma çevrimi açık. [Cihaz deneyi](HARDWARE.md#dbl-acer-desktop-remove)
 

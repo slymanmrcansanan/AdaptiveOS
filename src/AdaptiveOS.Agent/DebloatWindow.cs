@@ -7,7 +7,8 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using Button = System.Windows.Controls.Button;
-using CheckBox = System.Windows.Controls.CheckBox;
+using GroupBox = System.Windows.Controls.GroupBox;
+using ListBox = System.Windows.Controls.ListBox;
 using MessageBox = System.Windows.MessageBox;
 
 namespace AdaptiveOS.Agent;
@@ -16,28 +17,32 @@ internal sealed class DebloatWindow : Window
 {
     private sealed record Item(string? Family, string? FullName, string Label, string? Product, string? Impact,
         string State, bool Eligible, string Kind, string? Publisher, string? Version, string? AppId,
-        string? Recovery, string? Previous);
+        string? Recovery, string? Previous, string? Reason);
     private sealed record Audit(bool Administrator, Item[] Items, string[] Unavailable);
     private sealed record Outcome(string Family, bool Removed, string Error, string? State);
     private sealed record Batch(string Status, string? Message, Outcome[] Results);
+    private sealed record RemovalResult(string Label, string Detail, string? Recovery, bool AwaitingDesktop, int BatchNumber);
 
-    private readonly StackPanel list = new();
+    private readonly ListBox list = new() { SelectionMode = System.Windows.Controls.SelectionMode.Extended };
     private readonly System.Windows.Controls.TextBox search = new() { MinWidth = 110, Padding = new Thickness(5, 3, 5, 3) };
     private readonly System.Windows.Controls.ComboBox filter = new() { MinWidth = 160, Margin = new Thickness(10, 0, 0, 0) };
     private readonly TextBlock count = new() { Margin = new Thickness(0, 4, 0, 8) };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 7, 0, 7) };
+    private readonly TextBlock selectionInfo = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
+    private readonly System.Windows.Controls.TextBox results = new() { IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 100, Padding = new Thickness(6, 3, 6, 3) };
+    private readonly GroupBox resultPanel = new() { Header = "Kaldırma sonuçları", Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
     private readonly Button apply = new() { Content = "Seçilenleri kaldır", Padding = new Thickness(12, 4, 12, 4) };
     private readonly Button refresh = new() { Content = "Yenile", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 0) };
-    private readonly List<(Item Item, FrameworkElement Row, CheckBox? Box)> rows = [];
-    private readonly HashSet<string> initialSelection;
-    private readonly Dictionary<string, string> pendingDesktop = [];
+    private readonly Button relatedAction = new() { Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0) };
+    private readonly Dictionary<string, RemovalResult> outcomes = [];
+    private int batchNumber;
     private bool admin, writing, busy;
 
     internal DebloatWindow(IEnumerable<string>? selection = null)
     {
-        initialSelection = new HashSet<string>(selection ?? [], StringComparer.Ordinal);
         Title = "AdaptiveOS · Yüklü uygulamalar";
-        Width = 810; Height = 630; MinWidth = 550; MinHeight = 360;
+        Width = 910; Height = 680; MinWidth = 570; MinHeight = 480;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         AutomationProperties.SetAutomationId(this, "DebloatWindow");
         var panel = new DockPanel { Margin = new Thickness(16) };
@@ -54,25 +59,42 @@ internal sealed class DebloatWindow : Window
         toolbar.Children.Add(search);
         DockPanel.SetDock(toolbar, Dock.Top); panel.Children.Add(toolbar);
         DockPanel.SetDock(count, Dock.Top); panel.Children.Add(count);
+        AutomationProperties.SetAutomationId(list, "InstalledApps");
+        AutomationProperties.SetName(list, "Yüklü uygulamalar");
+        AutomationProperties.SetAutomationId(selectionInfo, "RemovalReason");
+        AutomationProperties.SetAutomationId(apply, "RemoveSelection");
+        AutomationProperties.SetAutomationId(refresh, "RefreshApps");
+        AutomationProperties.SetAutomationId(results, "RemovalResults");
+        AutomationProperties.SetName(results, "Kaldırma sonuçları");
+        resultPanel.Content = results;
+        DockPanel.SetDock(resultPanel, Dock.Bottom); panel.Children.Add(resultPanel);
         var actions = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-        actions.Children.Add(refresh); actions.Children.Add(apply);
+        actions.Children.Add(refresh); actions.Children.Add(apply); actions.Children.Add(relatedAction);
         DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
-        DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
-        panel.Children.Add(new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        DockPanel.SetDock(selectionInfo, Dock.Bottom); panel.Children.Add(selectionInfo);
+        DockPanel.SetDock(status, Dock.Top); panel.Children.Add(status);
+        ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
+        panel.Children.Add(list);
         Content = panel;
         Loaded += async (_, _) =>
         {
-            int expected = initialSelection.Count;
-            await LoadItems();
-            if (admin && expected > 0 && rows.Count(r => r.Box?.IsChecked == true) == expected)
-                await RemoveSelected();
+            var expected = (selection ?? []).ToHashSet(StringComparer.Ordinal);
+            await LoadItems(expected);
+            if (IsVisible && admin && expected.Count > 0)
+            {
+                if (apply.IsEnabled && expected.SetEquals(SelectedItems().Select(i => i.FullName!)))
+                    await RemoveSelected();
+                else status.Text += "\nSeçim Windows'ta değişti. Kaldırmak istediğiniz uygulamaları yeniden seçin.";
+            }
         };
-        refresh.Click += async (_, _) =>
+        refresh.Click += async (_, _) => await RefreshSelection();
+        Activated += async (_, _) =>
         {
-            foreach (var row in rows.Where(r => r.Box?.IsChecked == true)) initialSelection.Add(row.Item.FullName!);
-            await LoadItems();
+            if (!busy && !writing && outcomes.Values.Any(r => r.AwaitingDesktop)) await RefreshSelection();
         };
+        list.SelectionChanged += (_, _) => UpdateSelection();
         apply.Click += async (_, _) => await RemoveSelected();
+        relatedAction.Click += (_, _) => OpenRelatedApp();
         search.TextChanged += (_, _) => FilterRows();
         filter.SelectionChanged += (_, _) => FilterRows();
         Closing += (_, e) => { if (writing) e.Cancel = true; };
@@ -86,11 +108,48 @@ internal sealed class DebloatWindow : Window
         UpdateSelection();
     }
 
+    private Item[] SelectedItems() => list.SelectedItems.Cast<ListBoxItem>().Select(row => (Item)row.Tag).ToArray();
+
+    private Task RefreshSelection() => LoadItems(SelectedItems().Where(i => i.FullName != null)
+        .Select(i => i.FullName!).ToHashSet(StringComparer.Ordinal));
+
+    private static string Describe(Item item) => item.Eligible
+        ? item.Kind == "Desktop" ? "Programın kendi kaldırıcısı açılır." : "Bu Store uygulaması mevcut Windows hesabından kaldırılabilir."
+        : item.Reason switch
+        {
+            "protected" => "Bu program AdaptiveOS’un koruma listesinde.",
+            "modify-only" => "Windows bu program için Değiştir eylemi sunuyor. Desteklenen bir Kaldır eylemi bulunamadı.",
+            "no-uninstall" => "Windows bu program için desteklenen bir Kaldır eylemi bildirmedi.",
+            "ambiguous" => "Aynı kimlikle birden çok kayıt var. Kaldırılacak kayıt ayırt edilemiyor.",
+            "receipt-error" => "Önceki kaldırma kaydı okunamadığı için yeni işlem başlatılamıyor.",
+            "dependency" => "Başka bir paket bu uygulamaya bağımlı.",
+            "non-removable" => "Windows bu paketi kaldırılamaz olarak işaretledi.",
+            "support-package" => "Bu paket bir çalışma zamanı, kaynak veya isteğe bağlı bileşen.",
+            "not-store-release" => "AdaptiveOS yalnızca Store imzalı yayımlanmış paketleri kaldırabiliyor.",
+            "package-not-ready" => "Windows paket kaydını eksik veya sorunlu bildiriyor.",
+            "not-in-catalog" => "Bu paket AdaptiveOS’un desteklediği kaldırma kataloğunda yer almıyor.",
+            "absent" => "Bu uygulama artık bu Windows hesabında kayıtlı değil.",
+            _ => "Bu kayıt için desteklenen bir kaldırma işlemi yok.",
+        };
+
     private void UpdateSelection()
     {
-        int selected = rows.Count(r => r.Box?.IsChecked == true);
-        apply.IsEnabled = !busy && selected > 0;
-        apply.Content = selected > 0 ? $"Seçilenleri kaldır ({selected})" : "Seçilenleri kaldır";
+        var chosen = SelectedItems();
+        var blocked = chosen.FirstOrDefault(i => !i.Eligible);
+        apply.IsEnabled = !busy && chosen.Length > 0 && blocked == null;
+        apply.Content = chosen.Length > 1 ? $"Seçilenleri kaldır ({chosen.Length})" : "Kaldır";
+        var single = chosen.Length == 1 ? chosen[0] : null;
+        bool store = !string.IsNullOrEmpty(single?.Product);
+        relatedAction.Visibility = store || single is { State: "windows", AppId: not null } ? Visibility.Visible : Visibility.Collapsed;
+        relatedAction.Content = store ? "Store" : "Uygulamalarda göster";
+        relatedAction.IsEnabled = !busy;
+        selectionInfo.Text = chosen.Length switch
+        {
+            0 => "Bir uygulama seçin. Birden çok uygulama seçmek için Ctrl veya Shift kullanın.",
+            1 => $"{chosen[0].Label} · {Describe(chosen[0])}",
+            _ when blocked != null => $"{blocked.Label} · {Describe(blocked)} Devam etmek için bu kaydı seçimden çıkarın.",
+            _ => $"{chosen.Length} uygulama seçildi. Onay ekranında uygulama adlarını görebilirsiniz.",
+        };
     }
 
     private void FilterRows()
@@ -99,32 +158,33 @@ internal sealed class DebloatWindow : Window
         int shown = 0;
         bool Matches(string? value) => value?.Contains(query, StringComparison.CurrentCultureIgnoreCase) == true ||
             value?.Contains(query, StringComparison.OrdinalIgnoreCase) == true;
-        foreach (var (item, row, _) in rows)
+        foreach (ListBoxItem row in list.Items)
         {
+            var item = (Item)row.Tag;
             bool category = filter.SelectedIndex switch
             {
                 1 => item.Kind == "Desktop", 2 => item.Kind == "Appx", 3 => item.Eligible,
                 4 => item.Kind == "Component", _ => item.Kind != "Component",
             };
             bool visible = category && (Matches(item.Label) || Matches(item.Publisher) || Matches(item.Family));
+            if (!visible) row.IsSelected = false;
             row.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
             if (visible) shown++;
         }
         count.Text = shown == 0 ? "Bu görünümde eşleşen kayıt yok." : $"{shown} kayıt";
     }
 
-    private async Task LoadItems()
+    private async Task LoadItems(HashSet<string> selection)
     {
         SetBusy(true);
         status.Text = "Windows uygulama kayıtları okunuyor…";
         count.Text = "";
-        rows.Clear(); list.Children.Clear();
+        list.Items.Clear();
         try
         {
             var result = await Run<Audit>("Refresh");
             admin = result.Administrator;
-            foreach (var item in result.Items) AddRow(item);
-            initialSelection.Clear();
+            foreach (var item in result.Items) AddRow(item, item.FullName != null && selection.Contains(item.FullName));
             FilterRows();
             string[] missing = result.Unavailable.Select(s => s switch
             {
@@ -133,70 +193,49 @@ internal sealed class DebloatWindow : Window
             status.Text = missing.Length > 0 ? "Okunamayan kaynaklar: " + string.Join(", ", missing) :
                 $"{result.Items.Count(i => i.Kind == "Desktop")} masaüstü programı · " +
                 $"{result.Items.Count(i => i.Kind == "Appx")} paketli uygulama · {result.Items.Count(i => i.Kind == "Component")} diğer paket ve bileşen";
-            if (!result.Unavailable.Contains("Desktop"))
+            foreach (var (family, previous) in outcomes.Where(pair => pair.Value.AwaitingDesktop).ToArray())
             {
-                foreach (var (family, label) in pendingDesktop.ToArray())
-                {
-                    bool present = result.Items.Any(item => item.Family == family);
-                    status.Text += $"\n{label} · " + (present ? "Hâlâ kayıtlı" : "Kaldırıldığı doğrulandı");
-                    if (!present) pendingDesktop.Remove(family);
-                }
+                bool available = !result.Unavailable.Contains("Desktop");
+                bool removed = available && !result.Items.Any(item => item.Family == family);
+                string detail = !available ? "Masaüstü kayıtları okunamadı. Sonucu kontrol etmek için Yenile’ye basın."
+                    : removed ? "Kaldırıldığı Windows kayıtlarından doğrulandı."
+                    : "Kaldırıcı başlatıldı. Program hâlâ kayıtlı. Sihirbaz bitince Yenile ile tekrar kontrol edebilirsiniz.";
+                outcomes[family] = previous with { Detail = detail, AwaitingDesktop = !removed };
             }
+            ShowResults();
         }
         catch (Exception e) { status.Text = e.GetBaseException().Message; }
         finally { SetBusy(false); }
     }
 
-    private void AddRow(Item item)
+    private void OpenRelatedApp()
     {
-        var row = new DockPanel { Margin = new Thickness(0, 5, 8, 5) };
-        bool store = !string.IsNullOrEmpty(item.Product);
-        if (store || item.State == "windows")
+        if (SelectedItems() is not [var item]) return;
+        try
         {
-            var action = new Button { Content = store ? "Store" : "Uygulamalarda göster",
-                VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(10, 0, 0, 0) };
-            AutomationProperties.SetName(action, item.Label + " · " + action.Content);
-            action.Click += (_, _) =>
+            if (!string.IsNullOrEmpty(item.Product))
             {
-                try
-                {
-                    if (!store)
-                        AdaptiveOS.Platform.InstalledPrograms.ShowApp(item.AppId!);
-                    else
-                    {
-                        string uri = "ms-windows-store://pdp/?ProductId=" + Uri.EscapeDataString(item.Product!);
-                        var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-                        var launch = new ProcessStartInfo(explorer) { UseShellExecute = false };
-                        launch.ArgumentList.Add(uri);
-                        Process.Start(launch)?.Dispose();
-                    }
-                }
-                catch (Exception error) { status.Text = error.GetBaseException().Message; }
-            };
-            DockPanel.SetDock(action, Dock.Right); row.Children.Add(action);
+                var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+                var launch = new ProcessStartInfo(explorer) { UseShellExecute = false };
+                launch.ArgumentList.Add("ms-windows-store://pdp/?ProductId=" + Uri.EscapeDataString(item.Product));
+                Process.Start(launch)?.Dispose();
+            }
+            else if (item.State == "windows" && item.AppId != null) AdaptiveOS.Platform.InstalledPrograms.ShowApp(item.AppId);
         }
-        var content = new StackPanel();
-        string suffix = item.State switch
-        {
-            "absent" => " · Hesapta kayıtlı değil", "protected" => " · Korumalı",
-            "no-uninstall" => " · Kaldırma eylemi bulunamadı", "ambiguous" => " · Aynı kimlikte birden fazla kayıt",
-            "receipt-error" => " · Kaldırma kaydı okunamadı", _ => "",
-        };
-        CheckBox? box = null;
-        if (item.Eligible)
-        {
-            box = new CheckBox { Content = item.Label, FontWeight = FontWeights.SemiBold,
-                IsChecked = item.FullName != null && initialSelection.Contains(item.FullName) };
-            box.Checked += (_, _) => UpdateSelection();
-            box.Unchecked += (_, _) => UpdateSelection();
-            content.Children.Add(box);
-        }
-        else content.Children.Add(new TextBlock { Text = item.Label + (item.Kind == "Component" ? "" : suffix), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+        catch (Exception error) { status.Text = error.GetBaseException().Message; }
+    }
+
+    private void AddRow(Item item, bool selected)
+    {
+        var content = new StackPanel { Margin = new Thickness(3, 4, 3, 4) };
+        content.Children.Add(new TextBlock { Text = item.Label, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
         string kind = item.Kind switch { "Desktop" => "Masaüstü", "Component" => "Paket / bileşen", _ => "Paketli uygulama" };
         string detail = string.Join(" · ", new[] { kind, item.Publisher, item.Version, item.Impact }.Where(s => !string.IsNullOrWhiteSpace(s)));
         content.Children.Add(new TextBlock { Text = detail, TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 2, 0, 0) });
-        rows.Add((item, row, box));
-        row.Children.Add(content); list.Children.Add(row);
+        var entry = new ListBoxItem { Content = content, Tag = item, HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch };
+        AutomationProperties.SetName(entry, item.Label);
+        list.Items.Add(entry);
+        if (selected) entry.IsSelected = true;
     }
 
     private Dictionary<string, string>? ConfirmRemoval(Item[] chosen, string names)
@@ -215,6 +254,7 @@ internal sealed class DebloatWindow : Window
             HorizontalAlignment = System.Windows.HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
         var cancel = new Button { Content = "Vazgeç", IsCancel = true, Padding = new Thickness(10, 4, 10, 4) };
         var confirm = new Button { Content = "Kaldırmayı başlat", Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(8, 0, 0, 0) };
+        AutomationProperties.SetAutomationId(confirm, "ConfirmRemoval");
         buttons.Children.Add(cancel); buttons.Children.Add(confirm);
         DockPanel.SetDock(buttons, Dock.Bottom); layout.Children.Add(buttons);
         var fields = new Dictionary<string, System.Windows.Controls.TextBox>();
@@ -241,8 +281,8 @@ internal sealed class DebloatWindow : Window
 
     private async Task RemoveSelected()
     {
-        var chosen = rows.Where(r => r.Box?.IsChecked == true && r.Item.Eligible).Select(r => r.Item).ToArray();
-        if (chosen.Length == 0) return;
+        var chosen = SelectedItems();
+        if (busy || writing || chosen.Length == 0 || chosen.Any(i => !i.Eligible)) return;
         if (!admin)
         {
             try
@@ -260,12 +300,12 @@ internal sealed class DebloatWindow : Window
             return;
         }
         var names = string.Join("\n", chosen.Select(i => "• " + i.Label));
-        var recovery = ConfirmRemoval(chosen, names);
-        if (recovery == null) return;
         writing = true;
         SetBusy(true);
         try
         {
+            var recovery = ConfirmRemoval(chosen, names);
+            if (recovery == null) return;
             var items = chosen.Select(i => new { i.Kind, i.Family, i.FullName, i.Previous, Source = recovery.GetValueOrDefault(i.Family!) }).ToArray();
             status.Text = "Geri yükleme noktası oluşturuluyor ve seçilen uygulamalar doğrulanıyor…";
             var result = await Run<Batch>("Apply", new { Items = items, AllowNoCheckpoint = false });
@@ -276,25 +316,42 @@ internal sealed class DebloatWindow : Window
                 { status.Text = "İşlem iptal edildi."; return; }
                 result = await Run<Batch>("Apply", new { Items = items, AllowNoCheckpoint = true });
             }
-            var lines = new List<string>();
+            var deferred = new HashSet<string>(StringComparer.Ordinal);
+            batchNumber++;
             foreach (var outcome in result.Results)
             {
                 var item = chosen.First(i => i.Family == outcome.Family);
-                if (outcome.State == "deferred") initialSelection.Add(item.FullName!);
-                if (outcome.State == "submitted") pendingDesktop[item.Family!] = item.Label;
+                if (outcome.State == "deferred") deferred.Add(item.FullName!);
                 string detail = outcome.State switch
                 {
-                    "submitted" => "Kaldırma istendi. Sihirbazı tamamladıktan sonra Yenile’ye bas.",
-                    "deferred" => "Sırada bekliyor. Devam etmek için seçili bırakıldı.",
-                    _ => outcome.Removed ? "Kaldırıldığı doğrulandı" : outcome.Error,
+                    "submitted" => "Kaldırıcı başlatıldı. Sonuç Windows kayıtlarından denetleniyor.",
+                    "deferred" => "Kaldırma başlatılmadı. Devam etmek için seçili bırakıldı.",
+                    _ when outcome.Removed => "Kaldırıldığı Windows kayıtlarından doğrulandı.",
+                    _ => outcome.Error switch
+                    {
+                        "already-absent" => "İşlem başladığında uygulama zaten kayıtlı değildi.",
+                        "changed-or-protected" => "Paket değişti veya korumalı. Seçimi yeniden kontrol edin.",
+                        "still-installed" => "Windows uygulamayı hâlâ yüklü gösteriyor.",
+                        _ => $"Kaldırma doğrulanamadı. {outcome.Error}",
+                    },
                 };
-                lines.Add(item.Label + " · " + detail);
+                string? source = item.Kind == "Desktop" ? recovery.GetValueOrDefault(outcome.Family)
+                    : item.Product == null ? null : $"ms-windows-store://pdp/?ProductId={item.Product}";
+                outcomes[outcome.Family] = new RemovalResult(item.Label, detail, source, outcome.State == "submitted", batchNumber);
             }
-            await LoadItems();
-            MessageBox.Show(this, string.Join("\n", lines), "Kaldırma sonucu", MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowResults();
+            results.ScrollToHome();
+            await LoadItems(deferred);
         }
         catch (Exception e) { status.Text = e.GetBaseException().Message; }
         finally { writing = false; SetBusy(false); }
+    }
+
+    private void ShowResults()
+    {
+        resultPanel.Visibility = outcomes.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        results.Text = string.Join("\n\n", outcomes.Values.OrderByDescending(r => r.BatchNumber).Select(r => $"{r.Label} · {r.Detail}" +
+            (string.IsNullOrEmpty(r.Recovery) ? "" : $"\nYeniden kurulum: {r.Recovery}")));
     }
 
     private static async Task<T> Run<T>(string action, object? request = null)

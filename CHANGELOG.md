@@ -1,5 +1,9 @@
 # CHANGELOG.md — AdaptiveOS Değişiklik Günlüğü
 
+## DBL-03 · Tepsiden uygulama seçimi ve kaldırma sonucu · 2026-12-08
+
+- Tepsi simgesine çift tıklayınca yüklü uygulamalar açılır. Seçilen kaydın kaldırma yöntemi veya engeli görünür. Başlatılan kaldırıcı, bekleyen seçim, hata ve doğrulanmış sonuç aynı pencerede izlenir. [Kullanım](docs/KULLANIM.md) · [Pencere testi](tests/Test-InstalledAppsWindow.ps1)
+
 ## Açık kaynak kullanım ve katkı belgeleri · 2026-12-08
 
 - Türkçe ve İngilizce başlangıç adımları, kurulum yetkileri, uygulama kaldırma ve kurtarma yolları belgelendi. Katkıda bulunanlar için test seçimi, hata bildirimi, özel güvenlik bildirimi ve lisans kayıtları açıklandı. [Başlangıç](README.md) · [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md)

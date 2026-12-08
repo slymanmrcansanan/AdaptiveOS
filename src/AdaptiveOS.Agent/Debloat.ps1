@@ -36,7 +36,18 @@ function Get-Inventory([hashtable]$AppNames = @{}, [switch]$AllPackages) {
         $target = @($targets) | Select-Object -First 1
         $protected = @($matches | Where-Object { $_.NonRemovable -or $_.IsFramework -or $_.IsResourcePackage -or
             $_.IsDevelopmentMode -or $_.IsOptional -or $_.IsPartiallyStaged -or [string]$_.Status -ne 'Ok' -or [string]$_.SignatureKind -ne 'Store' })
-        $eligible = $null -ne $entry -and $matches.Count -gt 0 -and @($targets).Count -eq 1 -and !$protected.Count -and !$required.ContainsKey($family)
+        $reason = if (!$matches.Count) { 'absent' }
+            elseif ($required.ContainsKey($family)) { 'dependency' }
+            elseif ($protected.Count) {
+                $blocked = $protected[0]
+                if ($blocked.NonRemovable) { 'non-removable' }
+                elseif ($blocked.IsFramework -or $blocked.IsResourcePackage -or $blocked.IsOptional) { 'support-package' }
+                elseif ($blocked.IsDevelopmentMode -or [string]$blocked.SignatureKind -ne 'Store') { 'not-store-release' }
+                else { 'package-not-ready' }
+            }
+            elseif (@($targets).Count -ne 1) { 'ambiguous' }
+            elseif (!$entry) { 'not-in-catalog' }
+        $eligible = !$reason
         $state = if (!$matches.Count) {'absent'} elseif (!$eligible) {'protected'} else {'installed'}
         $kind = 'Appx'
         $startApp = $AppNames[$family]
@@ -53,7 +64,7 @@ function Get-Inventory([hashtable]$AppNames = @{}, [switch]$AllPackages) {
         }
         if (!$label) { $label = $target.Name }
         [pscustomobject]@{ Family=$family; FullName=$target.PackageFullName; Label=$label; Product=$product;
-            Impact=$impact; State=$state; Eligible=$eligible; Kind=$kind; Version=[string]$target.Version; AppId=$startApp.AppID }
+            Impact=$impact; State=$state; Eligible=$eligible; Reason=$reason; Kind=$kind; Version=[string]$target.Version; AppId=$startApp.AppID }
     }
 }
 
@@ -94,8 +105,10 @@ function Get-DesktopInventory([string]$Family, [switch]$WithVerb) {
         if ($Family -and $Family -cne $id) { continue }
         $version = [string]$item.ExtendedProperty('System.Software.ProductVersion')
         $verb = $null
+        $canModify = $false
         foreach ($candidate in $item.Verbs()) {
             $caption = $candidate.Name.Replace('&','').Trim()
+            if ($caption -in 'Değiştir','Change','Modify') { $canModify = $true }
             if ($caption -in 'Kaldır','Uninstall','Kaldır/Değiştir','Uninstall/Change') {
                 $verb = $candidate
                 break
@@ -106,7 +119,8 @@ function Get-DesktopInventory([string]$Family, [switch]$WithVerb) {
         $url = [Net.WebUtility]::HtmlDecode(([string]$item.ExtendedProperty('System.Software.SupportUrl') -replace '<[^>]+>','')).Trim()
         if ($url -notmatch '^https?://') { $url = '' }
         $row = [pscustomobject]@{ Kind='Desktop'; Family=$id; FullName=(Get-DesktopKey @($id,$version,[string]$verb.Name));
-            Label=$name; Publisher=$publisher; Version=$version; State=$state; Eligible=($state -eq 'installed'); Recovery=$url; Previous=$null }
+            Label=$name; Publisher=$publisher; Version=$version; State=$state; Eligible=($state -eq 'installed');
+            Reason=$(if ($state -eq 'no-uninstall' -and $canModify) { 'modify-only' } else { $state }); Recovery=$url; Previous=$null }
         if ($admin) {
             $file = Join-Path $receipts ($id + '.json')
             if ([IO.File]::Exists($file)) {
@@ -115,16 +129,16 @@ function Get-DesktopInventory([string]$Family, [switch]$WithVerb) {
                     if (!$prior.Attempt -or $prior.Family -cne $id -or $prior.User -ne $me.User.Value) { throw 'Invalid receipt' }
                     $row.Previous = $prior.Attempt
                     if (!$row.Recovery) { $row.Recovery = $prior.Source }
-                } catch { $row.Eligible = $false; $row.State = 'receipt-error' }
+                } catch { $row.Eligible = $false; $row.State = $row.Reason = 'receipt-error' }
             }
         }
         if ($WithVerb) { $row | Add-Member NoteProperty Verb $verb }
         if ($rows.ContainsKey($id)) {
             # Identical visible registrations cannot be safely selected independently.
             $row.Eligible = $false
-            $row.State = 'ambiguous'
+            $row.State = $row.Reason = 'ambiguous'
             $rows[$id].Eligible = $false
-            $rows[$id].State = 'ambiguous'
+            $rows[$id].State = $rows[$id].Reason = 'ambiguous'
             $row
         } else { $rows[$id] = $row }
     }

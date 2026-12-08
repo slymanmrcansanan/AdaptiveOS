@@ -45,6 +45,14 @@ Windows'un Türkçe İşlemci ve İşlemci Bilgileri sayaç kümeleri listelendi
 
 ## Release kabul ölçümleri
 
+### DBL-03 · Kaldırma penceresi doğrulaması · 2026-12-08
+
+Release çıktısı, Windows masaüstünde ayrı bir geçici dizinde yapay uygulama kayıtlarıyla çalıştırıldı. UI Automation, korumalı satırın açıklamasını ve kapalı düğmesini, uygun programın seçimini ve onayını kontrol etti. Sihirbaz açıkken veya envanter okunamazken başarı bildirilmedi. Kaydın kaybolduğu sonraki okumada aynı pencere kaldırmayı doğruladı ve yenilemeden sonra yeniden kurulum kaynağını göstermeyi sürdürdü. [Pencere testi](tests/Test-InstalledAppsWindow.ps1)
+
+Sol çift tıklama olayı ayrı bir tepsi örneğinde yüklü uygulamaları açtı, küçültülen aynı pencereyi geri getirdi ve kapatılan pencereyi yeniden açtı. Acer’daki salt okunur envanter 183 kayıt döndürdü. Bu okumada 66 kayıt kaldırılabilirdi ve kalan 117 kaydın her birinde kaldırmayı engelleyen bir neden vardı. Bütün envanter kaynakları okunabildi.
+
+Kurulu tepsi görevindeki Agent güncellendi. Kurulu dosyaların SHA-256 değerleri Release paketiyle eşleşti. Windows bildirim alanındaki AdaptiveOS simgesine sol çift tıklanınca yeni Agent sürecinde `AdaptiveOS · Yüklü uygulamalar` penceresi açıldı. Güncelleme sonunda görev ve servis `Running` durumundaydı.
+
 <a id="dbl-acer-desktop-remove"></a>
 
 ### DBL-03 · Masaüstü kaldırıcısını uygulamadan başlatma · 2026-12-07

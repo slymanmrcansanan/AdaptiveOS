@@ -64,24 +64,14 @@ internal static class Program
 
             menu.Items.Add("Durumu göster", null, (_, _) => ShowStatus());
             menu.Items.Add("Süreç yükü geçmişi", null, (_, _) => ShowHistory());
-            menu.Items.Add("Yüklü uygulamalar…", null, (_, _) =>
-            {
-                if (debloat == null)
-                {
-                    debloat = new DebloatWindow();
-                    debloat.Closed += (_, _) => debloat = null;
-                    debloat.Show();
-                }
-                if (debloat.WindowState == Wpf.WindowState.Minimized) debloat.WindowState = Wpf.WindowState.Normal;
-                debloat.Activate();
-            });
+            menu.Items.Add("Yüklü uygulamalar…", null, (_, _) => ShowInstalledApps());
             var throttleMenu = new Tray.ToolStripMenuItem("Otomatik derleme kısma");
             throttleMenu.DropDownItems.Add("Aç", null, async (_, _) => await SetThrottle(true));
             throttleMenu.DropDownItems.Add("Kapat ve geri al", null, async (_, _) => await SetThrottle(false));
             menu.Items.Add(throttleMenu);
             menu.Items.Add("Servis değişikliklerini geri al", null, (_, _) => Restore());
             menu.Items.Add("Çıkış", null, (_, _) => app.Shutdown());
-            icon.MouseDoubleClick += (_, e) => { if (e.Button == Tray.MouseButtons.Left) ShowHistory(); };
+            icon.MouseDoubleClick += (_, e) => { if (e.Button == Tray.MouseButtons.Left) ShowInstalledApps(); };
             icon.Icon = System.Drawing.SystemIcons.Application;
             icon.Text = desktop.HotKeyRegistered ? "AdaptiveOS · Ctrl+Alt+Shift+R" : "AdaptiveOS · Kısayol kullanılamıyor";
             icon.ContextMenuStrip = menu;
@@ -171,6 +161,18 @@ internal static class Program
                 if (mode != null) message += $"\nOtomatik derleme kısma: {(mode.Enabled ? "açık" : "kapalı")}\nKısılan işçi: {mode.ActiveWorkers}";
             }
             Wpf.MessageBox.Show(message, "AdaptiveOS", Wpf.MessageBoxButton.OK, Wpf.MessageBoxImage.Information);
+        }
+
+        private void ShowInstalledApps()
+        {
+            if (debloat == null)
+            {
+                debloat = new DebloatWindow();
+                debloat.Closed += (_, _) => debloat = null;
+                debloat.Show();
+            }
+            if (debloat.WindowState == Wpf.WindowState.Minimized) debloat.WindowState = Wpf.WindowState.Normal;
+            debloat.Activate();
         }
 
         private void ShowHistory()

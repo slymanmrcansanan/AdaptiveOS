@@ -39,7 +39,7 @@ Servis `Running` durumuna geçer. Kurucu `%ProgramFiles%\AdaptiveOS` altına yaz
 | Yapmak istediğiniz | Nereden başlarsınız? |
 |---|---|
 | Son dakikalarda yük oluşturan süreci bulmak | Tepsi → **Süreç yükü geçmişi**. Listeden bir ölçüm zamanı seçin. |
-| Bir uygulamayı kaldırmak | Tepsi → **Yüklü uygulamalar…**. Adı arayın, uygun satırı işaretleyin ve **Seçilenleri kaldır** ile adları onaylayın. |
+| Bir uygulamayı kaldırmak | Tepsi simgesine çift tıklayın. Satırı seçip **Kaldır** düğmesine basın. Kaldırma engeli ve işlem sonucu aynı pencerede görünür. |
 | Servisin yaptığı ayar değişikliklerini geri almak | Tepsiden **Servis değişikliklerini geri al**, `Ctrl+Alt+Shift+R` veya yükseltilmiş CLI'de `restore-all`. |
 | Otomatik derleme kısmasını denemek | Kullandığınız revizyonun `--help` çıktısında `build-throttle` varsa tepsi menüsünden açabilirsiniz. Ölçüm koşulları ve geri dönüş eşikleri kullanım rehberinde yer alır. |
 
