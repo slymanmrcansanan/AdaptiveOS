@@ -75,13 +75,26 @@ internal static class Program
                 if (debloat.WindowState == Wpf.WindowState.Minimized) debloat.WindowState = Wpf.WindowState.Normal;
                 debloat.Activate();
             });
+            var throttleMenu = new Tray.ToolStripMenuItem("Otomatik derleme kısma");
+            throttleMenu.DropDownItems.Add("Aç", null, async (_, _) => await SetThrottle(true));
+            throttleMenu.DropDownItems.Add("Kapat ve geri al", null, async (_, _) => await SetThrottle(false));
+            menu.Items.Add(throttleMenu);
             menu.Items.Add("Servis değişikliklerini geri al", null, (_, _) => Restore());
             menu.Items.Add("Çıkış", null, (_, _) => app.Shutdown());
+            icon.MouseDoubleClick += (_, e) => { if (e.Button == Tray.MouseButtons.Left) ShowHistory(); };
             icon.Icon = System.Drawing.SystemIcons.Application;
             icon.Text = desktop.HotKeyRegistered ? "AdaptiveOS · Ctrl+Alt+Shift+R" : "AdaptiveOS · Kısayol kullanılamıyor";
             icon.ContextMenuStrip = menu;
             icon.Visible = true;
             QueueReport(true);
+            // Installation requests one visible window. Subsequent logons start in the tray.
+            string firstRun = Path.Combine(AppContext.BaseDirectory, "..", "data", "show-history-once");
+            if (File.Exists(firstRun))
+            {
+                try { File.Delete(firstRun); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return; }
+                ShowHistory();
+            }
         }
 
         private void QueueReport(bool force)
@@ -134,6 +147,16 @@ internal static class Program
             finally { restoring = false; }
         }
 
+        private async Task SetThrottle(bool enable)
+        {
+            var response = await Request(enable ? ServiceCommand.EnableBuildThrottle : ServiceCommand.DisableBuildThrottle);
+            if (stop.IsCancellationRequested) return;
+            bool ok = response?.BuildThrottle?.Enabled == enable;
+            string message = ok ? (enable ? "Otomatik derleme kısma açık." : "Otomatik kısma kapalı. Geri alma denetlendi.")
+                : $"Değişiklik doğrulanamadı ({response?.Error ?? "servise ulaşılamadı"}).";
+            icon.ShowBalloonTip(4000, "AdaptiveOS", message, ok ? Tray.ToolTipIcon.Info : Tray.ToolTipIcon.Warning);
+        }
+
         private async void ShowStatus()
         {
             var response = await Request(ServiceCommand.Status);
@@ -141,6 +164,12 @@ internal static class Program
             string message = response?.State is { } state
                 ? $"Servis çalışıyor.\nGüvenli mod: {(state.SafeMode ? "açık" : "kapalı")}\nEtkin journal kaydı: {state.ActiveEntries}"
                 : "AdaptiveOS servisine ulaşılamadı.";
+            if (response?.State != null)
+            {
+                var mode = (await Request(ServiceCommand.BuildThrottleStatus))?.BuildThrottle;
+                if (stop.IsCancellationRequested) return;
+                if (mode != null) message += $"\nOtomatik derleme kısma: {(mode.Enabled ? "açık" : "kapalı")}\nKısılan işçi: {mode.ActiveWorkers}";
+            }
             Wpf.MessageBox.Show(message, "AdaptiveOS", Wpf.MessageBoxButton.OK, Wpf.MessageBoxImage.Information);
         }
 

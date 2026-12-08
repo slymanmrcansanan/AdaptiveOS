@@ -69,6 +69,108 @@ Acer’daki kullanıcının güncel kayıtlarında 12 ailelik isteğe bağlı uy
 
 Release penceresi gerçek masaüstünde açıldı. UI Automation altı işaretsiz satır gördü. Tek kutuyu işaretlemek kaldırma düğmesini etkinleştirdi, işareti silmek tekrar kapattı. Denetim sırasında yüklü uygulama kaldırılmadı. Ayrı testte bellek içi paketler üzerinde paket koruması, bağımlılık, sürüm değişimi, geri yükleme noktası hatası, işlem öncesi kalıcı kayıt, kısmi hata, tekrar deneme ve yeniden kurulumun algılanması sınandı. Standart proje koşusunda Release 0 uyarı ve 0 hata, Core 58/58, Windows 18/18 ve AppX testi geçti. Canlı Store kaldırma ve yeniden kurulum çevrimi açık. Kurulu Agent güncellemesi için UAC iptal edildi. Pencere yerel Release çıktısından standart kullanıcıyla açıldı, kurulu servis ve Agent çalışmayı sürdürdü. [Test](tests/Test-Debloat.ps1)
 
+<a id="proc-03-adaptiveos-video"></a>
+
+### PROC-03 · AdaptiveOS derlemesi sırasında video · 2026-12-04
+
+Acer Aspire A715-42G’de 02:14–02:15 (UTC+3) arasında `fd4611d` tabanlı çalışma ağacı ve projeye özel SDK 10.0.404 kullanıldı. Yerel restore ve ısınma derlemesinden sonra `.\.tools\dotnet\dotnet.exe build AdaptiveOS.sln -c Release --no-restore --no-incremental` sekiz kez çalıştırıldı. Her koşuda çözümün yedi projesi yeniden derlendi. Sıra kapalı, açık, açık, kapalı, açık, kapalı, kapalı, açıktı. Cihaz prizde, etkin plan Aspire - Gunluk idi.
+
+Edge ön planda aynı yerel 1920 × 1080, 24 kare/sn Sintel fragmanını sessiz oynattı. Her derleme videonun 8. saniyesinde başladı. Kareler derleme başlangıcı ile süreç çıkışı arasındaki ilk ve son tarayıcı okumalarından hesaplandı. Sayacın kapsamadığı en uzun bölüm başlangıçta 38 ms, bitişte 31 ms idi. Sekiz koşuda da video görünür ve odaktaydı, derleme arka planda kaldı. [Blender fragmanının kaynağı](https://googlechrome.github.io/samples/media-session/video.html) · [Tarayıcı kare sayacı](https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/getVideoPlaybackQuality)
+
+| Kural | Dört derleme (s), koşul içi sırayla | Ortalama | Düşen / toplam kare | Oynatma sırasında bekleme olayı |
+|---|---|---:|---:|---:|
+| Kapalı | 3,082 · 2,926 · 2,662 · 2,673 | 2,836 s | 0 / 268 | 0 |
+| Açık | 2,914 · 2,761 · 2,840 · 2,588 | 2,776 s | 0 / 261 | 0 |
+
+Windows örneklerinde yerel `dotnet.exe` ve `Roslyn\bincore\VBCSCompiler.exe` hep `Normal` öncelikteydi. Servisten derleme sırasında 27 kapalı ve 26 açık durum okundu. Hepsinde yönetilen işçi sayısı sıfırdı. Otomatik kurala ait kalıcı journal kayıt sayısı sekiz olarak kaldı. Her koşu kuralın yaklaşık 15 saniyelik ölçüm penceresinden kısa sürdü. Servisin açık koşularda bildirdiği sistem CPU örnekleri de %75 giriş eşiğinin altındaydı. Projenin yerel derleyici yolu ayrıca [yazıma uygun kurulum yollarının](src/AdaptiveOS.Platform/BuildWorkerPriority.cs) dışında kalıyor.
+
+Bu iş yükünde kural müdahale etmedi. Ortalama süreler arasındaki 60 ms fark otomatik kısmaya bağlanamaz. İki kipte de kare sunumları arasındaki en uzun gözlenen aralık 51 ms idi. Servisin başlangıç tercihi açık olarak geri okundu, yönetilen işçi sayısı sıfırdı. [Bu cihazdaki ham sonuçlar](artifacts/video-build-20261204/run-20261204-021426/results.json)
+
+### Kurulu servis ve tepsinin kaynak kullanımı · 2026-12-04
+
+Acer’da 02:03–02:04 (UTC+3) arasında, prizde ve kullanıcı oturumu açıkken `Win32_PerfRawData_PerfProc_Process` sayaçları iki kez okundu. Servisin PID’si SCM’den, Agent’ınki çalışan süreçten alındı. İki okumada da süreç kimliği ve başlangıç sayacı eşleşti. Sayaç penceresi 45,144 saniyeydi. Hemen önceki `service-status` örneğinde sistem CPU’su %31,56, etkin journal kaydı ve çakışma sayısı sıfırdı. Kısma tercihinin sorgusu standart kullanıcıya `access-denied` döndürdü.
+
+| Süreç | Pencere boyunca CPU süresi | Tek mantıksal CPU payı | Pencere sonunda çalışma kümesi |
+|---|---:|---:|---:|
+| AdaptiveOS servisi (PID 22860) | 15,625 ms | %0,035 | 44,1 MiB |
+| AdaptiveOS.Agent (PID 8644) | 0 ms | %0,000 | 35,6 MiB |
+
+Bu tek pencere kurulu süreçlerin o andaki maliyetini gösterir. Faz 3’ün boşta CPU hedefi ve günlük kullanımda pil veya akıcılık etkisi ayrı ölçüm gerektirir.
+
+### PROC-03 · Yalnız öncelikle derleme kısma · 2026-12-03
+
+Acer Aspire A715-42G’de 17:21–17:28 (UTC+3) arasında kurulu LocalSystem servisiyle önceki [EcoQoS deneyinin](#proc-03--otomatik-derleme-kısma--2026-12-03) açık/kapalı karşılaştırması tekrarlandı. Bu sürüm, işçinin yalnız öncelik sınıfını düşürdü. Yük eşikleri, MSBuild projesi, 49.152 varlık, 24 parça, ısınma koşusu ve bitişten sonraki 35 saniyelik bekleme önceki deneyle aynıydı. Her koşu prizde ve aynı güç planında başladı. Üretilen kaynağın SHA-256 değeri dört koşuda da önceki deneyle eşleşti.
+
+| Sıra | Otomatik kısma | Derleme (s) | Ön plan mesajı p95 (ms) | Pencere çağrı + çizim p95 (ms) | Ön plan örneği |
+|---|---|---:|---:|---:|---:|
+| A1 | Kapalı | 75,633 | 0,361 | 2,439 | 1.399 |
+| B1 | Açık | 71,218 | 0,130 | 1,658 | 1.289 |
+| B2 | Açık | 70,790 | 0,137 | 1,845 | 1.406 |
+| A2 | Kapalı | 75,573 | 1,144 | 2,462 | 1.338 |
+
+İki kapalı koşunun ortalama derlemesi 75,603 s, iki açık koşununki 71,004 s oldu. Açıkken 4,599 s (%6,1) daha kısa sürdü. Önceki EcoQoS ve öncelik deneyinin kendi kapalı koşularına göre farkı +19,243 s (%27,8) idi. Yeni seride koşu p95’lerinin ortalaması ön plan mesajında 0,7525 → 0,1335 ms, deney penceresinin çiziminde 2,4505 → 1,7515 ms oldu. Ön planda sabitlenen pencere 5.432 çağrının tümüne yanıt verdi. Kapalı koşulardaki ön plan gecikmesi 0,361 ve 1,144 ms arasında değişti. İki tekrar ve bu değişkenlik günlük kullanımdaki kazancın büyüklüğünü belirlemeye yetmiyor.
+
+Windows’tan alınan 1.496 işçi örneğinin tümünde EcoQoS `automatic` idi. Açık koşularda `Normal → BelowNormal` ilk kez B1’de 28,126 s ve B2’de 25,502 s sonra görüldü. İşçi hâlâ hayattayken derleme bitiminden 17,093 s ve 14,699 s sonra öncelik yeniden `Normal` oldu. Kapalı koşuların her okumasında öncelik `Normal` idi. Deney sonunda kısma açık, etkin işçi, etkin journal kaydı ve çakışma sayısı sıfırdı. Release derlemesi 0 uyarı ve 0 hata verdi. Core 58/58 ve Windows 18/18 geçti. Windows testi, işçinin dışarıdan seçilen yüksek QoS değerini koruduğunu ve geri almanın yalnız önceliğe uygulandığını da doğruladı.
+
+Yerel ölçümler `artifacts/proc-03-566083809b204fd79d9f13553b8cc561/results.json` ve aynı dizindeki dört `trial.json` dosyasında. Kurulu sürümün SHA-256 değerleri ve son servis durumu `artifacts/proc-03-priority-only-20261203-172106.txt` içinde. [Karşılaştırma betiği](tools/Compare-BuildThrottle.ps1) · [Ölçüm yöntemi](RESEARCH.md#derleme-sırasında-pencere-yanıtı--2026-12-03)
+
+### PROC-03 · Otomatik derleme kısma · 2026-12-03
+
+`fd4611d` tabanlı çalışma ağacında kurulu servis ve tepsi, veri dizini korunarak güncellendi. Oturum 5’te servis PID 13340 ve Agent PID 28196 olarak gözlendi. Release 0 uyarı ve 0 hata, Core 58/58 ve Windows 18/18. Pencerenin ön plana geçmesi, yükün düşmesi, kipin kapatılması ve işçinin açıkça yüksek QoS istemesi için geri alma testleri geçti. Standart CLI istemcisinin yönetim durumu sorgusu `access-denied` döndürdü.
+
+16:40’taki uzun koşuda standart kullanıcı kendi sistem MSBuild işçisini başlattı. Sabit girdiden 49.152 varlığın özeti üretildi ve C# kitaplığı derlendi. İşçi PID 12280, derleme süresi 87,711 s, işçi CPU süresi 918,125 s. Aynı canlı süreçte Windows’tan okunan değerler şöyleydi.
+
+| Başlangıçtan sonra | Öncelik | EcoQoS |
+|---:|---|---|
+| 0,054 s | Normal | Otomatik |
+| 17,914 s | BelowNormal | Eco |
+| 107,894 s | Normal | Otomatik |
+
+Geri alma derleme bitiminden 20,183 s sonra, işçi hâlâ hayattayken gözlendi. Son servis sorgusunda etkin journal kaydı ve çakışma sıfırdı. Deney penceresi kontrol edilen 311 anın tamamında ön plandaydı. 1.733 örnekte UI çağrısı ve etiket çiziminin p95’i 4,170 ms, aynı ön plan penceresinin mesaj yanıtının p95’i 0,258 ms idi. Yerel ham kayıt `artifacts/proc-03-74b0a3720f2a459c8020c59915a78543/observe/trial.json`.
+
+İlk kısa deneyde aynı üretilen kaynakla kapalı koşu 4,680 s, açık koşu 4,711 s sürdü. İki koşuda da Windows özgün ayarları gösterdi. İş, 15 saniyelik müdahale penceresinden önce bitti.
+
+**Uzun yükün açık/kapalı karşılaştırması.** 16:46–16:54 (UTC+3) arasında her koşu 49.152 varlığı 24 parçayla işleyip C# kitaplığına derledi. Dört üretilen kaynak dosyasının SHA-256 değeri `3906D3B86B648E6104E75C7F8A50CE97A0EDD19A465BD94810E7A8CE3BDF1235` idi. Dört koşunun başında priz bağlı ve plan `30e93741-37a3-4abc-9ea9-150043a71d72` idi. Süre, MSBuild başlatılmasından derleme bitiş işaretinin görülmesine kadardır. Sonraki 35 s bekleme hariçtir.
+
+| Sıra | Kip | Derleme (s) | Ön plan mesajı p95 (ms) | Deney penceresi çağrı + çizim p95 (ms) | Örnek |
+|---|---|---:|---:|---:|---:|
+| A1 | Kapalı | 68,705 | 0,190 | 1,692 | 1.300 |
+| B1 | Açık | 87,611 | 0,156 | 1,654 | 1.717 |
+| B2 | Açık | 89,422 | 0,148 | 1,674 | 1.756 |
+| A2 | Kapalı | 69,843 | 0,154 | 1,713 | 1.312 |
+
+İki koşunun ortalamasında açık kip derlemeye 19,243 s (%27,8) ekledi. Koşu p95’lerinin ortalaması ön plan mesajında 0,172 → 0,152 ms, deney penceresinin çiziminde 1,703 → 1,664 ms oldu. Çizim p99 ortalaması 2,237 → 2,339 ms yükseldi. Ön plan mesajı dört koşuda da aynı pencereye gitti ve 6.085 çağrının tümü yanıtlandı. Bu küçük farklar günlük kullanımda hissedilir bir akıcılık kazanımı göstermeye yetmiyor.
+
+B1 ve B2’de `BelowNormal/eco` ilk kez sırasıyla 21,221 ve 17,511 s’de görüldü. Derlemenin bitişinden 8,689 ve 18,003 s sonra, aynı canlı işçiler tekrar `Normal/automatic` döndürdü. Kapalı koşularda iki ayar da başlangıç değerinde kaldı. Deney sonunda servis otomatik kip açık ve etkin işçi sıfır bildirdi. Yerel sonuçlar `artifacts/proc-03-b193cbbbcb784e48839c3c59c1cdaa43/results.json`, servis günlüğü `artifacts/proc-03-sustained.txt`. [Ölçüm yöntemi](RESEARCH.md#derleme-sırasında-pencere-yanıtı--2026-12-03) · [Karşılaştırma betiği](tools/Compare-BuildThrottle.ps1)
+
+### PROC-02 ve PROC-04 · Kurulu uygulama kabulü · 2026-12-03
+
+Acer Aspire A715-42G’de `fd4611d` tabanlı çalışma ağacıyla 12:40–12:43 (UTC+3) arasında Release, Core 56/56, Windows 18/18 ve iki canlı ETW testi geçti. Geçici LocalSystem servisinin seçtiği MSBuild işçisi PID 12356, oluşturulma zamanı FILETIME 134407645364407763, ölçülen CPU süresi 140,625 ms idi. Eski oluşturulma zamanı reddedildi. Bağımsız Windows geri okuması `Normal → BelowNormal → Normal` verdi. Tekrar isteği aynı journal kimliğini döndürdü. Standart istemcide ve güvenli modda yazım reddedildi. Geçici kurulum kaldırıldı.
+
+Ardından normal LocalSystem servisi otomatik başlangıçla ve Agent oturum açılışı göreviyle kuruldu. Servis PID 28252, Agent PID 11512 ve etkileşimli oturum 5 olarak okundu. İlk kurulumda açılan WPF penceresinde 12:43:11 ölçümü seçildi. Ekranın PID sütunundaki 6180, 4, 4856, 23640, 23948, 15556 ve 6872 değerleri `8da89d6b-5615-456f-a006-9256d76e9cfe` kimlikli servis penceresiyle sırayla eşleşti. Kabul sonrasında normal servis ve tepsi çalışıyordu. Journal’da etkin kayıt ve çakışma sıfırdı. Yerel günlük `artifacts/acer-installed-session.txt`. Pencere açıkken yükseltilmiş PowerShell’den [masaüstü karşılaştırması](tools/Test-InstalledHistory.ps1) yeniden çalıştırılabilir.
+
+### PROC-02 · Derleme işçisi önceliği · 2026-12-03
+
+Acer Aspire A715-42G’de `fd4611d` tabanlı çalışma ağacında standart kullanıcıyla Release derlemesi 0 uyarı ve 0 hata verdi. Core 56/56, Windows 18/18 geçti. Windows testi sistemin 64 bit .NET Framework MSBuild işçisini başlattı (PID 21160, FILETIME 134407637745884500). İşçi için bir tik farklı oluşturulma zamanı reddedildi. `Idle` önceliği korundu. `Normal` önceliğinde uygulama ve bağımsız Windows geri okuması `BelowNormal` verdi. Tekrar denemede tek journal kaydı vardı. Geri alma sonrası Windows `Normal`, journal `Reverted` döndürdü. Geçici dizinde `MSBuild.exe` adını taşıyan ayrı bir süreç reddedildi. Yerel çıktı `artifacts/proc-02-priority-automatic.txt`.
+
+Ayrı bir koşuda aynı Framework MSBuild test projesi tamamlandı ve çıkış kodu 0 verdi. CLI, PID 16888 için bir süreç örneğinde 515,625 ms CPU ve `ok` durumu okudu. Yerel çıktı `artifacts/proc-02-framework-fixture.txt`.
+
+İlk koşuda UAC isteği iptal edildi. Sonraki yükseltilmiş oturumda [kurulu servis kabulü](#proc-02-ve-proc-04--kurulu-uygulama-kabulü--2026-12-03) geçti. Aşağıdaki komut, AdaptiveOS kurulu olmayan bir makinede geçici kurulumla aynı yaşam döngüsünü sınar.
+
+```powershell
+& .\tools\Test-Project.ps1 -WithService -RecordRevision *>&1 | Tee-Object artifacts\proc-02-service-priority.txt
+```
+
+### PROC-02 · Arka plan derleme işçisi seçimi · 2026-12-03
+
+`fd4611d` tabanlı çalışma ağacında Acer’ın 5 numaralı oturumunda gerçek SDK MSBuild işçisi çalıştırıldı. Saat 12:01:17’de (UTC+3) aynı servis örnekleyicisi ve Core seçicisi, 15.020,67 ms pencerede 734,375 ms CPU kullanan PID 29460’ı seçti. Oluşturulma zamanı Windows FILETIME 134407620628647445, ön plan PID’si 9524’tü. İşçi kapatılınca aynı ölçüm penceresi güncel süreç listesiyle tekrar karşılaştırıldı ve aday listesinde bu kimlik kalmadı. Bu ölçüm standart kullanıcı belirteciyle yapıldı. Yerel günlük `artifacts/proc-02-candidate-live.txt`.
+
+Aynı çalışma ağacında 12:02–12:04 arasında yükseltilmiş Windows PowerShell’den `tools\Test-Project.ps1 -WithService -RecordRevision` çalıştırıldı. Core 53/53, Windows 17/17. Agent yokken CLI `foreground-unavailable`, standart istemciyle `access-denied` döndürdü. Kurulu Agent ön plan PID’sini 9524 olarak bildirdi. CLI, LocalSystem servisi üzerinden ayrı MSBuild işçisini (PID 15968, FILETIME 134407622376358899, 750 ms CPU) buldu. İşçi kapanınca ikinci sorgudan çıktı. Test sonunda geçici servis, Agent görevi ve kurulum dizini kaldırıldı. Yerel günlük `artifacts/proc-02-service-20261203-120230.txt`. Aynı kontrol `just test-acer` içinde çalışır.
+
+### PROC-01 ve PROC-04 · Kurulu servis oturumu · 2026-12-03
+
+Yukarıdaki yükseltilmiş koşuda PROC-01’in canlı ETW testi, iki ayrı izleme oturumunda kendi çocuk sürecinin başlangıcını ve bitişini gözledi. Sonuç 2/2. PROC-04 için kurulu serviste `process-history` dizini ve ayrıntı sorgusu geçti. `f972127c-96cc-4131-96f5-c0fc9c22bd6c` penceresi sekiz süreç döndürdü. Standart kullanıcıda geçmiş sorgusu reddedildi. Tepside bir saat seçip görülen PID’yi karşılaştırma ve servisin boşta kaynak ölçümü bu koşuda yapılmadı. [Masaüstü kabul adımları](#proc-04--süreç-yükü-geçmişi--2026-12-03)
+
 ### PROC-02 · Süreç journal kurtarması · 2026-12-03
 
 Acer’da `8d6ba76` tabanlı çalışma ağacında test süreci ayarları uyguladı ve journal’ı kapattı. Ayrı bir kurtarma işlemi servisin açılış ve çevrimdışı kaldırmada kullandığı kayıt tablosuyla aynı dosyayı açtı. Süreç önceliği, bellek önceliği, G/Ç önceliği, EcoQoS ve default CPU Sets özgün değerlerine döndü. Test süreci değerleri Windows’tan tekrar okudu. Dışarıdan değiştirilen öncelik korundu ve kayıt `Conflict` oldu.

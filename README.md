@@ -67,12 +67,39 @@ Get-Content $history | ForEach-Object {
 
 ## Servisi ve agent’ı kurma ve kaldırma
 
+**Otomatik derleme kısma.** Tepsi menüsünde **Otomatik derleme kısma → Aç** seçeneği, aynı oturumdaki doğrulanmış arka plan derleme işçilerini izler. Yaklaşık 15 saniyelik bir ölçümde makine CPU’su en az %75 ve bir işçinin kullanımı bir mantıksal CPU’nun en az %65’i ise servis o işçinin önceliğini `Normal` değerinden `BelowNormal` değerine indirir. Makine %55’in veya işçi %20’nin altına indiğinde servis işçinin özgün önceliğini geri yükler. İşçi ön plana geçtiğinde Agent bildirimiyle geri alma başlar.
+
+Yükseltilmiş PowerShell’de `& $cli build-throttle` durumu, son ölçülen CPU yüzdesini ve kısılan işçi sayısını gösterir. `& $cli build-throttle on` açar, `& $cli build-throttle off` kapatıp otomatik ayarları geri alır. Seçim yeniden başlatmalar arasında saklanır. **Servis değişikliklerini geri al** otomasyonu da kapatır.
+
+Kurulu sürümle karşılaştırmayı yeniden yapmak için yükseltilmiş 64 bit Windows PowerShell’de `& .\tools\Compare-BuildThrottle.ps1` çalıştırın. Betik aynı varlık listesini kapalı, açık, açık ve kapalı sırasıyla derler. Her koşuda oluşan kaynak dosyasının SHA-256 değerini karşılaştırır. Her koşuda Windows’tan işçinin önceliğini ve EcoQoS değerini okur. Açık koşularda önceliğin düştüğünü ve derlemeden sonraki 35 saniyelik boşta bekleyişte geri geldiğini doğrular. Her iki kipte de EcoQoS’un bütün örneklerde başlangıç değerinde olmasını denetler. Bu bekleme derleme süresine dahil edilmez. Sonuçlar ve ham örnekler `artifacts/proc-03-*/` altında tutulur. Deney sonunda başlangıçtaki aç/kapa tercihi geri yüklenir.
+
+Normal kurulumun sonunda **Süreç yükü geçmişi** penceresi açılır. İlk 15 saniyelik ölçüm hazır olduğunda tablo dolar. Daha sonra saat yanındaki AdaptiveOS simgesine çift tıklayarak pencereyi tekrar açabilirsiniz. Sonraki oturum açılışlarında Agent tepside başlar.
+
 Kurulu Agent’ın tepsi menüsünde **Süreç yükü geçmişi** son 60 ölçümü listeler. Bir zamanı seçerek o pencerede CPU kullanan ilk beş ve G/Ç yapan ilk beş sürecin birleşimini inceleyin. **Yenile** yeni zamanları getirir. Servis geçmişi yaklaşık 15 dakika boyunca bellekte tutar. Servis yeniden başlayınca yeni geçmiş başlar. Makine genelindeki geçmiş için yükseltilmiş oturum gerekir.
 
 ```powershell
 $index = & $cli process-history | ConvertFrom-Json
 if ($index.history.Count) { & $cli process-history $index.history[0].id }
 ```
+
+Kurulu Agent ve servisle, aynı masaüstü oturumunda yükseltilmiş PowerShell’den `& $cli process-candidates` çalıştırın. `candidates.processes`, son ölçümde CPU kullanmış ve hâlâ çalışan arka plan derleme işçilerinden en çok CPU kullanan 10’unu gösterir. İlk sürüm MSBuild, VBCSCompiler, csc ve vbc yürütülebilirlerini tanır. Önizleme salt okunurdur.
+
+Boş liste ölçümün tamamlandığını ve uygun işçi bulunmadığını gösterir. `sample-unavailable` alırsanız yeni 15 saniyelik ölçümü bekleyin. `foreground-unavailable` durumunda aynı oturumda `& $cli session-status` ile Agent’ın ön plan bildirimini kontrol edin.
+
+**Bir derleme işçisinin önceliğini düşürmek için** listeden PID’sini seçin. Aşağıdaki komutlar aynı oturumda yükseltilmiş PowerShell ile çalışır.
+
+```powershell
+$workers = (& $cli process-candidates | ConvertFrom-Json).candidates.processes
+$workers | Format-Table pid, name, cpuMs, startedUtc
+$chosenPid = [int](Read-Host 'Listeden işçi PID’si')
+$worker = $workers | Where-Object pid -eq $chosenPid
+if ($null -ne $worker) {
+    $created = ([DateTimeOffset]$worker.startedUtc).ToFileTime()
+    & $cli process-lower-priority $worker.pid $created
+}
+```
+
+Servis isteği geldiğinde aday listesini tekrar hesaplar. Yazım Windows’un .NET Framework dizinlerindeki MSBuild, csc ve vbc ile 64 bit Program Files altındaki standart .NET SDK sürüm dizinlerinin derleme işçilerine açıktır. Projeye özel SDK’daki işçiler önizlemede görünür ve yazım isteğinde `worker-image-unverified` döndürür. Başarılı yanıtta `workerPriority.priorityClass` değeri `BelowNormal` olur. Servis önceliği değiştirdiğinde journal kaydının kimliğini de döndürür. Başlangıç önceliği zaten `BelowNormal` ise yeni kayıt açılmaz. `& $cli restore-all` bütün etkin değişiklikleri journal üzerinden geri alır.
 
 Güvendiğiniz bir proje kopyasının kökünde 64 bit PowerShell’i yönetici olarak açın. Kurucu uyumlu SDK ile Release çıktısı alır. Servis için makine genelinde 64 bit .NET 10 Runtime, WPF agent’ı için 64 bit .NET 10 Desktop Runtime gerekir. Kurulum hesabı masaüstünde oturum açmış olmalıdır. Yalnız servis kurulumu için `-ServiceOnly` kullanın.
 
@@ -83,7 +110,7 @@ Güvendiğiniz bir proje kopyasının kökünde 64 bit PowerShell’i yönetici 
 & .\tools\Uninstall-AdaptiveOS.ps1
 ```
 
-`service-status` ve `session-status` yerel etkileşimli oturumdan çalışır. Geri alma doğrulanınca kaldırıcı görevi, servis kaydını ve kurulum klasörünü siler. Acil geri alma için **Ctrl+Alt+Shift+R**, tepsi menüsündeki **Tümünü geri al** veya yükseltilmiş PowerShell’de `& $cli restore-all` kullanılır. Güvenli moddan çıkış komutu `& $cli service-reset-safe-mode` şeklindedir.
+`service-status` ve `session-status` yerel etkileşimli oturumdan çalışır. Geri alma doğrulanınca kaldırıcı görevi, servis kaydını ve kurulum klasörünü siler. Acil geri alma için **Ctrl+Alt+Shift+R**, tepsi menüsündeki **Servis değişikliklerini geri al** veya yükseltilmiş PowerShell’de `& $cli restore-all` kullanılır. Güvenli moddan çıkış komutu `& $cli service-reset-safe-mode` şeklindedir.
 
 ## Geliştirirken doğrulama
 

@@ -21,12 +21,14 @@ public static class ServicePipeClient
         PipeAccessRights.ReadAttributes | PipeAccessRights.ReadPermissions | PipeAccessRights.Synchronize;
 
     public static async Task<ServiceResponse> RequestAsync(ServiceCommand command, CancellationToken stop,
-        SessionObservation? observation = null, Guid? historyId = null)
+        SessionObservation? observation = null, Guid? historyId = null, WorkerInstance? worker = null)
     {
         if ((command == ServiceCommand.SessionUpdate) != (observation is not null))
             throw new ArgumentException("Only a session update accepts an observation.", nameof(observation));
         if ((command == ServiceCommand.ProcessHistory) != historyId.HasValue)
             throw new ArgumentException("History requests require a window identifier.", nameof(historyId));
+        if ((command == ServiceCommand.LowerWorkerPriority) != (worker != null))
+            throw new ArgumentException("Priority requests require a worker identity.", nameof(worker));
 
         using var requestTimeout = CancellationTokenSource.CreateLinkedTokenSource(stop);
         requestTimeout.CancelAfter(RequestTimeout);
@@ -47,6 +49,7 @@ public static class ServicePipeClient
                 await client.WriteAsync(payload, token).ConfigureAwait(false);
             }
             if (historyId.HasValue) await client.WriteAsync(historyId.Value.ToByteArray(), token).ConfigureAwait(false);
+            if (worker != null) await client.WriteAsync(worker.Encode(), token).ConfigureAwait(false);
             var header = new byte[sizeof(int)];
             await client.ReadExactlyAsync(header, token).ConfigureAwait(false);
             int length = BinaryPrimitives.ReadInt32LittleEndian(header);

@@ -25,6 +25,66 @@ function Assert-Restored {
     }
 }
 
+function Test-ProcessCandidates {
+    $root = Split-Path $PSScriptRoot
+    $workerExe = Join-Path ([Environment]::GetFolderPath('Windows')) 'Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe'
+    $fixture = Join-Path $root 'tests\fixtures\CandidateBuild.proj'
+    $start = [Diagnostics.ProcessStartInfo]::new($workerExe, ('-nologo -nr:false "{0}"' -f $fixture))
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $worker = [Diagnostics.Process]::Start($start)
+    try {
+        $created = $worker.StartTime.ToFileTimeUtc()
+        $deadline = [DateTime]::UtcNow.AddSeconds(40)
+        do {
+            if ($worker.HasExited) { throw "MSBuild fixture exited early (code $($worker.ExitCode))." }
+            $preview = & $machineDotnet $cli process-candidates | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -and $preview.error -ne 'sample-unavailable') {
+                throw "Candidate preview failed: $($preview.error)"
+            }
+            $result = $preview.candidates
+            $match = $result.processes | Where-Object {
+                $_.pid -eq $worker.Id -and ([DateTimeOffset]$_.startedUtc).ToFileTime() -eq $created
+            }
+            if ($match) { break }
+            Start-Sleep -Milliseconds 500
+        } while ([DateTime]::UtcNow -lt $deadline)
+        if (-not $match -or $match.cpuMs -le 0 -or $result.sessionId -ne $worker.SessionId -or
+            $result.foregroundProcessId -in $result.processes.pid) { throw 'MSBuild candidate identity or foreground exclusion failed.' }
+        Write-Output "PROC-02 MSBuild candidate verified: PID=$($worker.Id), created=$created, CPU ms=$($match.cpuMs)."
+        $wrongTime = ($created - 1).ToString()
+        $stale = & $machineDotnet $cli process-lower-priority $worker.Id $wrongTime | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 1 -or $stale.error -ne 'worker-not-selected') { throw 'Stale worker identity accepted.' }
+        $original = $worker.PriorityClass
+        if ($original -ne 'Normal') { throw "Unexpected fixture priority $original." }
+        $change = (Invoke-AgentCli -Command 'process-lower-priority', $worker.Id, $created).workerPriority
+        $worker.Refresh()
+        $applied = $worker.PriorityClass
+        if ($applied -ne 'BelowNormal' -or $change.priorityClass -ne $applied -or -not $change.journalEntryId) {
+            throw "Worker readback or journal entry missing (priority $applied)."
+        }
+        $retry = (Invoke-AgentCli -Command 'process-lower-priority', $worker.Id, $created).workerPriority
+        if ($retry.journalEntryId -ne $change.journalEntryId) { throw 'Retry changed the journal entry.' }
+        if ((Invoke-AgentCli 'service-status').state.activeEntries -ne 1) { throw 'Duplicate or missing priority entry.' }
+        Invoke-AgentCli 'restore-all' | Out-Null
+        Assert-Restored
+        $worker.Refresh()
+        if ($worker.PriorityClass -ne $original) { throw 'Worker priority did not return to its original value.' }
+        Write-Output "PROC-02 service priority verified: PID=$($worker.Id), created=$created, $original -> $applied -> $($worker.PriorityClass)."
+    }
+    finally {
+        try {
+            if (-not $worker.HasExited) { $worker.Kill() }
+            $worker.WaitForExit()
+        }
+        finally { $worker.Dispose() }
+    }
+    $after = (Invoke-AgentCli 'process-candidates').candidates
+    if ($after.processes | Where-Object { $_.pid -eq $match.pid -and $_.startedUtc -eq $match.startedUtc }) {
+        throw 'Exited MSBuild worker still listed.'
+    }
+}
+
 if (-not ('AdaptiveOS.Validation.AgentHotKeyWindow' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
@@ -153,6 +213,7 @@ try {
     }
     Assert-Restored
     Write-Output 'Agent WM_HOTKEY rollback verified against the journal and marker.'
+    Test-ProcessCandidates
 
     if ($ObserveHistory) {
         $deadline = [DateTime]::UtcNow.AddSeconds(60)

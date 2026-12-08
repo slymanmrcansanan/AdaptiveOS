@@ -45,7 +45,8 @@ public sealed class ChangeJournal : IDisposable
     }
 
     /// <summary>Returns null when the target already has the value and the journal has no ownership.</summary>
-    public JournalEntry? Apply(string module, JournalTarget target, string value, string owner)
+    public JournalEntry? Apply(string module, JournalTarget target, string value, string owner,
+        string? expectedOriginal = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(module);
         ArgumentNullException.ThrowIfNull(target);
@@ -71,18 +72,21 @@ public sealed class ChangeJournal : IDisposable
 
             string original = actuator.Read(target) ?? throw new InvalidOperationException("The resource is unavailable.");
             if (original == value) return null;
+            if (expectedOriginal != null && original != expectedOriginal)
+                throw new InvalidOperationException("The original value does not match the requested transition.");
 
             index = entries.Count;
             var pending = new JournalEntry(Guid.NewGuid(), module, target, original, value, owner,
                 DateTimeOffset.UtcNow, JournalState.Pending);
             Commit(index, pending);
 
-            if (actuator.Read(target) != original)
-                return SetState(index, pending, JournalState.Conflict);
+            string? beforeWrite = actuator.Read(target);
+            if (beforeWrite != original)
+                return SetState(index, pending, beforeWrite is null ? JournalState.Reverted : JournalState.Conflict);
 
             actuator.Write(target, value);
             string? current = actuator.Read(target);
-            var state = current == value ? JournalState.Applied
+            var state = current is null ? JournalState.Reverted : current == value ? JournalState.Applied
                 : current == original ? JournalState.Failed : JournalState.Conflict;
             return SetState(index, pending, state);
         }
@@ -102,7 +106,15 @@ public sealed class ChangeJournal : IDisposable
         }
     }
 
-    public void RestoreAll()
+    public void RestoreAll() => RestoreMatching(null, null);
+
+    public void RestoreOwned(string owner, string? identity = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(owner);
+        RestoreMatching(owner, identity);
+    }
+
+    private void RestoreMatching(string? owner, string? identity)
     {
         lock (gate)
         {
@@ -111,7 +123,8 @@ public sealed class ChangeJournal : IDisposable
             for (int index = entries.Count - 1; index >= 0; index--)
             {
                 var entry = entries[index];
-                if (!IsActive(entry)) continue;
+                if (!IsActive(entry) || (owner != null && entry.Owner != owner) ||
+                    (identity != null && entry.Target.Identity != identity)) continue;
                 try { Restore(index, entry); }
                 catch (Exception error) { failures.Add(error); }
             }

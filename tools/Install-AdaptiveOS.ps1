@@ -64,6 +64,9 @@ try {
         [IO.File]::WriteAllBytes($installedLauncher, [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $launcher)))
     }
     New-Item -ItemType Directory -Path (Join-Path $stagingPath 'data') | Out-Null
+    if (-not $ServiceOnly -and -not $Validation) {
+        [IO.File]::WriteAllText((Join-Path $stagingPath 'data\show-history-once'), '')
+    }
     [IO.Directory]::Move($stagingPath, $installPath)
     $created = $true
 

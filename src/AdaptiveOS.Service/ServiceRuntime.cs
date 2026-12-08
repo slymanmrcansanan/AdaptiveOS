@@ -17,8 +17,11 @@ internal sealed class ServiceRuntime(bool validation)
     private static readonly string CrashPath = Path.Combine(Data, "run-state");
     private static readonly string MarkerPath = Path.Combine(Data, "validation-marker");
     private readonly Dictionary<uint, (Process Reporter, SessionState State)> sessions = [];
+    private readonly object runtimeGate = new();
+    private readonly AutomaticBuildThrottle throttle = new(Path.Combine(Data, "build-throttle.enabled"));
     private TelemetrySample? latest;
     private readonly ProcessHistory history = new();
+    private ProcessActivitySample? latestActivity;
     private volatile bool historyUnavailable;
     private bool safeMode;
     private int crashes;
@@ -34,14 +37,23 @@ internal sealed class ServiceRuntime(bool validation)
         safeMode = crashes == CrashLimit;
         WriteCrashMarker(safeMode ? SafeModeMarker : crashes + 1);
 
-        if (safeMode) journal.RestoreAll();
-        else journal.Reconcile();
+        if (safeMode)
+        {
+            throttle.SetEnabled(journal, false);
+            journal.RestoreAll();
+        }
+        else
+        {
+            throttle.ReleaseAll(journal);
+            journal.Reconcile();
+        }
 
         using var pipe = new ServicePipe();
         try { RunWorkersAsync(pipe, journal, ready, stop).GetAwaiter().GetResult(); }
         finally
         {
             foreach (var (reporter, _) in sessions.Values) reporter.Dispose();
+            throttle.ReleaseAll(journal);
         }
         if (!safeMode) WriteCrashMarker(0);
     }
@@ -63,9 +75,19 @@ internal sealed class ServiceRuntime(bool validation)
     private async Task RunWorkersAsync(ServicePipe pipe, ChangeJournal journal, Action ready, CancellationToken stop)
     {
         using var workers = CancellationTokenSource.CreateLinkedTokenSource(stop);
-        var pipeTask = pipe.ServeAsync((command, administrator, session, observation, historyId) =>
-            Handle(journal, command, administrator, session, observation, historyId), workers.Token);
-        var historyTask = Task.Run(() => RecordProcessHistory(workers.Token));
+        var pipeTask = pipe.ServeAsync((command, administrator, session, observation, historyId, worker) =>
+        {
+            lock (runtimeGate)
+            {
+                try { return Handle(journal, command, administrator, session, observation, historyId, worker); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or AggregateException or System.ComponentModel.Win32Exception)
+                {
+                    Console.Error.WriteLine(e);
+                    return new("journal-operation-failed");
+                }
+            }
+        }, workers.Token);
+        var historyTask = Task.Run(() => RecordProcessHistory(journal, workers.Token));
         var telemetryTask = Task.Run(() => TelemetryMonitor.Run(null, true, workers.Token,
             sample => Volatile.Write(ref latest, sample)));
         try
@@ -84,29 +106,49 @@ internal sealed class ServiceRuntime(bool validation)
             throw new InvalidOperationException("A service worker stopped unexpectedly.");
     }
 
-    private void RecordProcessHistory(CancellationToken stop)
+    private void RecordProcessHistory(ChangeJournal journal, CancellationToken stop)
     {
         while (!stop.IsCancellationRequested)
         {
             try
             {
-                foreach (var sample in WindowsProcessSensor.WatchHistory(null, stop))
+                foreach (var sample in WindowsProcessSensor.WatchHistory(null, stop, (window, current, cpu) =>
+                {
+                    lock (runtimeGate)
+                    {
+                        if (!safeMode && !stop.IsCancellationRequested)
+                            throttle.Observe(journal, window, current, cpu,
+                                sessions.Values.Where(pair => !pair.Reporter.HasExited).Select(pair => pair.State));
+                    }
+                }))
                 {
                     history.Record(sample);
+                    Volatile.Write(ref latestActivity, sample);
                     historyUnavailable = false;
                 }
             }
-            catch (Exception error) when (error is IOException or InvalidDataException or OverflowException or ArgumentException)
+            catch (Exception error) when (error is IOException or InvalidDataException or OverflowException or ArgumentException or
+                AggregateException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
             {
                 historyUnavailable = true;
+                Volatile.Write(ref latestActivity, null);
+                lock (runtimeGate) throttle.ReleaseAll(journal);
                 stop.WaitHandle.WaitOne(TimeSpan.FromSeconds(15));
             }
         }
     }
 
     private ServiceResponse Handle(ChangeJournal journal, ServiceCommand command, bool administrator,
-        ServicePipe.PipeSession? session, SessionObservation? observation, Guid? historyId)
+        ServicePipe.PipeSession? session, SessionObservation? observation, Guid? historyId, WorkerInstance? worker)
     {
+        if (command is ServiceCommand.BuildThrottleStatus or ServiceCommand.EnableBuildThrottle or ServiceCommand.DisableBuildThrottle)
+        {
+            if (!administrator) return new("access-denied");
+            if (command == ServiceCommand.EnableBuildThrottle && safeMode) return new("safe-mode");
+            if (command != ServiceCommand.BuildThrottleStatus)
+                throttle.SetEnabled(journal, command == ServiceCommand.EnableBuildThrottle);
+            return new(null, BuildThrottle: throttle.Status);
+        }
         if (command == ServiceCommand.ProcessHistory)
         {
             if (!administrator) return new("access-denied");
@@ -115,8 +157,9 @@ internal sealed class ServiceRuntime(bool validation)
             if (!historyUnavailable) return result;
             return result.History is { Count: 0 } ? new("history-unavailable") : result with { HistoryDelayed = true };
         }
-        if (command is ServiceCommand.SessionStatus or ServiceCommand.SessionUpdate)
-            return HandleSession(command, administrator, session, observation);
+        if (command is ServiceCommand.SessionStatus or ServiceCommand.SessionUpdate or
+            ServiceCommand.ProcessCandidates or ServiceCommand.LowerWorkerPriority)
+            return HandleSession(journal, command, administrator, session, observation, worker);
 
         if (command != ServiceCommand.Status)
         {
@@ -139,6 +182,9 @@ internal sealed class ServiceRuntime(bool validation)
                         journal.Apply(ValidationModule, ValidationTarget, "present", ValidationModule);
                         break;
                     case ServiceCommand.RestoreAll:
+                        throttle.SetEnabled(journal, false);
+                        journal.RestoreAll();
+                        break;
                     case ServiceCommand.ValidationRestore when validation:
                         journal.RestoreAll();
                         break;
@@ -161,11 +207,12 @@ internal sealed class ServiceRuntime(bool validation)
             validation ? ValidationMarker.Exists() : null, Volatile.Read(ref latest)));
     }
 
-    private ServiceResponse HandleSession(ServiceCommand command, bool administrator,
-        ServicePipe.PipeSession? session, SessionObservation? observation)
+    private ServiceResponse HandleSession(ChangeJournal journal, ServiceCommand command, bool administrator,
+        ServicePipe.PipeSession? session, SessionObservation? observation, WorkerInstance? worker)
     {
-        if (session is null || (command == ServiceCommand.SessionUpdate && !administrator))
+        if (session is null || (command != ServiceCommand.SessionStatus && !administrator))
             return new("access-denied");
+        if (command == ServiceCommand.LowerWorkerPriority && safeMode) return new("safe-mode");
 
         foreach (uint id in sessions.Keys.ToArray())
         {
@@ -178,8 +225,28 @@ internal sealed class ServiceRuntime(bool validation)
         bool hasPrevious = sessions.TryGetValue(session.SessionId, out var previous);
         if (command == ServiceCommand.SessionStatus)
             return new(null, Session: hasPrevious ? previous.State : null);
+        if (command is ServiceCommand.ProcessCandidates or ServiceCommand.LowerWorkerPriority)
+        {
+            if (!hasPrevious) return new("foreground-unavailable");
+            var activity = Volatile.Read(ref latestActivity);
+            try
+            {
+                var current = WindowsProcessSensor.ReadSnapshot();
+                var selection = ProcessCandidatePreview.Select(previous.State, activity, current.Processes, current.Utc);
+                if (command == ServiceCommand.ProcessCandidates || selection.Candidates is null) return selection;
+                if (worker == null || !selection.Candidates.Processes.Any(p =>
+                    p.Pid == worker.Pid && p.StartedUtc.ToFileTime() == worker.CreatedFileTime))
+                    return new("worker-not-selected");
+                return BuildWorkerPriority.Lower(journal, worker);
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or ArgumentException or OverflowException)
+            {
+                return new("sample-unavailable");
+            }
+        }
 
         if (observation is null) return new("invalid-request");
+        throttle.OnForeground(journal, session.SessionId, observation.ForegroundProcessId);
         var state = new SessionState(session.SessionId, session.ProcessId, DateTimeOffset.UtcNow, observation);
         if (hasPrevious && previous.State.AgentProcessId == session.ProcessId)
         {

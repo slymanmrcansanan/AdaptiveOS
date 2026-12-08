@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Shared paths and SCM operations for the installer, uninstaller and Acer test.
+Add-Type -AssemblyName System.ServiceProcess
 $programFiles = [Environment]::GetFolderPath('ProgramFiles')
 $installPath = Join-Path $programFiles 'AdaptiveOS'
 $serviceDll = Join-Path $installPath 'AdaptiveOS.Service.dll'

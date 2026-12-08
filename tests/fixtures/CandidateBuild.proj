@@ -1,0 +1,25 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<Project DefaultTargets="Measure" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Keep this MSBuild instance alive across two 15-second sample boundaries. -->
+  <PropertyGroup>
+    <FixtureFactory>RoslynCodeTaskFactory</FixtureFactory>
+    <FixtureAssembly>Microsoft.Build.Tasks.Core.dll</FixtureAssembly>
+    <FixtureFactory Condition="'$(MSBuildRuntimeType)' == ''">CodeTaskFactory</FixtureFactory>
+    <FixtureAssembly Condition="'$(MSBuildRuntimeType)' == ''">Microsoft.Build.Tasks.v4.0.dll</FixtureAssembly>
+  </PropertyGroup>
+  <UsingTask TaskName="MeasuredBuildWork" TaskFactory="$(FixtureFactory)" AssemblyFile="$(MSBuildToolsPath)/$(FixtureAssembly)">
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while (timer.Elapsed < TimeSpan.FromSeconds(45))
+        {
+            System.Threading.Thread.SpinWait(50000);
+            System.Threading.Thread.Sleep(50);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="Measure">
+    <MeasuredBuildWork />
+  </Target>
+</Project>

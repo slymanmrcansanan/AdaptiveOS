@@ -12,6 +12,35 @@
 
 - Tepsiye hesap bazında AppX denetimi, tek tek seçimle kaldırma ve uygulamaya özel Store geri yükleme bağlantısı eklendi. [Acer doğrulaması](HARDWARE.md#dbl-acer-appx)
 
+## PROC-03 · Gerçek çözüm derlemesi ve video · 2026-12-04
+
+- Acer’da AdaptiveOS çözümü arka planda yeniden derlenirken Edge’de 1080p video oynatıldı. Dört açık ve dört kapalı koşunun hiçbirinde kural müdahale etmedi veya tarayıcı kare düşürmedi. [Süreler ve servis kanıtı](HARDWARE.md#proc-03-adaptiveos-video)
+
+## PROC-03 · Yalnız öncelikle derleme kısma · 2026-12-03
+
+- Otomatik kural, arka plan derleme işçisinin önceliğini `BelowNormal` yapar. EcoQoS seçimi işçiye aittir. Servis, eski sürümün açık kalmış otomatik EcoQoS kayıtlarını başlangıçta geri alabilir.
+- Acer’da aynı dört koşu tekrarlandı. Kapalıyken ortalama 75,603 s süren derleme, yalnız öncelik açıkken 71,004 s sürdü. İki açık koşuda da yük düşünce öncelik geri geldi. [Cihaz kaydı](HARDWARE.md#proc-03--yalnız-öncelikle-derleme-kısma--2026-12-03)
+
+## PROC-03 · Otomatik derleme kısma · 2026-12-03
+
+- İlk sürüm, sürdürülen CPU yükünde doğruladığı arka plan derleme işçisine düşük öncelik ve EcoQoS uyguluyordu. Yük düşünce, işçi ön plana geçince veya kullanıcı modu kapatınca kendi kayıtlarını geri alıyordu. Tepsi menüsüne aç/kapat ve CLI’ye `build-throttle` eklendi.
+- Acer’da 87,711 saniyelik derlemede aynı işçinin kısılması ve geri alınması gözlendi. Kısa derleme müdahalesiz tamamlandı. [Cihaz ölçümü](HARDWARE.md#proc-03--otomatik-derleme-kısma--2026-12-03)
+- Dört sabit iş yükü koşusunda kısma açıkken derleme ortalama %27,8 uzadı. Ön plan mesajının koşu p95 ortalaması 0,020 ms azaldı. İki açık koşuda da işçi ayarları yük bitince geri geldi.
+
+## Kurulu tepsi uygulaması ve süreç motoru kabulü · 2026-12-03
+
+- Acer’da normal servis ve tepsi kuruldu. İlk kurulumda süreç yükü geçmişi açılıyor ve ilk örnek gelince tablo doluyor. Tepsi simgesine çift tıklayarak aynı pencere tekrar açılabilir. Önceki zaman diliminin bütün PID’leri servis yanıtıyla eşleşti.
+- Kurulu serviste MSBuild işçisinin önceliğini düşürüp geri alma geçti. PROC-02 ve PROC-04 tamamlandı. [Cihaz kaydı](HARDWARE.md#proc-02-ve-proc-04--kurulu-uygulama-kabulü--2026-12-03)
+
+## PROC-02 · Derleme işçisi önceliği · 2026-12-03
+
+- `process-lower-priority` seçili işçinin kurulu dosya yolunu, süreç kimliğini ve Windows koruma durumunu denetler. Journal, `Normal → BelowNormal` geçişini kaydeder ve işçi uygulama sırasında kapanırsa kaydı kapatır. Acer’da Windows geri okuması, yeniden deneme ve özgün önceliğin geri alınması doğrulandı. Kurulu servis kabulü Doğrulamada. [Cihaz kaydı](HARDWARE.md#proc-02--derleme-işçisi-önceliği--2026-12-03)
+
+## PROC-02 · Arka plan derleme işçisi seçimi · 2026-12-03
+
+- `process-candidates` komutu, servis örneğindeki CPU süresine göre aynı oturumun arka plan derleme işçilerini listeler. Ön plan, kapanmış süreç, yeniden kullanılmış PID ve eksik ölçüm regresyonları eklendi. Kurulu servisle canlı MSBuild işçisinin seçilmesi ve kapanınca elenmesi Acer’da doğrulandı. [Seçim deneyi](HARDWARE.md#proc-02--arka-plan-derleme-işçisi-seçimi--2026-12-03)
+- PROC-01’in canlı ETW kabulü iki koşuda geçti. PROC-04’ün servis geçmişi ve erişim denetimi doğrulandı. [Toplu oturum](HARDWARE.md#proc-01-ve-proc-04--kurulu-servis-oturumu--2026-12-03)
+
 ## PROC-02 · Süreç journal kurtarması · 2026-12-03
 
 - Servis başlangıç, panik geri alma ve çevrimdışı kaldırma yollarında kayıtlı süreci PID ve oluşturulma zamanıyla yeniden doğrular. Acer’da ayrı kurtarma işlemi beş ayarı geri aldı. Kapanmış hedef, eski PID kimliği ve dış değişiklik regresyonları geçti. [Cihaz kaydı](HARDWARE.md#proc-02--süreç-journal-kurtarması--2026-12-03)

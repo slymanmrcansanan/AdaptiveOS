@@ -54,20 +54,21 @@
         <ul class="cards">
           <li class="card" id="DBL-01"><span class="id">DBL-01</span><h3>Salt okunur denetim</h3><p>Acer’da 65 masaüstü programı, 22 paketli uygulama ve ayrı görünümde 98 diğer paket ve bileşen listelendi. Provizyon, servis, görev, başlangıç, özellik ve politika envanteri ile Win11Debloat, WinUtil ve Sophia karşılaştırmaları açık. <a href="HARDWARE.md#dbl-acer-installed-apps">Acer kanıtı</a></p></li>
           <li class="card" id="DBL-03"><span class="id">DBL-03</span><h3>Profiller, uygulama ve geri yükleme</h3><p>57 masaüstü programı ve dokuz AppX uygulaması doğrudan seçilebiliyor. Geçici masaüstü programı kaldırılıp yeniden kaydedildi. Canlı Store kaldırma ve yeniden kurulum çevrimi, diğer profiller ve Windows Update sonrası rapor açık. <a href="HARDWARE.md#dbl-acer-desktop-remove">Masaüstü kaldırma</a> · <a href="HARDWARE.md#dbl-acer-appx">AppX testleri</a></p></li>
-          <li class="card" id="PROC-02"><span class="id">PROC-02</span><h3>Süreç eyleyicisi</h3><p>Süreç, G/Ç ve bellek öncelikleri, EcoQoS ve CPU Sets geri alındı. Sahipli işçide affinity ve Job Object CPU tavanı doğrulandı. Servis journal kurtarması ayrı işlemde sınandı. Otomatik hedef seçimi, korunan süreçleri eleme ve kurulu serviste kabul açık. <a href="HARDWARE.md#proc-02--süreç-journal-kurtarması--2026-12-03">Kurtarma deneyi</a>. <a href="HARDWARE.md#proc-02--öncelik-sınıfı--2026-12-03">Öncelik deneyi</a> · <a href="HARDWARE.md#proc-02--sahipli-işçide-cpu-tavanı-ve-affinity--2026-12-03">CPU tavanı</a></p></li>
+          <li class="card" id="PROC-03"><span class="id">PROC-03</span><h3>Arka plan kısma ve kurallar</h3><p>Uzun deney derlemesinde öncelik düştü ve geri geldi. AdaptiveOS çözümü ve 1080p video ile sekiz kısa koşuda müdahale ve kare kaybı sıfırdı. Kullanıcı kural dosyası ve uzun süren gerçek bir iş yükünde etki açık. <a href="HARDWARE.md#proc-03-adaptiveos-video">AdaptiveOS ve video ölçümü</a> · <a href="HARDWARE.md#proc-03--yalnız-öncelikle-derleme-kısma--2026-12-03">Uzun derleme deneyi</a></p></li>
           <li class="card" id="AC-01"><span class="id">AC-01</span><h3>Anti-cheat algılama ve koruma</h3><p>Servis/sürücü denetimi Acer’da doğrulandı. Süreç eyleyicilerinde korunan hedefleri, debloat işlemlerinde anti-cheat servislerini dışlama ve oyun başına IFEO önceliği açık. Valorant ve bir EA oyununda motor açıkken maç doğrulaması bekleniyor. <a href="HARDWARE.md#ac-01--servis-ve-sürücü-envanteri--2026-12-03">Cihaz kanıtı</a> · <a href="SAFETY.md#anti-cheat-uyumu">Kurallar</a></p></li>
         </ul>
       </section>
       <section class="lane check" id="dogrulama" aria-labelledby="dogrulama-title">
         <h2 id="dogrulama-title">Doğrulamada</h2>
         <ul class="cards">
-          <li class="card" id="PROC-04"><span class="id">PROC-04</span><h3>Süreç yükü geçmişi</h3><p>Servis son 60 pencereyi tutar. CLI ve tepsi menüsünde seçili pencerenin CPU ve G/Ç sıralaması gösterilir. Kurulu serviste geçmiş sorgusu, standart kullanıcıya erişim reddi ve tepside pencere seçimi doğrulanacak. <a href="HARDWARE.md#proc-04--süreç-yükü-geçmişi--2026-12-03">Acer kabul adımları</a></p></li>
-          <li class="card" id="PROC-01"><span class="id">PROC-01</span><h3>Süreç sensörü</h3><p>CPU ve G/Ç örneği Acer’da doğrulandı. ETW başlangıç/bitiş ve kayıp sonrası tam tarama eklendi. Standart oturumda StartTraceW hata 5 verdi. Yükseltilmiş Acer testinde aynı çocuk sürecin iki olayı ve oturumun yeniden açılması bekleniyor. <a href="HARDWARE.md#proc-01--etw-cihaz-kontrolü--2026-12-03">Koşu ve devam koşulu</a></p></li>
         </ul>
       </section>
       <section class="lane done" id="tamam" aria-labelledby="tamam-title">
         <h2 id="tamam-title">Tamamlandı</h2>
         <ul class="cards">
+          <li class="card" id="PROC-04"><span class="id">PROC-04</span><h3>Süreç yükü geçmişi</h3><p>Kurulu tepsi penceresinde önceki bir ölçüm seçildi. Görünen yedi PID, aynı ölçümün servis kaydıyla eşleşti. <a href="HARDWARE.md#proc-02-ve-proc-04--kurulu-uygulama-kabulü--2026-12-03">Acer masaüstü kabulü</a></p></li>
+          <li class="card" id="PROC-02"><span class="id">PROC-02</span><h3>Süreç eyleyicisi</h3><p>Servis seçtiği MSBuild işçisinin önceliğini düşürdü, tekrar isteğinde aynı journal kaydını kullandı ve özgün önceliği geri yükledi. <a href="HARDWARE.md#proc-02-ve-proc-04--kurulu-uygulama-kabulü--2026-12-03">Kurulu servis kabulü</a> · <a href="HARDWARE.md#proc-02--süreç-journal-kurtarması--2026-12-03">Kurtarma</a> · <a href="HARDWARE.md#proc-02--sahipli-işçide-cpu-tavanı-ve-affinity--2026-12-03">İşçi tavanı</a></p></li>
+          <li class="card" id="PROC-01"><span class="id">PROC-01</span><h3>Süreç sensörü</h3><p>CPU ve G/Ç örneği, ETW kayıp sayacı değişince yeniden tarama ve iki ayrı canlı oturumda çocuk sürecin başlangıcı ve bitişi Acer’da doğrulandı. <a href="HARDWARE.md#proc-01-ve-proc-04--kurulu-servis-oturumu--2026-12-03">Canlı ETW kabulü</a> · <a href="HARDWARE.md#proc-01--etw-cihaz-kontrolü--2026-12-03">Kayıp sayacı testi</a> · <a href="HARDWARE.md#proc-01--süreç-ölçümü--2026-12-03">Sayaç ölçümleri</a></p></li>
           <li class="card" id="F2-01"><span class="id">F2-01</span><h3>Priz → pil → priz geçişini doğrula</h3><p>Acer her iki geçişte de güç bildirimi aldı. Kaynak sırasıyla <code>offline</code> ve <code>online</code>, bildirim hata kodu iki örnekte de 0 oldu. <a href="HARDWARE.md#f2-01-ve-f2-03--acer-doğrulaması--2026-12-03">Geçiş örnekleri</a></p></li>
           <li class="card" id="F2-02"><span class="id">F2-02</span><h3>Uykudan sonraki ilk örneği sına</h3><p>Acer’da ilk uyanış örneği 90.960,3 ms pencere ve <code>cpuStatus=ok</code> verdi. İzleme 1 ve 5 saniyelik normal aralıklara döndü. <a href="HARDWARE.md#f2--acer-toplu-koşusu--2026-12-03">Acer doğrulaması</a></p></li>
           <li class="card" id="F2-03"><span class="id">F2-03</span><h3>Uzun pil ve priz koşularını karşılaştır</h3><p>Boşta sistem CPU’su izleyici açıkken ve kapalıyken pilde %8,44 ve %7,98, prizde %5,02 ve %4,90 ölçüldü. <a href="HARDWARE.md#f2-01-ve-f2-03--acer-doğrulaması--2026-12-03">Pil ve priz karşılaştırması</a></p></li>
@@ -93,10 +94,6 @@
     </section>
     <section class="later" id="bekleyen">
       <h2>Sonraki fazlarda bekleyen işler</h2>
-      <h3 class="group">Faz 3 · Süreç motoru</h3>
-      <ul class="cards">
-        <li class="card" id="PROC-03"><span class="id">PROC-03</span><h3>Arka plan kısma ve kurallar</h3><p>ProBalance benzeri geçici kısma: ön plan dışı süreç belirli süre yüksek CPU kullanırsa EcoQoS + düşük öncelik, normale dönünce geri. Kullanıcı kural dosyası (süreç adı, yol, senaryo, eylem). Karışık yükte motor kapalı/açık ölçülür.</p></li>
-      </ul>
       <h3 class="group">Faz 4 · Güç motoru</h3>
       <ul class="cards">
         <li class="card" id="PWR-01"><span class="id">PWR-01</span><h3>AdaptiveOS güç şemaları</h3><p><code>PowerDuplicateScheme</code> ile Sessiz / Dengeli / Performans. Boost modu, en yüksek işlemci durumu, EPP ve çekirdek park AC/DC ayrı yazılır, geri okunur. Kullanıcının planı değişmez, geri alma özgün GUID’ye dönüş. Eski F4-01 burada.</p></li>

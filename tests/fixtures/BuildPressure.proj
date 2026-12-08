@@ -1,0 +1,54 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Fixed-content asset manifest followed by a real C# compile using the system Framework SDK. -->
+  <PropertyGroup><ChunkCount Condition="'$(ChunkCount)' == ''">1</ChunkCount></PropertyGroup>
+  <UsingTask TaskName="GenerateAssetManifest" TaskFactory="CodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.v4.0.dll">
+    <ParameterGroup>
+      <Items ParameterType="System.Int32" Required="true" />
+      <Chunks ParameterType="System.Int32" Required="true" />
+      <SourceFile ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Threading" />
+      <Using Namespace="System.Threading.Tasks" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var seed = new byte[1024 * 1024];
+        new Random(42).NextBytes(seed);
+        var hashes = new string[Items];
+        int workers, io;
+        ThreadPool.GetMinThreads(out workers, out io);
+        ThreadPool.SetMinThreads(Math.Max(workers, Environment.ProcessorCount), io);
+        Parallel.For(0, Items, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
+          () => (byte[])seed.Clone(),
+          (index, state, bytes) => {
+            Buffer.BlockCopy(BitConverter.GetBytes(index), 0, bytes, 0, sizeof(int));
+            using (var sha = new SHA256Managed()) {
+              for (int chunk = 0; chunk < Chunks; chunk++) {
+                Buffer.BlockCopy(BitConverter.GetBytes(chunk), 0, bytes, sizeof(int), sizeof(int));
+                sha.TransformBlock(bytes, 0, bytes.Length, bytes, 0);
+              }
+              sha.TransformFinalBlock(new byte[0], 0, 0);
+              hashes[index] = "\"" + Convert.ToBase64String(sha.Hash) + "\"";
+            }
+            return bytes;
+          }, bytes => {});
+        File.WriteAllText(SourceFile, "public static class Assets {public static readonly string[] Hashes = {"
+          + string.Join(",\n", hashes) + "};}");
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <UsingTask TaskName="WaitAfterCompile" TaskFactory="CodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.v4.0.dll">
+    <ParameterGroup><Seconds ParameterType="System.Int32" Required="true" /></ParameterGroup>
+    <Task><Code Type="Fragment" Language="cs">System.Threading.Thread.Sleep(TimeSpan.FromSeconds(Seconds));</Code></Task>
+  </UsingTask>
+  <Target Name="Build">
+    <GenerateAssetManifest Items="$(AssetCount)" Chunks="$(ChunkCount)" SourceFile="$(TrialDir)\Assets.g.cs" />
+    <Csc Sources="$(TrialDir)\Assets.g.cs" TargetType="Library" OutputAssembly="$(TrialDir)\Assets.dll" Optimize="true" />
+    <WriteLinesToFile File="$(TrialDir)\compiled" Lines="ok" Overwrite="true" />
+    <WaitAfterCompile Seconds="$(HoldSeconds)" />
+  </Target>
+</Project>

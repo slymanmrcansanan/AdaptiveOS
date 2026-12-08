@@ -2,6 +2,7 @@
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using Binding = System.Windows.Data.Binding;
 using AdaptiveOS.Core;
@@ -28,6 +29,12 @@ internal sealed class ProcessHistoryWindow : Window
     internal ProcessHistoryWindow()
     {
         Title = "AdaptiveOS · Süreç yükü geçmişi";
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        AutomationProperties.SetAutomationId(this, "HistoryWindow");
+        AutomationProperties.SetName(times, "Ölçüm zamanı");
+        AutomationProperties.SetAutomationId(times, "HistoryTimes");
+        AutomationProperties.SetAutomationId(table, "HistoryTable");
+        AutomationProperties.SetAutomationId(refresh, "HistoryRefresh");
         Width = 800;
         Height = 460;
         MinWidth = 570;
@@ -66,6 +73,14 @@ internal sealed class ProcessHistoryWindow : Window
         var selected = times.SelectedItem as Choice;
         bool followLatest = times.SelectedIndex <= 0;
         var result = await RequestAsync(Guid.Empty);
+        while (!closing.IsCancellationRequested && result?.History is { Count: 0 })
+        {
+            status.Text = "İlk 15 saniyelik ölçüm alınıyor…";
+            try { await Task.Delay(TimeSpan.FromSeconds(15), closing.Token); }
+            catch (OperationCanceledException) { return; }
+            if (closing.IsCancellationRequested) return;
+            result = await RequestAsync(Guid.Empty);
+        }
         if (closing.IsCancellationRequested) return;
         refresh.IsEnabled = true;
         if (result?.History == null)
@@ -79,7 +94,6 @@ internal sealed class ProcessHistoryWindow : Window
         times.ItemsSource = choices;
         times.SelectedItem = (followLatest ? null : choices.FirstOrDefault(c => c.Slot.Id == selected?.Slot.Id))
             ?? choices.FirstOrDefault();
-        if (choices.Length == 0) status.Text = "İlk ölçüm bekleniyor. 15 saniye sonra yenileyin.";
     }
 
     private async Task LoadSelectionAsync()

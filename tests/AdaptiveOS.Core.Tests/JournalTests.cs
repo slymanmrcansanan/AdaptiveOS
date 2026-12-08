@@ -26,6 +26,28 @@ internal static class JournalTests
             Equal(JournalState.Applied, journal.Apply("fake", First, "applied", "owner")!.State);
         });
 
+        tests.Check("conditional apply preserves an unexpected original and owns no entry", () => {
+            using var fixture = new Fixture();
+            using var journal = fixture.Open();
+            Throws<InvalidOperationException>(() => journal.Apply("fake", First, "applied", "owner", "other"));
+            Equal(0, fixture.Actuator.Writes.Count);
+            Equal(0, journal.Entries.Count);
+            Equal(JournalState.Applied, journal.Apply("fake", First, "applied", "owner", "original")!.State);
+        });
+
+        tests.Check("automatic release keeps manual and other workers' entries", () => {
+            using var fixture = new Fixture();
+            using var journal = fixture.Open();
+            journal.Apply("fake", First, "low", "auto");
+            journal.Apply("fake", Second, "manual", "user");
+            journal.RestoreOwned("auto", Second.Identity);
+            Equal("low", fixture.Actuator.Values[First]);
+            journal.RestoreOwned("auto", First.Identity);
+            Equal("original", fixture.Actuator.Values[First]);
+            Equal("manual", fixture.Actuator.Values[Second]);
+            Equal(JournalState.Applied, journal.Entries.Last().State);
+        });
+
         tests.Check("journal skips actuator when pending persistence fails", () => {
             using var fixture = new Fixture();
             using var journal = fixture.Open();
@@ -120,6 +142,20 @@ internal static class JournalTests
             Equal(JournalState.Conflict, journal.Apply("fake", First, "applied", "owner")!.State);
             Equal("external", fixture.Actuator.Values[First]);
             Equal(0, fixture.Actuator.Writes.Count);
+        });
+
+        tests.Check("a target that disappears during apply retires its entry", () => {
+            using var fixture = new Fixture();
+            using var journal = fixture.Open();
+            int reads = 0;
+            fixture.Actuator.BeforeRead = target => {
+                if (++reads == 2) fixture.Actuator.Values.Remove(target);
+            };
+            Equal(JournalState.Reverted, journal.Apply("fake", First, "applied", "owner")!.State);
+            Equal(0, fixture.Actuator.Writes.Count);
+            fixture.Actuator.AfterWrite = target => fixture.Actuator.Values.Remove(target);
+            Equal(JournalState.Reverted, journal.Apply("fake", Second, "applied", "owner")!.State);
+            Equal(1, fixture.Actuator.Writes.Count);
         });
 
         tests.Check("journal distinguishes failed verification from drift", () => {

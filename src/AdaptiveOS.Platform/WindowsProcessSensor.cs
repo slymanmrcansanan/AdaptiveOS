@@ -40,20 +40,29 @@ public static class WindowsProcessSensor
     public static IEnumerable<ProcessActivitySample> Watch(int? count, CancellationToken stop) => Measure(count, 5000, stop);
 
     // The always-on history uses a slower cadence than an explicitly requested diagnostic trace.
-    public static IEnumerable<ProcessActivitySample> WatchHistory(int? count, CancellationToken stop) => Measure(count, 15000, stop);
+    public static IEnumerable<ProcessActivitySample> WatchHistory(int? count, CancellationToken stop,
+        Action<ProcessActivitySample, IReadOnlyList<ProcessReading>, double?>? onWindow = null) =>
+        Measure(count, 15000, stop, onWindow);
 
-    private static IEnumerable<ProcessActivitySample> Measure(int? count, int intervalMs, CancellationToken stop)
+    private static IEnumerable<ProcessActivitySample> Measure(int? count, int intervalMs, CancellationToken stop,
+        Action<ProcessActivitySample, IReadOnlyList<ProcessReading>, double?>? onWindow = null)
     {
         if (count is <= 0) throw new ArgumentOutOfRangeException(nameof(count));
         stop.ThrowIfCancellationRequested();
         using var reader = new SnapshotReader();
         var before = reader.Read();
+        bool measureCpu = onWindow != null && WindowsTelemetry.GetActiveProcessorGroupCount() == 1;
+        CpuTimes previousCpu = measureCpu ? WindowsTelemetry.ReadCpu() : default;
         for (long index = 0; count == null || index < count; index++)
         {
             if (stop.WaitHandle.WaitOne(intervalMs)) stop.ThrowIfCancellationRequested();
             var after = reader.Read();
-            yield return ProcessActivitySample.Compare(before.Processes, after.Processes, after.Utc,
+            var currentCpu = measureCpu ? WindowsTelemetry.ReadCpu() : default;
+            var sample = ProcessActivitySample.Compare(before.Processes, after.Processes, after.Utc,
                 Stopwatch.GetElapsedTime(before.Timestamp, after.Timestamp));
+            onWindow?.Invoke(sample, after.Processes, measureCpu ? previousCpu.BusyPercent(currentCpu) : null);
+            previousCpu = currentCpu;
+            yield return sample;
             before = after;
         }
     }
@@ -117,7 +126,7 @@ public static class WindowsProcessSensor
                     name = Marshal.PtrToStringUni(p.Name, p.NameBytes / sizeof(char));
                 }
                 rows.Add(new(checked((int)p.Pid), DateTime.FromFileTimeUtc(p.Created),
-                    name, checked(p.UserTicks + p.KernelTicks), p.ReadBytes, p.WriteBytes));
+                    name, checked(p.UserTicks + p.KernelTicks), p.ReadBytes, p.WriteBytes) { SessionId = p.SessionId });
             }
             if (p.NextOffset == 0) return rows;
             offset += length;

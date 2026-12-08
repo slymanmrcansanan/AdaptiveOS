@@ -124,6 +124,12 @@ try {
     if ($LASTEXITCODE -ne 0 -or $status.error -or -not $status.state.processId) { throw 'Status denied.' }
     $history = & '__DOTNET__' '__CLI__' process-history | ConvertFrom-Json
     if ($LASTEXITCODE -ne 1 -or $history.error -ne 'access-denied') { throw 'Machine-wide history was not denied.' }
+    $candidates = & '__DOTNET__' '__CLI__' process-candidates | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 1 -or $candidates.error -ne 'access-denied') { throw 'Candidate preview was not denied.' }
+    $priority = & '__DOTNET__' '__CLI__' process-lower-priority 1 1 | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 1 -or $priority.error -ne 'access-denied') { throw 'Worker priority change was not denied.' }
+    $automatic = & '__DOTNET__' '__CLI__' build-throttle on | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 1 -or $automatic.error -ne 'access-denied') { throw 'Automatic mode change was not denied.' }
     $restore = & '__DOTNET__' '__CLI__' restore-all | ConvertFrom-Json
     if ($LASTEXITCODE -ne 1 -or $restore.error -ne 'access-denied') { throw 'Restore was not denied.' }
     $apply = & '__DOTNET__' '__CLI__' service-validation apply | ConvertFrom-Json
@@ -188,6 +194,7 @@ try {
     }
     $state = Wait-ServiceSample
     Test-ProcessHistory
+    Invoke-ServiceCli -Command 'process-candidates' -ExpectedError 'foreground-unavailable'
     if ($MeasureIdle) {
         # Hold the original handle so a service restart cannot become another process's measurement.
         $serviceProcess = [Diagnostics.Process]::GetProcessById($state.processId)
@@ -231,6 +238,8 @@ try {
     $safe = Restart-AfterCrash $restarted
     Assert-ServiceState $safe 3 $true $false 'Third crash and automatic restore'
     Invoke-ServiceCli -Command 'service-validation', 'apply' -ExpectedError 'safe-mode'
+    Invoke-ServiceCli -Command 'process-lower-priority', '1', '1' -ExpectedError 'safe-mode'
+    Invoke-ServiceCli -Command 'build-throttle', 'on' -ExpectedError 'safe-mode'
     Stop-AdaptiveOSService
     Start-AdaptiveOSService
     Assert-ServiceState (Wait-ServiceSample) 3 $true $false 'Safe mode persists after clean restart'

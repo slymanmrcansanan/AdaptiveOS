@@ -110,6 +110,7 @@ try
 finally { dir.Delete(recursive: true); }
 
 JournalTests.Run(t);
+ProcessCandidateTests.Run(t);
 
 // The JSONL field order is read by tools/Compare-Telemetry.ps1 and tools/Measure-Monitor.ps1.
 t.Check("sample JSON contract", () => {
@@ -142,6 +143,18 @@ t.Check("existing service status wire keys are preserved", () => {
     var state = new ServiceState(1, false, 0, 0, 0, null, null);
     using var document = JsonDocument.Parse(JsonSerializer.Serialize(new ServiceResponse(null, state), CoreJson.Options));
     Equal("error,state", string.Join(",", document.RootElement.EnumerateObject().Select(p => p.Name)));
+});
+
+t.Check("build contention uses a sustained window and separate entry and exit thresholds", () => {
+    True(BuildThrottlePolicy.ShouldThrottle(75, 65, 15000, false), "entry boundary");
+    True(!BuildThrottlePolicy.ShouldThrottle(74, 200, 15000, false), "spare machine");
+    True(!BuildThrottlePolicy.ShouldThrottle(99, 64, 15000, false), "light worker");
+    True(BuildThrottlePolicy.ShouldThrottle(55, 20, 15000, true), "retention boundary");
+    True(!BuildThrottlePolicy.ShouldThrottle(54, 80, 15000, true), "machine recovered");
+    True(!BuildThrottlePolicy.ShouldThrottle(99, 19, 15000, true), "build recovered");
+    True(!BuildThrottlePolicy.ShouldThrottle(null, 100, 15000, true), "missing CPU");
+    True(!BuildThrottlePolicy.ShouldThrottle(100, 100, 500, false), "short spike");
+    True(!BuildThrottlePolicy.ShouldThrottle(100, 100, 40000, true), "suspend gap");
 });
 
 t.Check("history retains CPU and IO leaders, newest first, within wire limits", () => {

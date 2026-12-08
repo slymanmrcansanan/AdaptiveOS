@@ -8,6 +8,14 @@ Windows Shell, sanal klasördeki öğenin kimliğiyle üst klasörü açıp öğ
 
 Doğrudan kaldırma kataloğuna eklenen üç uygulamanın yeniden kurulum bağlantıları Microsoft Store ürün sayfalarıyla karşılaştırıldı. [Hesap Makinesi](https://apps.microsoft.com/detail/9wzdncrfhvn5) · [Not Defteri](https://apps.microsoft.com/detail/9msmlrh6lzf3) · [Ekran Alıntısı Aracı](https://apps.microsoft.com/detail/9mz95kl8mr0l)
 
+## Derleme sırasında pencere yanıtı · 2026-12-03
+
+Karşılaştırmada iki gecikme ayrı ölçülür. Deney penceresinde süre, UI iş parçacığına çağrı gönderildiğinde başlar ve etiketin eşzamanlı çizimi tamamlandığında biter. İkinci ölçüm, ısınma sonrasında ön planda bulunan tek pencereye `WM_NULL` gönderir. Bu pencere ön plandan çıkınca örnek atlanır. 100 ms içinde yanıt alınamayan çağrılar ayrı sayılır. Bu ölçümler mesaj işleme ve test çiziminin süresini verir. Fiziksel girdiden ekranın yenilenmesine kadar geçen süre ayrı bir deney gerektirir. [WM_NULL](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-null) · [SendMessageTimeoutW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendmessagetimeoutw)
+
+## Derleme işçisinin kimlik ve koruma denetimi · 2026-12-03
+
+`SystemProcessIdInformation` sorgusunda çağıran PID’yi ve bir Unicode tamponunu verir. Böylece Platform, hedef sürece tutamaç açmadan önce çekirdeğin bildirdiği dosya yolunu süzebilir. Eşleşen işçinin sorgu tutamacında `QueryFullProcessImageNameW` yerel sistem yolu biçiminde tekrar okunur. `IsProcessCritical` ve `ProcessProtectionLevelInfo` ayrı özellikleri ölçer. Her iki sorgunun da başarılı olması, kritik bayrağın kapalı olması ve koruma düzeyinin `PROTECTION_LEVEL_NONE` olması gerekir. [phnt yapı tanımı](https://github.com/winsiderss/systeminformer/blob/master/phnt/include/ntexapi.h) · [Yürütülebilir dosya yolu](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-queryfullprocessimagenamew) · [Windows koruma düzeyi](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-process_protection_level_information) · [Kritik süreç bayrağı](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-isprocesscritical)
+
 ## Süreç CPU ve G/Ç sayaçları · 2026-12-03
 
 `SystemProcessInformation` tek okumada değişken uzunluklu süreç kayıtları döndürür. `NextEntryOffset` bir sonraki kaydı gösterir, son kayıtta sıfırdır. Microsoft bu iç API’nin ileride değişebileceğini belirtiyor. Platform’un kullandığı alan düzeni için phnt başvurusu ve Acer’daki bağımsız sayaç testi birlikte kullanıldı. [Microsoft API belgesi](https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntquerysysteminformation) · [phnt alan düzeni](https://ntdoc.m417z.com/system_process_information) · [Acer ölçümü](HARDWARE.md#proc-01--süreç-ölçümü--2026-12-03)

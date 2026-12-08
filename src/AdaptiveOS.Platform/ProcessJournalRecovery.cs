@@ -11,7 +11,7 @@ namespace AdaptiveOS.Platform;
 public sealed class ProcessJournalRecovery : IJournalActuator
 {
     [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
-    private static extern SafeProcessHandle OpenProcess(uint access, bool inherit, uint pid);
+    internal static extern SafeProcessHandle OpenProcess(uint access, bool inherit, uint pid);
 
     public string? Read(JournalTarget target) => Access(target, null);
 

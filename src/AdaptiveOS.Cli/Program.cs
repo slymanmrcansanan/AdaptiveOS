@@ -12,7 +12,8 @@ internal static class Program
         AdaptiveOS.Cli [sample | process-sample | process-watch [count] | process-events [seconds] |
                         inventory | watch [count] | snapshot <new-file> |
                         rollback-check <snapshot> <expected-applied-scheme-guid> |
-                        cpu-sets | anti-cheat-status | process-history [window-guid] |
+                        cpu-sets | anti-cheat-status | process-history [window-guid] | process-candidates |
+                        process-lower-priority <pid> <creation-filetime> | build-throttle [on | off] |
                         service-status | session-status | restore-all | service-reset-safe-mode |
                         service-validation apply | service-validation restore]
         JSON/JSONL on stdout. Ctrl+C stops watch. rollback-check is a read-only preview.
@@ -47,6 +48,16 @@ internal static class Program
                 case [] or ["sample"]: return TelemetryMonitor.Run(1, false, stop.Token, Emit);
                 case ["process-sample"]: Emit(WindowsProcessSensor.Sample(stop.Token)); return 0;
                 case ["process-history"]: return History(Guid.Empty, stop.Token);
+                case ["process-candidates"]: return Request(ServiceCommand.ProcessCandidates, stop.Token);
+                case ["build-throttle"]: return Request(ServiceCommand.BuildThrottleStatus, stop.Token);
+                case ["build-throttle", "on"]: return Request(ServiceCommand.EnableBuildThrottle, stop.Token);
+                case ["build-throttle", "off"]: return Request(ServiceCommand.DisableBuildThrottle, stop.Token);
+                case ["process-lower-priority", var pidText, var createdText] when
+                    int.TryParse(pidText, out int pid) && pid > 0 && long.TryParse(createdText, out long created) && created > 0:
+                    var response = ServicePipeClient.RequestAsync(ServiceCommand.LowerWorkerPriority, stop.Token,
+                        worker: new(pid, created)).GetAwaiter().GetResult();
+                    Emit(response);
+                    return response.Error == null ? 0 : 1;
                 case ["process-history", var window] when Guid.TryParse(window, out var id): return History(id, stop.Token);
                 case ["process-watch"]:
                     foreach (var sample in WindowsProcessSensor.Watch(null, stop.Token)) Emit(sample);

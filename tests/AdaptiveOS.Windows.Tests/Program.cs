@@ -46,6 +46,7 @@ if (args is ["--process-events"])
 if (args.Length != 0) return 2;
 ProcessEventTests.Schema(t);
 ProcessRecoveryTests.Run(t);
+BuildWorkerPriorityTests.Run(t);
 t.Check("journal lowers and restores the test process priority", () => {
     using var self = System.Diagnostics.Process.GetCurrentProcess();
     var actuator = new ProcessSettingsActuator(self.SafeHandle);
@@ -155,6 +156,7 @@ t.Check("process sensor matches current process identity and CPU time", () => {
     long upper = self.TotalProcessorTime.Ticks;
     var row = rows.Single(p => p.Pid == Environment.ProcessId);
     Equal(self.StartTime.ToUniversalTime(), row.StartedUtc.UtcDateTime);
+    Equal((uint)self.SessionId, row.SessionId);
     True(string.Equals(Path.GetFileName(Environment.ProcessPath), row.Name, StringComparison.OrdinalIgnoreCase),
         "unexpected executable name");
     True(lower <= row.CpuTicks && row.CpuTicks <= upper, $"process CPU ticks {row.CpuTicks}, bounds {lower}..{upper}");

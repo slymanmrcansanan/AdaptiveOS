@@ -2,7 +2,10 @@
 namespace AdaptiveOS.Core;
 
 public sealed record ProcessReading(int Pid, DateTimeOffset StartedUtc, string? Name,
-    long CpuTicks, long ReadBytes, long WriteBytes);
+    long CpuTicks, long ReadBytes, long WriteBytes)
+{
+    public uint SessionId { get; init; }
+}
 
 public sealed record ProcessActivity(int Pid, DateTimeOffset StartedUtc, string? Name, string Status,
     double? CpuMs, double? PercentOfOneLogicalCpu, long? IoReadBytes, long? IoWriteBytes);
